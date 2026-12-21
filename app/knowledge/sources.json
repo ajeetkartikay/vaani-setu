@@ -81,7 +81,7 @@
       "id": "NOTIF-34-2023",
       "title": "Notification 34/2023-Central Tax: small sellers on e-commerce, intra-State goods",
       "cite": "Notification No. 34/2023-Central Tax (effective 1 October 2023)",
-      "url": "https://cbic-gst.gov.in/pdf/faq-manual/faqs-registration-part2.pdf",
+      "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/gst-ct-34-2023.pdf",
       "text": "A person supplying goods through an electronic commerce operator is exempt from compulsory registration if aggregate turnover does not exceed the section 22 threshold, he makes no inter-State supply, he does not supply through the operator in more than one State or Union territory, he has a PAN, and he declares his PAN, State and place of business on the common portal and obtains an enrolment number before supplying.",
       "keywords": [
         "e-commerce",
@@ -92,7 +92,7 @@
         "flipkart",
         "small seller"
       ],
-      "verify": "Linked url is the CBIC registration FAQ; re-check the notification text itself and its current conditions before relying on it.",
+      "verify": "Re-check all conditions in the notification text before relying on it.",
       "text_hi": "जो छोटा विक्रेता सिर्फ़ अपने राज्य में ऑनलाइन प्लेटफ़ॉर्म से सामान बेचता है और बिक्री सीमा के अंदर है, उसे रजिस्ट्रेशन नहीं चाहिए, पर बेचने से पहले GST पोर्टल पर PAN देकर एनरोलमेंट नंबर लेना होता है।"
     },
     {
@@ -223,7 +223,7 @@
       "title": "GST portal user manual: documents for a proprietor's REG-01",
       "cite": "GST portal user manual, Apply for Registration (Normal Taxpayer)",
       "url": "https://tutorial.gst.gov.in/userguide/registration/Apply_for_Registration_Normal_Taxpayer.htm",
-      "text": "A proprietor uploads a photograph and gives PAN and Aadhaar details. For the principal place of business he uploads proof of address: for own premises, the latest property tax receipt, municipal khata copy or electricity bill; for rented or leased premises, a valid rent or lease agreement with a document of the lessor's ownership such as the latest property tax receipt, municipal khata copy or electricity bill; for premises used with consent, a consent letter with the owner's proof of ownership. Bank account details with a copy of the passbook, statement or cancelled cheque can be added at application or after registration.",
+      "text": "A proprietor uploads a photograph and gives PAN and Aadhaar details. For the principal place of business he uploads proof of address: for own premises, the latest property tax receipt, municipal khata copy or electricity bill; for rented or leased premises, a valid rent or lease agreement with a document of the lessor's ownership such as the latest property tax receipt, municipal khata copy or electricity bill; for premises used with consent, a consent letter with the owner's proof of ownership. Bank account details with a copy of the passbook, statement or cancelled cheque can be added at application or after registration. CBIC Instruction 03/2025-GST sets out which premises documents officers may ask for.",
       "keywords": [
         "documents",
         "kagaz",
@@ -270,6 +270,76 @@
       ],
       "verify": "Check the OTP sentence in the current welcome kit before quoting it.",
       "text_hi": "रजिस्ट्रेशन के बाद GSTIN और सर्टिफ़िकेट दुकान पर लगाना, सही बिल देना और समय पर रिटर्न भरना होता है। विभाग का कोई अधिकारी कभी OTP या पासवर्ड नहीं माँगता।"
+    },
+    {
+      "id": "CGST-S2-6",
+      "title": "CGST Act, section 2(6): aggregate turnover",
+      "cite": "CGST Act 2017, s.2(6)",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/documents/Central_Goods_and_Services_Tax_Act__2017_28-September-2022.html",
+      "text": "Aggregate turnover is the value of all taxable supplies, exempt supplies, exports and inter-State supplies of persons having the same PAN, computed on an all-India basis, excluding central, State, Union territory and integrated tax and cess. Exempt sales such as fresh milk and vegetables therefore count towards the registration limit.",
+      "text_hi": "कुल बिक्री में टैक्स वाली, टैक्स-मुक्त (जैसे दूध, सब्ज़ी), निर्यात और दूसरे राज्यों की सारी बिक्री गिनी जाती है, एक PAN पर पूरे भारत की। GST की रकम इसमें नहीं जुड़ती।",
+      "keywords": [
+        "aggregate turnover",
+        "milk",
+        "vegetables",
+        "doodh",
+        "sabzi",
+        "exempt",
+        "count",
+        "include"
+      ]
+    },
+    {
+      "id": "CGST-S23",
+      "title": "CGST Act, section 23(1)(a): persons not liable",
+      "cite": "CGST Act 2017, s.23(1)(a)",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/documents/Central_Goods_and_Services_Tax_Act__2017_28-September-2022.html",
+      "text": "A person engaged exclusively in the business of supplying goods or services or both that are not liable to tax or wholly exempt from tax is not liable to registration.",
+      "text_hi": "जो व्यक्ति सिर्फ़ टैक्स-मुक्त सामान या सेवाएँ बेचता है (जैसे सिर्फ़ ताज़ा दूध या सब्ज़ी), उसे रजिस्ट्रेशन की ज़रूरत नहीं।",
+      "keywords": [
+        "exempt only",
+        "not liable",
+        "only milk",
+        "only vegetables",
+        "sirf"
+      ]
+    },
+    {
+      "id": "CBIC-INS-03-2025",
+      "title": "CBIC Instruction 03/2025-GST: proof of place of business",
+      "cite": "CBIC Instruction No. 03/2025-GST, 17 April 2025",
+      "url": "https://cbic-gst.gov.in/pdf/ins-gst-no-03-2025.pdf",
+      "text": "Owned premises: one document such as the latest property tax receipt, municipal khata copy or the owner's electricity or water bill. Rented with a registered agreement: the agreement and one ownership document of the lessor. Rented with an unregistered agreement: the agreement, one ownership document of the lessor and the lessor's identity proof. If the electricity or water bill is in the applicant's own name, that bill with the rent agreement is enough. With no agreement: an affidavit on stamp paper before a magistrate or notary, with a document showing possession such as an electricity bill in the applicant's name. Premises of a spouse or relative: a plain-paper consent letter, the owner's identity proof and one ownership document of the owner. Officers should not ask for documents beyond the REG-01 list without senior approval.",
+      "text_hi": "अपनी दुकान: एक कागज़ (प्रॉपर्टी टैक्स रसीद, खाता या बिजली/पानी बिल)। किराये की, रजिस्टर्ड एग्रीमेंट: एग्रीमेंट और मालिक का एक मालिकाना कागज़। अनरजिस्टर्ड एग्रीमेंट: इसके साथ मालिक का पहचान पत्र भी। बिजली बिल आपके नाम हो तो एग्रीमेंट और वही बिल काफ़ी है। एग्रीमेंट न हो: नोटरी/मजिस्ट्रेट के सामने शपथ पत्र और कब्ज़े का सबूत। परिवार की दुकान: सहमति पत्र, मालिक का पहचान पत्र और मालिकाना कागज़।",
+      "keywords": [
+        "documents",
+        "rent agreement",
+        "unregistered",
+        "registered",
+        "landlord",
+        "malik",
+        "affidavit",
+        "consent letter",
+        "electricity bill",
+        "id proof",
+        "kagaz"
+      ]
+    },
+    {
+      "id": "CGST-S29-30",
+      "title": "CGST Act, sections 29 and 30: cancellation and revocation",
+      "cite": "CGST Act 2017, s.29, s.30",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/documents/Central_Goods_and_Services_Tax_Act__2017_28-September-2022.html",
+      "text": "A registration may be cancelled by the officer, for example for not filing returns, or on the person's application. A person whose registration was cancelled by the officer may apply for revocation of the cancellation within the time allowed. Whether a person with a cancelled registration should apply for revocation or a fresh registration depends on the facts, and is for the officer or a professional to advise.",
+      "text_hi": "रिटर्न न भरने जैसी वजहों से अधिकारी रजिस्ट्रेशन रद्द कर सकता है। रद्द रजिस्ट्रेशन को वापस लेने (revocation) का आवेदन तय समय में हो सकता है। नया रजिस्ट्रेशन लें या पुराना वापस कराएँ, यह अधिकारी या CA तय करेंगे।",
+      "keywords": [
+        "cancelled",
+        "old gstin",
+        "previous",
+        "revocation",
+        "band ho gaya",
+        "purana"
+      ]
     }
   ]
 }

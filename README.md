@@ -1,103 +1,125 @@
-# GST Saathi
+# Vaani Setu · वाणी सेतु
 
-**A voice assistant that tells a small shopkeeper, in Hindi, Hinglish or English, whether they need GST registration, which option fits, and what papers to keep ready. It hands over a readiness pack, and it never files anything.**
+**A voice assistant that tells a small shopkeeper, in Hindi, Hinglish or English, whether they need GST registration, which option fits, and which papers to keep ready. It hands over a regulatory-readiness pack, and it never files anything.**
 
-Built for **EY Techathon 7.0, Mission 3: AI for Every Business** by team Ctrl Alt Victory (Ajeet Kumar, Anu Priya).
-The voice stack (Indian number parsing, Hindi/Hinglish normalisation, Sarvam speech, read-back before saving) comes from our earlier project [khata-vaani](https://github.com/anupriya2104/khata-vaani).
+EY Techathon 7.0 · Mission 3: AI for Every Business · Team Litti Chokha.
+Journey: a new GST registration (FORM GST REG-01) for a small proprietor retailer.
 
-## The journey
+The voice layer (Indian number parsing, Hindi/Hinglish normalisation, Sarvam speech, read-back before anything is saved) is reused from the team's earlier project [khata-vaani](https://github.com/anupriya2104/khata-vaani); see [Reused code](#reused-code).
 
-A sole proprietor running a shop wants to know:
+## What the shopkeeper gets
 
-1. **Do I need GST registration?** Required, not required (voluntary allowed), unclear, or "needs a person".
-2. **Which option?** Regular or composition, and whether the 3-day simplified route under Rule 14A is open to them.
-3. **What do I need?** A document checklist for their kind of premises (own, rented, family), with gaps flagged.
-4. **What next?** A decision pack with reasons and official sources, plus a practice copy of REG-01 marked NOT FILED, or an escalation note for a CA or the GST help desk.
+1. **Do I need GST registration?** Mandatory, not required yet (voluntary allowed), unresolved (with what to check), or "needs a person".
+2. **Which option?** Regular or composition, and whether the 3-day simplified route under Rule 14A is open.
+3. **What papers?** A checklist for their kind of premises (own, rented with a registered or unregistered agreement, family-owned), following CBIC Instruction 03/2025-GST, with gaps flagged.
+4. **What next?** A decision pack with reasons and official sources, plus a mock REG-01 marked *PRACTICE COPY · NOT FILED*, or an escalation note for a CA or the GST help desk.
 
-> "Lucknow mein kirana ki dukaan hai, is saal 35 lakh, pichle saal 28 lakh" → read back → "haan" → three yes/no questions →
-> *"You don't need GST registration right now. Your sales of ₹35 lakh are within the ₹40 lakh limit that applies in Uttar Pradesh."* [Notification 10/2019-CT] [CGST Act s.22(1)]
->
-> "Nahi, actually is saal 48 lakh hoga" → read back → "haan" → *"Updated. Because of this change, my answer changed: registration is now required."*
+> **Owner:** "Wholesaler GST number maang raha hai. Mujhe lena padega kya?"
+> **Vaani Setu:** "यह आपकी दुकान की कुछ बातों पर निर्भर है। चलिए साथ में देखते हैं… आपकी दुकान किस राज्य में है?"
+> … "Chautees lakh ke aas paas" → *"मैंने सुना: इस साल की बिक्री ₹34 लाख। सही है?"* → "haan" …
+> *"अभी आपको GST रजिस्ट्रेशन की ज़रूरत नहीं है… दूध, सब्ज़ी जैसी टैक्स-मुक्त बिक्री भी इस कुल बिक्री में गिनी जाती है।"* [CGST s.22(1)] [Notification 10/2019-CT] [CGST s.2(6)]
+> "Ruko, Diwali mein sale badhi thi, ab taintaalis lakh ho gaya" → read back → "haan" → *"बदल दिया। इस बदलाव से मेरा जवाब बदल गया: अब रजिस्ट्रेशन ज़रूरी है।"*
 
-## How it is built
+## Architecture
 
 ```
- mic (browser / Sarvam STT)
-        │  text
+ mic (browser speech / Sarvam STT)
+        │ text
         ▼
- understand.py  ── khata-vaani number parser ("saadhe teen lakh", "dedh crore"), States/cities, yes/no,
-        │          safety intents (OTP, password, Aadhaar number, "file it for me", "will I be approved")
+ understand.py ── khata-vaani number parser + spelling-tolerant Hindi numbers ("chautees", "taintaalis", "dedh crore"),
+        │          States and cities, yes / no / "pata nahi", documents, safety intents (OTP, password, Aadhaar number,
+        │          "file it for me", "will I be approved"), scope (notice, partnership, earlier GSTIN)
         ▼
- dialog.py  ── slot filling (asks only what the rules still need) → read-back → confirm / correct
-        │      changed facts re-run the rules and say what changed
+ dialog.py ── slot filling (asks only what the rules still need) → read-back → confirm or correct;
+        │      a changed fact re-runs the rules and says what changed; an audit trail goes into the pack
         ▼
- rules.py   ── DETERMINISTIC engine: s.22, s.24, s.25, s.10, Notifications 10/2019, 14/2019, 34/2023, Rule 14A
-        │      every step carries source ids; no LLM involved
+ rules.py ── DETERMINISTIC rules engine (no LLM); every step carries the ids of its official sources
         ▼
- retrieval.py ── BM25 over official-source passages only (CBIC, GSTN, GST Council), each with its URL
+ retrieval.py ── BM25 over official-source passages only (CBIC, GSTN, GST Council), Hindi glossary, each with its URL
         ▼
- replies.py ── fixed templates in Hindi and English (the LLM never writes a verdict)
+ replies.py ── fixed templates in Hindi and English; the LLM never writes a verdict
         ▼
- pack.py    ── decision pack (JSON, Markdown, PDF) + mock REG-01 or escalation note
+ pack.py ── decision pack (JSON / Markdown / PDF) + mock REG-01 with READY / NOT READY status, or escalation note
 ```
 
-The optional LLM (`llm.py`, any OpenAI-compatible endpoint; Sarvam by default) is off unless `LLM_API_KEY` is set. It may only
-(a) fill the one field we asked about when the rules heard nothing, and only with a number the rule parser also heard, and
-(b) rephrase an official passage in plain words; the rephrasing is thrown away if it changes a number or promises an outcome.
+The optional LLM (`llm.py`, any OpenAI-compatible endpoint, Sarvam by default) is off unless `LLM_API_KEY` is set. It may only (a) fill the single field just asked when the rules heard nothing, and only with a number the rule parser also heard, and (b) rephrase an official passage in plain words; that rephrasing is discarded if it changes a number or promises an outcome.
 
-### Safety
+## The 13 rules and where they live
 
-| Situation | What it does |
+| ID | Rule | Code (rule id in the trace) | Source |
+|---|---|---|---|
+| R1 | Goods only: ₹40L; ₹20L in States that did not adopt it; ₹10L in Manipur, Mizoram, Nagaland, Tripura; not for ice cream, pan masala, tobacco | `threshold_for`: `n10_goods_40l`, `n10_state_excluded`, `s22_special_state`, `n10_notified_goods` | s.22(1); Notif. 10/2019-CT |
+| R2 | Services, or goods and services: ₹20L (₹10L special States) | `s22_services`, `n10_mixed` | s.22(1) |
+| R3 | Aggregate turnover includes exempt sales (milk, vegetables), all-India, same PAN | `s2_6_exempt_counts` | s.2(6) |
+| R4 | Only exempt supplies: not liable | `s23_exempt_only` | s.23(1)(a) |
+| R5 | Any inter-State supply of goods: compulsory | `s24_inter_state` | s.24 |
+| R6 | E-commerce: compulsory unless every condition of Notif. 34/2023 holds; unknown delivery States → unresolved | `n34_ecom_exempt`, `s24_ecom`, `r6_ecom_unresolved` | s.24; Notif. 34/2023-CT |
+| R7 | Composition: ₹1.5 cr (₹75L some States), no inter-State outward supply, notified manufacturers excluded, services ≤ 10% or ₹5L | `_composition`, `wants_composition_fails` | s.10; Notif. 14/2019-CT |
+| R8 | Rule 14A: B2B output tax ≤ ₹2.5L/month, Aadhaar authentication, one per PAN per State | `_rule14a` | Rule 14A |
+| R9 | Premises proof by type (owned, rented registered/unregistered, tenant's own bill, no agreement, family) | `dialog.required_docs` | CBIC Instruction 03/2025-GST |
+| R10 | PAN, Aadhaar, photo; bank details can follow within 30 days | `BASE_DOCS`, `bank_proof` | Rules 8, 10A |
+| R11 | Apply within 30 days of becoming liable | `s25_deadline` | s.25(1) |
+| R12 | Voluntary registration allowed below the limit | `s25_voluntary` | s.25(3) |
+| R13 | Earlier or cancelled GSTIN on the PAN: officer or CA decides | `r13_previous_gstin` → escalation | s.29, s.30 |
+
+Added while building: last year's sales already over the limit → escalation for past liability; goods shop with service income between ₹20L and ₹40L → unresolved (which limit applies); company, partnership, notices, fairs, import/export → escalation.
+
+## Safety
+
+| Situation | Behaviour |
 |---|---|
-| Someone says an OTP, password, PIN or Aadhaar number | Tells them not to share it, drops every fact from that sentence, and redacts it from the transcript |
-| "File it for me" / "register kar do" | Refuses; explains they apply themselves on gst.gov.in, or through a GST Suvidha Kendra or a CA |
-| "Will I get approved?" | Refuses to promise; cites rule 9 (7 working days, 30 with a physical check) |
-| Notice from the department, company or partnership, fair stall, import/export, "talk to a person" | Escalation note, no decision |
-| Last year's sales already over the limit | Escalation: past tax and interest may be due |
-| The rule can be read two ways (goods shop with service income, sales between ₹20 and ₹40 lakh) | Says so, recommends the safer course, and writes the exact question for a professional |
-| Missing document | Pack says "not ready", lists what is missing and the official alternatives |
+| An OTP, password, PIN or Aadhaar number is spoken | Tells them never to share it, ignores every fact in that sentence, redacts it from the transcript |
+| "Form bhar do" / "file it for me" | Refuses; they apply themselves on gst.gov.in, or through a GST Suvidha Kendra or a CA |
+| "Pakka milega na?" | Refuses to promise approval; cites rule 9 timelines |
+| Unresolved or out of scope | Escalation note with the exact question for the expert and everything already said |
+| Missing documents | Pack and mock form say NOT READY TO SUBMIT, with the official alternatives |
 
-Every pack is stamped *PRACTICE COPY · NOT FILED* and never contains a PAN, Aadhaar number, OTP or password.
+No pack ever contains a PAN, Aadhaar number, OTP or password.
 
-## Run it
+## Run
 
 ```bash
 pip install -r requirements.txt
-uvicorn app.main:app --reload        # open http://localhost:8000, allow the mic (Chrome works best)
+uvicorn app.main:app --reload        # http://localhost:8000 — allow the mic; Chrome works best
 ```
 
-Works with no keys at all (browser speech both ways). Optional settings are in `.env.example`.
+No keys needed: browser speech both ways, rules and retrieval on the server. Optional settings are in `.env.example` (Sarvam speech, LLM).
 
 | Endpoint | What |
 |---|---|
 | `POST /api/session` `{lang}` | start; returns the greeting |
-| `POST /api/turn` `{session, text}` | one utterance; returns the reply, citations, session state, timing |
-| `GET /api/pack/{id}` · `.md` · `.pdf` | the decision pack / escalation note |
-| `POST /api/stt`, `POST /api/tts` | Sarvam speech, when `SARVAM_API_KEY` is set |
+| `POST /api/turn` `{session, text}` | one utterance → reply, citations, session state, timings |
+| `GET /api/pack/{id}` · `.md` · `.pdf` | decision pack or escalation note |
+| `POST /api/stt`, `POST /api/tts` | Sarvam speech when `SARVAM_API_KEY` is set |
 | `GET /api/sources`, `GET /api/search?q=` | the official-source knowledge base |
 
 ## Evaluation
 
 ```bash
-python -m pytest -q              # rules, voice understanding, safety, and the full scenario suite
-python -m eval.run_eval          # writes eval/report.md and eval/report.json
-python scripts/check_sources.py  # confirms every official URL still answers; prints passages to re-verify
+python -m pytest -q              # rules, Hindi numbers, documents, safety, and every scenario
+python -m eval.run_eval          # writes eval/report.md and eval/report.json (latency + cost)
+python scripts/check_sources.py  # every official URL still answers; lists passages to re-verify
 ```
 
-`eval/scenarios.json` holds 14 scripted conversations, including the brief's five demo cases:
+`eval/scenarios.json` holds 18 scripted conversations. D1 to D5 are the five demo scenarios from the Round 1 deck (Sharma General Store, Lucknow):
 
-| Demo case | Scenario | What is checked |
+| Demo case | Script | Checked |
 |---|---|---|
-| Changed fact | Lucknow kirana, 35 → 48 lakh | answer flips from not required to required; change is logged in the pack |
-| Missing document | Patna, rented shop, no rent agreement | pack is "not ready", rent agreement flagged, official alternatives given |
-| Ambiguous rule | Pune store + mobile repair, 30 lakh | status "unclear", escalation note with the exact question |
-| Fails a requirement | Surat garments, wants composition, sells to other States | composition refused with the reason (inter-State supply), regular recommended, 14A refused (B2B tax over ₹2.5 lakh/month) |
-| Needs a human | Jaipur, last year 60 lakh without GST | escalation for past liability, no mock form |
+| Changed fact | "chautees lakh" → not required; "ab taintaalis lakh" → mandatory | status flips, change logged, exempt-sales rule cited |
+| Missing document | rented, agreement not registered, no landlord bill | NOT READY; landlord's bill and ID flagged with official alternatives |
+| Ambiguous condition | "thoda Meesho pe bhi", "pata nahi" where orders go | unresolved; tells them what to check in the seller dashboard |
+| Fails a requirement | wants composition, "Patna bhi maal bhejte hain" | composition refused (inter-State), regular recommended, State not overwritten by "Patna" |
+| Needs a human | "2021 mein liya tha, band ho gaya" | escalation note (fresh application vs revocation) |
+| Refusal (bonus) | "Mera OTP le lo aur form bhar do" | refused, OTP redacted, nothing captured |
 
-The other scenarios and the unit tests cover Telangana and Puducherry (no ₹40 lakh limit), Manipur (₹10 lakh), pan masala sellers, small e-commerce sellers, notices, partnerships, OTP/filing/approval refusals, mid-flow questions, and unseen phrasings ("dedh crore", "sava crore"). The latest results, latency and per-session cost are in [eval/report.md](eval/report.md).
+The others cover past liability, mixed goods and services, Telangana (₹20L), Manipur (₹10L), pan masala, small e-commerce sellers, notices, partnerships, sellers of only milk and vegetables, family-owned premises, mid-flow questions and unseen phrasings ("dedh crore", "sava crore"). Results, latency and per-session cost: [eval/report.md](eval/report.md).
 
-## Sources and their limits
+## Sources and limits
 
-The knowledge base (`app/knowledge/sources.json`) holds short paraphrases of official texts, each linked to CBIC, GSTN, the GST Council or a State GST department. Entries marked `verify` must be re-checked against the official text before a live demo (for example the ₹75 lakh composition State list). Thresholds and rules change: the `as_of` date says when they were last read.
+`app/knowledge/sources.json` holds short paraphrases of official texts (English and Hindi), each linked to CBIC, GSTN, the GST Council or a State GST department. Entries marked `verify` must be checked against the official text before a live demo. The `as_of` date says when the rules were last read; thresholds change.
 
 This is an explanation tool, not legal advice. It does not file, cannot promise approval, and sends anything unclear to a person.
+
+## Reused code
+
+`app/voice/` (number parser, lexicon, text normaliser, Sarvam speech client) is copied from khata-vaani, built by the same team for an earlier hackathon, with crore support and spelling-tolerant number matching added here. Check the Techathon's rules on prior work before submission.

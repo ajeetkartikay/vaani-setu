@@ -13,16 +13,17 @@ import re
 from fpdf import FPDF
 
 from . import replies as R
-from .dialog import Session, doc_status
+from .dialog import Session, blocking_docs, doc_status
 from .retrieval import cite, corpus
 
 FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "fonts")
-DISCLAIMER = ("Prepared by GST Saathi, an assistant that explains official rules. It is not legal advice, it has not filed "
+DISCLAIMER = ("Prepared by Vaani Setu, an assistant that explains official rules. It is not legal advice, it has not filed "
               "anything, and it cannot promise approval: a GST officer decides under rule 9. Never share an OTP or password.")
-STATUS_TEXT = {"REQUIRED": "Registration REQUIRED", "NOT_REQUIRED": "Registration NOT required now (voluntary allowed)",
-               "AMBIGUOUS": "UNCLEAR: needs a professional's review", "ESCALATE": "NEEDS A HUMAN: not decided here",
+STATUS_TEXT = {"REQUIRED": "MANDATORY: registration required", "NOT_REQUIRED": "NOT REQUIRED YET (voluntary registration allowed)",
+               "AMBIGUOUS": "UNRESOLVED: needs a check or a professional's review", "ESCALATE": "NEEDS A HUMAN: not decided here",
                "INCOMPLETE": "Incomplete: more facts needed"}
-REC_TEXT = {"composition": "Composition scheme (1% on turnover, bill of supply, no input tax credit)",
+REC_TEXT = {"check_ecommerce_dashboard": "Check your seller dashboard for delivery States, then decide",
+            "composition": "Composition scheme (1% on turnover, bill of supply, no input tax credit)",
             "regular": "Regular registration", "voluntary_optional": "No registration needed now; voluntary is allowed",
             "regular_or_composition_after_review": "Decide after the professional's review"}
 
@@ -34,7 +35,7 @@ def build(s: Session) -> dict:
     kind = "escalation_note" if d and d.status in ("ESCALATE", "AMBIGUOUS") else "decision_pack"
     pack = {
         "kind": kind,
-        "id": f"GSTS-{s.id}",
+        "id": f"VS-{s.id}",
         "generated_at": now.isoformat(timespec="minutes"),
         "sources_as_of": corpus().get("_as_of"),
         "status": d.status if d else "INCOMPLETE",
@@ -56,7 +57,7 @@ def build(s: Session) -> dict:
         pack["composition"] = {"eligible": d.composition.eligible, "reasons": d.composition.reasons}
     if d and d.rule14a and d.rule14a.eligible is not None:
         pack["rule14a"] = {"eligible": d.rule14a.eligible, "reasons": d.rule14a.reasons}
-    missing = [r["label"] for r in pack["documents"] if r["status"] == "missing" and not r["optional_now"]]
+    missing = [R.doc_label(m, "en") for m in blocking_docs(s)] if pack["documents"] else []
     pack["ready_to_apply"] = bool(d and d.status == "REQUIRED" and not missing and pack["documents"])
     if kind == "decision_pack" and d and d.status == "REQUIRED":
         pack["mock_reg01"] = mock_reg01(s)
@@ -88,6 +89,8 @@ def mock_reg01(s: Session) -> dict:
             "Proof of principal place of business": "; ".join(
                 f"{R.doc_label(r['doc'], 'en')} ({r['status'].upper()})" for r in doc_status(s)
                 if r["doc"] not in ("pan", "aadhaar", "photo", "bank_proof")) or "[upload]",
+            "Status": "READY TO SUBMIT (by you)" if not blocking_docs(s) else "NOT READY TO SUBMIT: " + ", ".join(
+                R.doc_label(m, "en") for m in blocking_docs(s)),
             "Aggregate turnover (current FY, estimate)": R.money(f.turnover_current, "en"),
             "Aadhaar / photograph": "[uploaded by you; never shared with this assistant]",
             "Bank account": "[optional now; can be added within 30 days after registration]",
@@ -126,7 +129,7 @@ def _question(s: Session) -> str:
 
 # ------------------------------------------------------------------ rendering
 def to_markdown(p: dict) -> str:
-    L = [f"# GST Saathi: {'Escalation note' if p['kind'] == 'escalation_note' else 'Regulatory-readiness decision pack'}",
+    L = [f"# Vaani Setu: {'Escalation note' if p['kind'] == 'escalation_note' else 'Regulatory-readiness decision pack'}",
          f"Ref {p['id']} · {p['generated_at']} IST · sources as of {p['sources_as_of']}", "",
          f"**Result: {p['status_text']}**" + (f" (threshold {p['threshold']})" if p.get("threshold") else ""), ""]
     if p.get("recommendation"):
@@ -144,7 +147,8 @@ def to_markdown(p: dict) -> str:
             L += [f"**{label}: {ok}.** " + "; ".join(p[k]["reasons"]), ""]
     if p["documents"]:
         L += ["## Document checklist"] + [
-            f"- [{'x' if r['status'] == 'have' else ' '}] {r['label']}: {r['status']}" + (" (can be added after registration)" if r["optional_now"] else "")
+            f"- [{'x' if r['status'] == 'have' else ' '}] {r['label']}: {r['status'].upper()}" + (" (can be added after registration)" if r["optional_now"] else "")
+            + (f" ({r['note']})" if r.get("note") else "")
             for r in p["documents"]] + [""]
     if p.get("mock_reg01"):
         m = p["mock_reg01"]

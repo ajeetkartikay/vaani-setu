@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GST Saathi</title>
+<title>Vaani Setu</title>
 <style>
   :root { --ink:#1d2433; --muted:#5d6678; --line:#e3e6ee; --bg:#f6f7fb; --brand:#0b6e4f; --warn:#b54708; --bad:#b42318; --ok:#067647; }
   * { box-sizing: border-box; }
@@ -37,7 +37,7 @@
 </head>
 <body>
 <header>
-  <h1>GST Saathi</h1><small>GST registration, explained by voice. Nothing is filed. Never share OTPs.</small>
+  <h1>Vaani Setu · वाणी सेतु</h1><small>GST registration, explained by voice. Nothing is filed. Never share OTPs.</small>
   <select id="lang"><option value="hi">हिन्दी</option><option value="en">English</option></select>
 </header>
 <main>
@@ -66,12 +66,17 @@ let sid = null, lang = localStorage.getItem("lang") || "hi", speaking = null;
 $("#lang").value = lang;
 const LABEL = {state:"State", supply_kind:"Sells", service_income:"Service income/yr", turnover_current:"Sales this FY",
   turnover_last:"Sales last FY", inter_state:"Other-State sales", ecommerce:"Online platforms", notified_goods:"Ice cream/pan masala/tobacco",
-  b2b_monthly_tax:"GST on B2B sales/month", other_reg_same_state:"Existing reg. in State", aadhaar_ok:"Aadhaar authentication"};
-const STATUS = {REQUIRED:"Registration required", NOT_REQUIRED:"Not required now", AMBIGUOUS:"Unclear: professional review",
-  ESCALATE:"Needs a person", INCOMPLETE:"Collecting facts…"};
+  b2b_monthly_tax:"GST on B2B sales/month", other_reg_same_state:"Existing reg. in State", aadhaar_ok:"Aadhaar authentication",
+  ecom_intra_only:"Online orders only in State", previous_gstin:"Earlier GSTIN on PAN", sells_exempt:"Also milk/vegetables",
+  exempt_only:"Only tax-free goods", wants_scheme:"Wants scheme"};
+const STATUS = {REQUIRED:"Mandatory: registration required", NOT_REQUIRED:"Not required yet", AMBIGUOUS:"Unresolved: check needed",
+  ESCALATE:"Unresolved: needs a person", INCOMPLETE:"Collecting facts…"};
+const DOCS = {pan:"PAN", aadhaar:"Aadhaar", photo:"Photo", rent_agreement:"Rent agreement", own_bill:"Bill / tax receipt (yours)",
+  lessor_ownership:"Landlord's bill / tax receipt", lessor_id:"Landlord's ID proof", consent_letter:"Consent letter",
+  owner_id:"Owner's ID proof", owner_ownership:"Owner's bill / tax receipt", affidavit:"Affidavit", bank_proof:"Bank passbook / cheque"};
 function inr(v){ if(v==null) return "?"; if(v>=1e7) return "₹"+(v/1e7).toFixed(2).replace(/\.?0+$/,"")+" cr";
   if(v>=1e5) return "₹"+(v/1e5).toFixed(2).replace(/\.?0+$/,"")+" lakh"; return "₹"+Math.round(v).toLocaleString("en-IN"); }
-function fmt(k,v){ if(typeof v==="boolean") return v?"yes":"no"; if(typeof v==="number") return inr(v); return v; }
+function fmt(k,v){ if(typeof v==="boolean") return v?"yes":"no"; if(v==="unknown") return "don't know"; if(typeof v==="number") return inr(v); return v; }
 function add(who, text, cites){
   const d = document.createElement("div"); d.className = "msg "+who; d.textContent = text;
   if (cites && cites.length){ const c = document.createElement("div"); c.className="cites";
@@ -87,8 +92,8 @@ function render(r){
     if (v==null && p==null) return; const row = document.createElement("div");
     row.innerHTML = `<span>${LABEL[k]}</span><span class="${p!=null?'pending':''}">${p!=null? fmt(k,p)+" ?" : fmt(k,v)}</span>`; f.appendChild(row); });
   const docs = $("#docs"); docs.innerHTML = "";
-  (s.docs_have||[]).forEach(x => docs.insertAdjacentHTML("beforeend", `<div class="doc have">✓ ${x}</div>`));
-  (s.docs_missing||[]).forEach(x => docs.insertAdjacentHTML("beforeend", `<div class="doc missing">✗ ${x}</div>`));
+  (s.docs_have||[]).forEach(x => docs.insertAdjacentHTML("beforeend", `<div class="doc have">✓ ${DOCS[x]||x}</div>`));
+  (s.docs_missing||[]).forEach(x => docs.insertAdjacentHTML("beforeend", `<div class="doc missing">✗ ${DOCS[x]||x}</div>`));
   if (r.artifact || ["done","escalated"].includes(s.phase)) {
     $("#links").innerHTML = `<a href="/api/pack/${sid}.pdf">⬇ ${r.artifact==="escalation_note"||s.phase==="escalated"?"Escalation note":"Decision pack"} (PDF)</a><a href="/api/pack/${sid}.md" target="_blank">Preview</a>`;
   }

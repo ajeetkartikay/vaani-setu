@@ -49,6 +49,10 @@ class Facts:
     turnover_last: float | None = None           # preceding FY (0 for a new shop)
     inter_state: bool | None = None              # sells goods to buyers in another State
     ecommerce: bool | None = None                # sells through Amazon / Flipkart / Meesho etc.
+    ecom_intra_only: bool | str | None = None    # online orders delivered only inside the State; "unknown" allowed
+    sells_exempt: bool | None = None             # milk, vegetables etc. are part of the sales (they count: s.2(6))
+    exempt_only: bool | None = None              # sells ONLY exempt goods (s.23(1)(a))
+    previous_gstin: bool | str | None = None     # this PAN had a GSTIN before (cancelled/surrendered); "unknown" allowed
     notified_goods: bool | None = None           # sells ice cream, pan masala or tobacco
     b2b_monthly_tax: float | None = None         # expected monthly tax on sales to GST-registered buyers
     other_reg_same_state: bool | None = None     # PAN already has a GST registration in this State
@@ -193,6 +197,10 @@ def evaluate(f: Facts) -> Decision:
         return Decision("ESCALATE", None, [], [Step("scope", "Outside what this assistant may decide", [])],
                         escalation_reasons=sorted(set(esc)))
 
+    if f.exempt_only:
+        return Decision("NOT_REQUIRED", None, [], [Step("s23_exempt_only",
+                        "Sells only exempt goods (such as fresh milk or vegetables): not liable to register", ["CGST-S23"])],
+                        recommendation="voluntary_optional")
     for name in ("state", "supply_kind"):
         if getattr(f, name) is None:
             missing.append(name)
@@ -206,10 +214,20 @@ def evaluate(f: Facts) -> Decision:
         missing.append("inter_state")
     if f.ecommerce is None:
         missing.append("ecommerce")
+    elif f.ecommerce and not f.inter_state and f.ecom_intra_only is None:
+        missing.append("ecom_intra_only")
     if f.supply_kind in ("goods", "both") and f.state not in TEN_LAKH_STATES | NO_40L_STATES and f.notified_goods is None:
         missing.append("notified_goods")
+    if f.previous_gstin is None:
+        missing.append("previous_gstin")
     if missing:
         return Decision("INCOMPLETE", None, missing, trace)
+    if f.previous_gstin:     # R13: fresh registration vs revocation is for the officer or a CA
+        return Decision("ESCALATE", None, [], [Step("r13_previous_gstin", "This PAN had a GST registration before: "
+                        "a fresh application or a revocation is for the officer or a CA to decide", ["CGST-S29-30"])],
+                        escalation_reasons=["previous_gstin"])
+    if f.sells_exempt:
+        trace.append(Step("s2_6_exempt_counts", "Milk, vegetables and other exempt sales count in aggregate turnover", ["CGST-S2-6"]))
 
     # 2. s.24 compulsory registration
     if f.inter_state:
@@ -218,6 +236,13 @@ def evaluate(f: Facts) -> Decision:
     trace += ttrace
     assert limit is not None
 
+    if f.ecommerce and not f.inter_state and f.ecom_intra_only == "unknown":
+        trace.append(Step("r6_ecom_unresolved", "Sells online but does not know whether orders go outside the State: "
+                          "registration is compulsory unless every condition of Notification 34/2023 holds",
+                          ["CGST-S24", "NOTIF-34-2023"]))
+        dec = Decision("AMBIGUOUS", limit, [], trace, ambiguity="ecommerce_unknown")
+        dec.recommendation = "check_ecommerce_dashboard"
+        return dec
     if f.ecommerce and not f.inter_state:
         if f.turnover_current > limit:
             trace.append(Step("s24_ecom", "Sells through an e-commerce operator and turnover is above the limit", ["CGST-S24"]))

@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass, field
 
 from .rules import LAKH, STATES
-from .voice.lexicon import NO_WORDS, YES_WORDS
+from .voice.lexicon import MULTIPLIERS, NO_WORDS, NUMBER_WORDS, YES_WORDS
 from .voice.numbers import parse_numbers
 from .voice.textnorm import has_devanagari, normalize, tokens
 
@@ -50,6 +50,13 @@ SERVICES = _n(["service", "services", "sewa", "सेवा", "repair", "रि�
 BOTH = _n(["dono", "दोनों", "both"])
 NOTIFIED = _n(["ice cream", "icecream", "आइसक्रीम", "आइस क्रीम", "pan masala", "पान मसाला", "gutka", "गुटखा",
                "tobacco", "तंबाकू", "तम्बाकू", "cigarette", "सिगरेट", "beedi", "bidi", "बीड़ी"])
+EXEMPT = _n(["doodh", "दूध", "milk", "sabzi", "sabji", "सब्ज़ी", "सब्जी", "vegetables", "vegetable", "fal", "फल", "fruits",
+             "anda", "ande", "अंडे", "eggs", "loose atta", "khula anaaj"])
+ONLY = _n(["sirf", "सिर्फ़", "सिर्फ", "only", "keval", "केवल", "bas"])
+UNKNOWN = _n(["pata nahi", "पता नहीं", "nahi pata", "नहीं पता", "don't know", "dont know", "do not know", "not sure",
+              "maloom nahi", "मालूम नहीं", "malum nahi", "shayad", "शायद", "pakka nahi", "पक्का नहीं", "no idea"])
+PREV_GSTIN = _n(["pehle gst", "पहले gst", "purana gst", "पुराना gst", "pehle liya tha", "पहले लिया था", "cancel ho gaya",
+                 "band ho gaya", "बंद हो गया", "रद्द हो गया", "previous gst", "old gstin", "had a gst", "cancelled"])
 ECOM = _n(["amazon", "flipkart", "meesho", "jiomart", "online", "ऑनलाइन", "website", "app pe", "swiggy", "zomato",
            "blinkit", "zepto", "e commerce", "ecommerce"])
 INTER = _n(["dusre rajya", "दूसरे राज्य", "dusre state", "doosre state", "other state", "other states", "outside the state",
@@ -83,16 +90,22 @@ SCHEME_COMP = _n(["composition", "कंपोजीशन", "kampozishan", "com
 SCHEME_REG = _n(["regular", "रेगुलर", "normal scheme"])
 DOC_WORDS = {
     "pan": _n(["pan", "पैन"]), "aadhaar": _n(["aadhaar", "aadhar", "आधार"]), "photo": _n(["photo", "फोटो", "photograph"]),
-    "rent_agreement": _n(["rent agreement", "kiraya nama", "किरायानामा", "lease", "agreement", "एग्रीमेंट"]),
-    "electricity_bill": _n(["bijli bill", "बिजली बिल", "electricity bill", "light bill", "बिजली"]),
-    "property_tax": _n(["property tax", "house tax", "गृहकर", "khata", "registry", "रजिस्ट्री"]),
+    "rent_agreement": _n(["rent agreement", "kiraya nama", "किरायानामा", "lease", "agreement", "एग्रीमेंट", "एग्रीमेंट"]),
+    "bill": _n(["bijli bill", "बिजली बिल", "electricity bill", "light bill", "बिजली", "bijli", "pani bill", "water bill",
+                "property tax", "house tax", "गृहकर", "khata", "registry", "रजिस्ट्री", "bill", "बिल"]),
+    "id_proof": _n(["id proof", "id", "पहचान पत्र", "pehchan patra", "identity proof", "voter id"]),
     "consent_letter": _n(["consent letter", "sahmati patra", "सहमति पत्र", "noc"]),
+    "affidavit": _n(["affidavit", "शपथ पत्र", "halafnama", "हलफनामा", "shapath patra"]),
     "bank_proof": _n(["cheque", "चेक", "passbook", "पासबुक", "bank statement"]),
 }
-PREMISES = {"own": _n(["apni", "अपनी", "own", "khud ki", "खुद की", "malik", "मालिक"]),
-            "rented": _n(["kiraye", "किराये", "किराए", "rent", "rented", "kiraya", "किराया"]),
+OWNER_CTX = _n(["malik", "maalik", "मालिक", "makaan maalik", "makan malik", "landlord", "owner", "owner's", "lessor",
+                "papa", "पापा", "father", "bhai", "भाई"])
+AGREEMENT_UNREG = _n(["registered nahi", "रजिस्टर्ड नहीं", "unregistered", "not registered", "notary", "नोटरी",
+                      "registry nahi", "रजिस्ट्री नहीं", "notarised", "notarized"])
+PREMISES = {"rented": _n(["kiraye", "किराये", "किराए", "rent", "rented", "kiraya", "किराया", "lease"]),
             "consent": _n(["papa ki", "पापा की", "father", "family", "rishtedar", "relative", "रिश्तेदार", "bhai ki",
-                           "free", "consent"])}
+                           "consent", "wife", "patni", "पत्नी"]),
+            "own": _n(["apni", "अपनी", "own", "khud ki", "खुद की", "meri apni"])}
 
 
 @dataclass
@@ -112,6 +125,8 @@ class Heard:
     docs_have: set[str] = field(default_factory=set)
     docs_missing: set[str] = field(default_factory=set)
     premises: str | None = None
+    agreement_registered: bool | None = None
+    unknown: bool = False
     numbers: list[float] = field(default_factory=list)
 
 
@@ -153,6 +168,27 @@ def detect_lang(text: str) -> str | None:
     return None
 
 
+def _reduce(w: str) -> str:
+    """Spelling-insensitive key for Roman Hindi number words: chautees/chauntis/chautis, taintaalis/tentalis."""
+    w = w.replace("ee", "i").replace("aa", "a").replace("oo", "u").replace("n", "").replace("h", "")
+    return re.sub(r"(.)\1", r"\1", w)
+
+
+_NUM_BY_SHAPE = {}
+for _w in list(NUMBER_WORDS) + list(MULTIPLIERS):
+    if _w.isascii() and len(_w) >= 4:
+        _NUM_BY_SHAPE.setdefault(_reduce(_w), _w)
+
+
+def canon_numbers(toks: list[str]) -> list[str]:
+    out = []
+    for t in toks:
+        if t.isascii() and len(t) >= 5 and t not in NUMBER_WORDS and t not in MULTIPLIERS and not t.isdigit():
+            t = _NUM_BY_SHAPE.get(_reduce(t), t)
+        out.append(t)
+    return out
+
+
 def _turnover_value(v: float) -> float:
     """A bare small number for turnover is almost always lakh ('pachas' -> 50 lakh). The read-back confirms it."""
     return v * LAKH if v < 1000 else v
@@ -160,7 +196,8 @@ def _turnover_value(v: float) -> float:
 
 def hear(text: str, expecting: str | None = None) -> Heard:
     norm = normalize(text)
-    toks = norm.split()
+    toks = canon_numbers(norm.split())
+    norm = " ".join(toks)
     h = Heard(text=text, lang=detect_lang(text))
     tokset = set(toks)
     h.yes = bool(tokset & YES_WORDS) and not (tokset & NO_WORDS)
@@ -193,6 +230,17 @@ def hear(text: str, expecting: str | None = None) -> Heard:
 
     if _has(norm, NOTIFIED):
         h.facts["notified_goods"] = True
+    h.unknown = _has(norm, UNKNOWN)
+    if _has(norm, EXEMPT):
+        goods_nouns = GOODS - _n(["बेचता", "bechta", "bechti", "sell", "dukaan", "dukan", "दुकान", "shop", "store", "retail"])
+        if _has(norm, ONLY) and not _has(norm, goods_nouns):
+            h.facts["exempt_only"] = True
+        else:
+            h.facts["sells_exempt"] = True
+    if _has(norm, PREV_GSTIN):
+        h.facts["previous_gstin"] = True
+    if expecting in ("ecom_intra_only", "previous_gstin") and h.unknown and expecting not in h.facts:
+        h.facts[expecting] = "unknown"
     if _has(norm, ECOM):
         h.facts["ecommerce"] = not (h.no and expecting == "ecommerce")
     if _has(norm, INTER):
@@ -239,9 +287,14 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         if _has(norm, words):
             h.premises = kind
             break
+    if _has(norm, AGREEMENT_UNREG):
+        h.agreement_registered = False
+    elif _has(norm, _n(["registered agreement", "registered hai", "रजिस्टर्ड है", "registered rent"])):
+        h.agreement_registered = True
 
     # bare yes/no answers a boolean slot
-    if expecting in ("inter_state", "ecommerce", "notified_goods", "other_reg_same_state", "aadhaar_ok") \
+    if expecting in ("inter_state", "ecommerce", "notified_goods", "other_reg_same_state", "aadhaar_ok",
+                     "ecom_intra_only", "previous_gstin") and not h.unknown \
             and expecting not in h.facts and (h.yes or h.no):
         h.facts[expecting] = bool(h.yes)
     return h

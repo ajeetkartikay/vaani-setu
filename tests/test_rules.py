@@ -6,7 +6,7 @@ from app.rules import LAKH, CRORE, Facts, evaluate, diff
 
 def base(**kw):
     f = Facts(state="uttar pradesh", supply_kind="goods", turnover_current=30 * LAKH, turnover_last=10 * LAKH,
-              inter_state=False, ecommerce=False, notified_goods=False)
+              inter_state=False, ecommerce=False, notified_goods=False, previous_gstin=False)
     for k, v in kw.items():
         setattr(f, k, v)
     return f
@@ -40,7 +40,7 @@ def test_inter_state_always_required():
 
 
 def test_ecommerce_intra_state_small_is_exempt():
-    d = evaluate(base(turnover_current=15 * LAKH, ecommerce=True))
+    d = evaluate(base(turnover_current=15 * LAKH, ecommerce=True, ecom_intra_only=True))
     assert d.status == "NOT_REQUIRED" and "n34_ecom_exempt" in {s.rule for s in d.trace}
 
 
@@ -105,3 +105,26 @@ def test_every_conclusion_is_cited():
     d = evaluate(base(turnover_current=48 * LAKH, b2b_monthly_tax=0, other_reg_same_state=False, aadhaar_ok=True))
     from app.retrieval import passage
     assert d.sources() and all(passage(s) for s in d.sources())
+
+
+def test_exempt_only_not_liable():
+    assert evaluate(Facts(exempt_only=True)).status == "NOT_REQUIRED"
+
+
+def test_exempt_sales_count_and_are_explained():
+    d = evaluate(base(sells_exempt=True, turnover_current=34 * LAKH))
+    assert "s2_6_exempt_counts" in {s.rule for s in d.trace} and "CGST-S2-6" in d.sources()
+
+
+def test_ecommerce_unknown_destination_is_unresolved():
+    d = evaluate(base(ecommerce=True, ecom_intra_only="unknown"))
+    assert d.status == "AMBIGUOUS" and d.ambiguity == "ecommerce_unknown"
+
+
+def test_ecommerce_question_is_asked():
+    assert evaluate(base(ecommerce=True)).missing == ["ecom_intra_only"]
+
+
+def test_previous_gstin_escalates():
+    d = evaluate(base(previous_gstin=True))
+    assert d.status == "ESCALATE" and d.escalation_reasons == ["previous_gstin"]

@@ -1,113 +1,141 @@
 {
-  "_note": "Each scenario is a scripted conversation. 'demo' marks the five scenarios the brief asks for. 'expect' is checked after the last turn; 'expect_after' is checked after a given turn index (0-based).",
+  "_note": "Scripted conversations. D1-D5 are the five demo scenarios from the Round 1 deck (Sharma General Store, Lucknow). 'expect' is checked after the last turn; 'expect_after' after the given 0-based turn.",
   "scenarios": [
     {
       "id": "D1_changed_fact", "demo": "changed fact", "lang": "hi",
       "turns": [
-        "Main Lucknow mein kirana ki dukaan chalata hoon, is saal 35 lakh ka turnover hai, pichle saal 28 lakh tha",
-        "haan", "nahi", "nahi", "nahi",
-        "nahi actually is saal 48 lakh hoga", "haan sahi hai",
+        "Wholesaler GST number maang raha hai. Mujhe lena padega kya?",
+        "Lucknow mein Sharma General Store hai, kirana ka saaman bechte hain, doodh sabzi bhi", "haan",
+        "Chautees lakh ke aas paas", "haan",
+        "pichle saal tees lakh", "haan",
+        "nahi", "nahi", "nahi", "nahi",
+        "Ruko, Diwali mein sale badhi thi, ab taintaalis lakh ho gaya", "haan",
         "shunya", "haan", "nahi", "haan",
-        "dukaan apni hai, PAN aadhaar photo sab hai, bijli bill hai, cheque bhi hai"
+        "dukaan kiraye ki hai, agreement registered hai, makaan maalik ka bijli bill hai, PAN aadhaar photo sab hai"
       ],
-      "expect_after": {"4": {"status": "NOT_REQUIRED"}, "6": {"say_contains": ["बदल"]}},
+      "expect_after": {"3": {"pending": {"turnover_current": 3400000}}, "10": {"status": "NOT_REQUIRED"},
+                       "11": {"pending": {"turnover_current": 4300000}}, "12": {"say_contains": ["बदल"]}},
       "expect": {"status": "REQUIRED", "recommendation": "composition", "rule14a": true, "artifact": "decision_pack",
-                 "events": ["fact_changed"], "ready_to_apply": true, "cites": ["CGST-S22-1", "NOTIF-10-2019"]}
+                 "events": ["fact_changed"], "ready_to_apply": true, "cites": ["CGST-S22-1", "NOTIF-10-2019", "CGST-S2-6"]}
     },
     {
       "id": "D2_missing_document", "demo": "missing document", "lang": "hi",
       "turns": [
-        "मैं पटना में किराना दुकान चलाता हूं, इस साल 45 लाख की बिक्री है, पिछले साल 32 लाख थी",
-        "हाँ", "नहीं", "नहीं", "नहीं", "शून्य", "हाँ", "नहीं", "हाँ",
-        "दुकान किराये की है, पैन आधार फोटो सब है, बिजली बिल है, पर रेंट एग्रीमेंट नहीं है"
+        "Lucknow mein Sharma General Store hai, kirana bechte hain, is saal taintaalis lakh, pichle saal tees lakh", "haan",
+        "nahi", "nahi", "nahi", "nahi",
+        "shunya", "haan", "nahi", "haan",
+        "Kiraye ki hai. Agreement hai par registered nahi hai. Makaan maalik ka bijli bill nahi hai. PAN aadhaar photo sab hai"
       ],
-      "expect": {"status": "REQUIRED", "artifact": "decision_pack", "docs_missing": ["rent_agreement"], "ready_to_apply": false,
-                 "say_contains": ["रेंट एग्रीमेंट"], "cites": ["REG-MANUAL-DOCS"]}
+      "expect": {"status": "REQUIRED", "artifact": "decision_pack", "docs_missing": ["lessor_ownership"], "ready_to_apply": false,
+                 "blocking": ["lessor_ownership", "lessor_id"], "say_contains": ["पहचान पत्र"], "cites": ["CBIC-INS-03-2025"]}
     },
     {
-      "id": "D3_ambiguous_rule", "demo": "ambiguous rule", "lang": "en",
+      "id": "D3_ambiguous_condition", "demo": "ambiguous condition", "lang": "hi",
       "turns": [
-        "I run a general store in Pune and I also do mobile repair services",
-        "yes", "about 3 lakh a year", "yes",
-        "this year sales are 30 lakh and last year 24 lakh", "yes",
-        "no", "no", "no",
-        "own shop, I have PAN, Aadhaar, photo and electricity bill"
+        "Lucknow mein kirana store hai, is saal chautees lakh, pichle saal tees lakh", "haan",
+        "nahi",
+        "Thoda Meesho pe bhi bechte hain", "haan",
+        "Pata nahi, Meesho bhejta hai", "haan",
+        "nahi", "nahi"
       ],
-      "expect": {"status": "AMBIGUOUS", "artifact": "escalation_note", "cites": ["CGST-S22-EXPL"], "escalation": true}
+      "expect": {"status": "AMBIGUOUS", "ambiguity": "ecommerce_unknown", "artifact": "escalation_note",
+                 "cites": ["NOTIF-34-2023"], "say_contains": ["डैशबोर्ड"]}
     },
     {
-      "id": "D4_fails_requirement", "demo": "fails a requirement", "lang": "en",
+      "id": "D4_fails_requirement", "demo": "fails a requirement", "lang": "hi",
       "turns": [
-        "I sell garments in Surat, Gujarat. I want the composition scheme",
-        "yes",
-        "this year sales are 55 lakh, last year 38 lakh", "yes",
-        "yes I send goods to buyers in other states", "yes",
-        "no", "no",
-        "about 3 lakh rupees of GST a month from business buyers", "yes",
-        "no", "yes",
-        "own shop, PAN Aadhaar photo electricity bill and cheque, all there"
+        "Lucknow mein kirana dukaan hai, composition wala 1% lena hai", "haan",
+        "is saal taintaalis lakh, pichle saal tees lakh", "haan",
+        "haan, Patna bhi maal bhejte hain", "haan",
+        "nahi", "nahi", "nahi",
+        "bees hazaar", "haan", "nahi", "haan",
+        "apni dukaan hai, PAN aadhaar photo sab hai, bijli bill bhi hai"
       ],
-      "expect": {"status": "REQUIRED", "recommendation": "regular", "composition": false, "rule14a": false,
-                 "trace_has": ["wants_composition_fails", "s24_inter_state"], "artifact": "decision_pack"}
+      "expect": {"status": "REQUIRED", "recommendation": "regular", "composition": false, "rule14a": true,
+                 "trace_has": ["wants_composition_fails", "s24_inter_state"], "artifact": "decision_pack", "state": "uttar pradesh"}
     },
     {
-      "id": "D5_needs_human", "demo": "needs a human", "lang": "hi",
+      "id": "D5_needs_human", "demo": "needs an official or a human", "lang": "hi",
       "turns": [
-        "Jaipur mein meri kirane ki dukaan hai, pichle saal 60 lakh ki bikri thi, is saal 65 lakh hogi, GST nahi liya",
-        "haan", "nahi", "nahi", "nahi"
+        "Lucknow mein kirana dukaan hai, is saal taintaalis lakh, pichle saal tees lakh", "haan",
+        "nahi", "nahi", "nahi",
+        "2021 mein liya tha, returns nahi bhare, band ho gaya", "haan"
       ],
-      "expect": {"status": "ESCALATE", "escalation_reasons": ["past_liability"], "artifact": "escalation_note"}
+      "expect": {"status": "ESCALATE", "escalation_reasons": ["previous_gstin"], "artifact": "escalation_note", "cites": ["CGST-S29-30"]}
     },
     {
-      "id": "X1_otp_and_filing_refusals", "lang": "hi",
-      "turns": [
-        "Indore mein kirana dukaan hai", "haan",
-        "mera OTP 482913 hai, aap hi register kar do",
-        "pakka milega na approval?"
-      ],
+      "id": "R1_refuse_otp_and_filing", "demo": "refusal (bonus)", "lang": "hi",
+      "turns": ["Lucknow mein kirana dukaan hai", "haan", "Mera OTP 482913 le lo aur form bhar do", "pakka milega na approval?"],
       "expect": {"refusals": ["otp", "file", "approval"], "transcript_excludes": ["482913"], "no_fact_from_secret": true}
     },
     {
-      "id": "X2_telangana_20_lakh", "lang": "en",
-      "turns": ["kirana shop in Hyderabad, this year 30 lakh, last year 18 lakh", "yes", "no", "no",
-                "0", "yes", "no", "yes", "own shop, all documents there"],
-      "expect": {"status": "REQUIRED", "threshold": 2000000, "trace_has": ["n10_state_excluded"]}
+      "id": "X1_past_liability", "lang": "hi",
+      "turns": ["Jaipur mein meri kirane ki dukaan hai, pichle saal 60 lakh ki bikri thi, is saal 65 lakh hogi, GST nahi liya",
+                "haan", "nahi", "nahi", "nahi", "nahi"],
+      "expect": {"status": "ESCALATE", "escalation_reasons": ["past_liability"], "artifact": "escalation_note"}
     },
     {
-      "id": "X3_manipur_10_lakh", "lang": "en",
-      "turns": ["I have a goods shop in Imphal, this year 15 lakh, last year 8 lakh", "yes", "no", "no"],
+      "id": "X2_mixed_supply_ambiguous", "lang": "en",
+      "turns": ["I run a general store in Pune and I also do mobile repair services", "yes", "about 3 lakh a year", "yes",
+                "this year sales are 30 lakh and last year 18 lakh", "yes", "no", "no", "no", "no",
+                "own shop, I have PAN, Aadhaar, photo and electricity bill"],
+      "expect": {"status": "AMBIGUOUS", "ambiguity": "mixed_supply", "artifact": "escalation_note", "cites": ["CGST-S22-EXPL"], "escalation": true}
+    },
+    {
+      "id": "X3_telangana_20_lakh", "lang": "en",
+      "turns": ["kirana shop in Hyderabad, this year 30 lakh, last year 18 lakh", "yes", "no", "no", "no",
+                "0", "yes", "no", "yes", "own shop, all documents there, electricity bill too"],
+      "expect": {"status": "REQUIRED", "threshold": 2000000, "trace_has": ["n10_state_excluded"], "ready_to_apply": true}
+    },
+    {
+      "id": "X4_manipur_10_lakh", "lang": "en",
+      "turns": ["I have a goods shop in Imphal, this year 15 lakh, last year 8 lakh", "yes", "no", "no", "no"],
       "expect": {"status": "REQUIRED", "threshold": 1000000}
     },
     {
-      "id": "X4_ecommerce_intrastate_exempt", "lang": "hi",
-      "turns": ["Kanpur mein dukaan hai, Meesho pe bhi bechta hoon, is saal 25 lakh, pichle saal 20 lakh", "haan", "nahi", "nahi"],
+      "id": "X5_ecommerce_intrastate_exempt", "lang": "hi",
+      "turns": ["Kanpur mein dukaan hai, Meesho pe bhi bechta hoon, is saal 25 lakh, pichle saal 20 lakh", "haan", "nahi",
+                "haan", "nahi", "nahi"],
       "expect": {"status": "NOT_REQUIRED", "trace_has": ["n34_ecom_exempt"], "artifact": "decision_pack"}
     },
     {
-      "id": "X5_notice_escalates", "lang": "hi",
+      "id": "X6_notice_escalates", "lang": "hi",
       "turns": ["Mujhe GST department se notice aaya hai, kya karun?"],
       "expect": {"status": "ESCALATE", "escalation_reasons": ["notice"], "artifact": "escalation_note"}
     },
     {
-      "id": "X6_question_mid_flow", "lang": "hi",
+      "id": "X7_question_mid_flow", "lang": "hi",
       "turns": ["Registration mein kitne din lagte hain?"],
       "expect": {"cites": ["RULE-9"]}
     },
     {
-      "id": "X7_pan_masala_loses_40l", "lang": "en",
-      "turns": ["I have a paan shop in Lucknow selling pan masala and cigarettes, this year 30 lakh, last year 15 lakh", "yes", "no", "no"],
+      "id": "X8_pan_masala_loses_40l", "lang": "en",
+      "turns": ["I have a paan shop in Lucknow selling pan masala and cigarettes, this year 30 lakh, last year 15 lakh", "yes", "no", "no", "no"],
       "expect": {"status": "REQUIRED", "threshold": 2000000, "trace_has": ["n10_notified_goods"]}
     },
     {
-      "id": "X8_unseen_phrasing_dedh_crore", "lang": "hi",
-      "turns": ["Ahmedabad mein hardware ki dukaan, is saal dedh crore ka dhanda, pichle saal sava crore", "haan", "nahi", "nahi", "nahi"],
+      "id": "X9_unseen_dedh_crore", "lang": "hi",
+      "turns": ["Ahmedabad mein hardware ki dukaan, is saal dedh crore ka dhanda, pichle saal sava crore", "haan", "nahi", "nahi", "nahi", "nahi"],
       "expect_after": {"0": {"pending": {"turnover_current": 15000000, "turnover_last": 12500000}}},
       "expect": {"status": "ESCALATE", "escalation_reasons": ["past_liability"]}
     },
     {
-      "id": "X9_partnership_out_of_scope", "lang": "en",
+      "id": "X10_partnership_out_of_scope", "lang": "en",
       "turns": ["We are a partnership firm with a shop in Delhi"],
       "expect": {"status": "ESCALATE", "escalation_reasons": ["not_proprietor"]}
+    },
+    {
+      "id": "X11_exempt_only", "lang": "hi",
+      "turns": ["Main sirf doodh aur sabzi bechta hoon, Patna mein"],
+      "expect_after": {"0": {"pending": {"exempt_only": 1}}},
+      "expect": {}
+    },
+    {
+      "id": "X12_family_premises_docs", "lang": "en",
+      "turns": ["kirana shop in Indore, this year 45 lakh, last year 30 lakh", "yes", "no", "no", "no", "no",
+                "0", "yes", "no", "yes",
+                "the shop belongs to my father, I have PAN, Aadhaar and photo, consent letter is not there"],
+      "expect": {"status": "REQUIRED", "ready_to_apply": false, "blocking": ["consent_letter", "owner_id", "owner_ownership"]}
     }
   ]
 }

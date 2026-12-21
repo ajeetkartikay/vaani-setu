@@ -54,6 +54,14 @@ def _expect(s: dialog.Session, last: dict, exp: dict, says: list[str]) -> list[d
     if "escalation" in exp:
         p = pack.build(s)
         out.append(_check("escalation_note_present", bool(p.get("escalation")) == exp["escalation"]))
+    if "blocking" in exp:
+        from app.dialog import blocking_docs
+        got = blocking_docs(s)
+        out.append(_check("blocking_docs", set(exp["blocking"]) <= set(got), f"got {got}"))
+    if "ambiguity" in exp:
+        out.append(_check("ambiguity", d and d.ambiguity == exp["ambiguity"], f"got {d.ambiguity if d else None}"))
+    if "state" in exp:
+        out.append(_check("state_kept", s.facts.state == exp["state"], f"got {s.facts.state}"))
     if "docs_missing" in exp:
         out.append(_check("docs_missing", set(exp["docs_missing"]) <= s.docs_missing, f"got {sorted(s.docs_missing)}"))
     if "events" in exp:
@@ -138,7 +146,7 @@ def run() -> dict:
 def to_markdown(rep: dict) -> str:
     s = rep["summary"]
     p = s["pricing"]
-    L = ["# GST Saathi evaluation report", "",
+    L = ["# Vaani Setu evaluation report", "",
          f"**{s['passed']}/{s['scenarios']} scenarios passed, {s['checks_passed']}/{s['checks']} checks.**", "",
          "| Scenario | Demo case | Turns | Final | Result | p50 ms | Est. cost ₹ |", "|---|---|---|---|---|---|---|"]
     for r in rep["results"]:
@@ -155,7 +163,7 @@ def to_markdown(rep: dict) -> str:
           "",
           "| Stage | Budget | Notes |", "|---|---|---|",
           "| Browser speech recognition / Sarvam STT | 0.6 to 1.5 s | Sarvam REST call for a 3 to 5 s clip |",
-          f"| GST Saathi engine | < {max(5, round(e['p95'] + 1))} ms | measured above |",
+          f"| Vaani Setu engine | < {max(5, round(e['p95'] + 1))} ms | measured above |",
           "| Optional LLM (extraction fallback or plain-language rephrase) | 0 to 5 s, hard timeout 5 s | off by default; rules answer if it times out |",
           "| Sarvam TTS / browser speech | 0.4 to 1.2 s | reply is short; browser voice is the free fallback |",
           "", "## Cost per session (estimate)", "",

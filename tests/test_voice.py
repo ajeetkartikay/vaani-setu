@@ -18,6 +18,17 @@ def test_indian_numbers(text, slot, value):
     assert hear(text).facts[slot] == pytest.approx(value)
 
 
+@pytest.mark.parametrize("text,value", [("chautees lakh ke aas paas", 34 * L), ("ab taintaalis lakh ho gaya", 43 * L),
+                                        ("tentalis lakh", 43 * L), ("chauntis lakh", 34 * L)])
+def test_spelling_variants(text, value):
+    assert hear(text, "turnover_current").facts["turnover_current"] == value
+
+
+def test_unknown_answers():
+    assert hear("pata nahi, Meesho bhejta hai", "ecom_intra_only").facts["ecom_intra_only"] == "unknown"
+    assert hear("2021 mein liya tha, band ho gaya", "previous_gstin").facts["previous_gstin"] is True
+
+
 def test_bare_number_for_asked_slot_is_lakh():
     assert hear("pachas", "turnover_current").facts["turnover_current"] == 50 * L
 

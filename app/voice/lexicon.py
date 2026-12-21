@@ -95,7 +95,7 @@ for _w in ["hazaar", "hazar", "hajar", "hajaar", "thousand", "हजार", "�
     MULTIPLIERS[normalize(_w)] = 1000
 for _w in ["lakh", "lac", "lakhs", "laakh", "लाख"]:
     MULTIPLIERS[normalize(_w)] = 100000
-# GST Saathi: turnover is spoken in crores too ("dedh crore" = 1.5 crore)
+# Vaani Setu: turnover is spoken in crores too ("dedh crore" = 1.5 crore)
 for _w in ["crore", "crores", "cr", "karod", "karor", "करोड़", "करोड"]:
     MULTIPLIERS[normalize(_w)] = 10000000
 AMBIGUOUS_MULTIPLIERS = _n(["so"])  # English "so" — only after a number word ("do so")

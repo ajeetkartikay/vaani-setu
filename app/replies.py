@@ -39,8 +39,8 @@ def state_name(s: str | None, lang: str) -> str:
 
 T: dict[str, dict[str, str]] = {
     "greet": {
-        "en": "Namaste! I'm GST Saathi. I'll help you check whether your shop needs GST registration, which option fits, and what papers to keep ready. I never file anything and I never need your OTP or password. Which State is your shop in, and what do you sell?",
-        "hi": "नमस्ते! मैं GST साथी हूँ। मैं बताऊँगा कि आपकी दुकान को GST रजिस्ट्रेशन चाहिए या नहीं, कौन सा विकल्प ठीक है, और कौन से कागज़ तैयार रखें। मैं कुछ भी फाइल नहीं करता, और मुझे कभी आपका OTP या पासवर्ड नहीं चाहिए। आपकी दुकान किस राज्य में है, और आप क्या बेचते हैं?",
+        "en": "Namaste! I'm Vaani Setu. I'll help you check whether your shop needs GST registration, which option fits, and what papers to keep ready. I never file anything and I never need your OTP or password. Which State is your shop in, and what do you sell?",
+        "hi": "नमस्ते! मैं वाणी सेतु हूँ। मैं बताऊँगा कि आपकी दुकान को GST रजिस्ट्रेशन चाहिए या नहीं, कौन सा विकल्प ठीक है, और कौन से कागज़ तैयार रखें। मैं कुछ भी फाइल नहीं करता, और मुझे कभी आपका OTP या पासवर्ड नहीं चाहिए। आपकी दुकान किस राज्य में है, और आप क्या बेचते हैं?",
     },
     "ask_state": {"en": "Which State or Union Territory is your shop in?", "hi": "आपकी दुकान किस राज्य में है?"},
     "ask_supply_kind": {"en": "Do you sell goods, provide services, or both?",
@@ -55,6 +55,10 @@ T: dict[str, dict[str, str]] = {
                         "hi": "क्या आप दूसरे राज्य के ग्राहकों को सामान बेचते या भेजते हैं?"},
     "ask_ecommerce": {"en": "Do you sell through Amazon, Flipkart, Meesho or any other online platform?",
                       "hi": "क्या आप Amazon, Flipkart, Meesho या किसी ऑनलाइन प्लेटफ़ॉर्म से बेचते हैं?"},
+    "ask_ecom_intra_only": {"en": "Do your online orders go only to buyers inside your own State?",
+                            "hi": "आपके ऑनलाइन ऑर्डर सिर्फ़ अपने ही राज्य के ग्राहकों को जाते हैं?"},
+    "ask_previous_gstin": {"en": "Did this PAN ever have a GST number before, even one that was cancelled?",
+                           "hi": "क्या इस PAN पर पहले कभी GST नंबर था, चाहे वह बंद हो गया हो?"},
     "ask_notified_goods": {"en": "Do you sell ice cream, pan masala, or tobacco products like cigarettes or gutka?",
                            "hi": "क्या आप आइसक्रीम, पान मसाला या तंबाकू (सिगरेट, गुटखा) बेचते हैं?"},
     "ask_b2b_monthly_tax": {"en": "How much GST a month would your sales to other GST-registered businesses carry? If you sell only to ordinary customers, say zero.",
@@ -65,6 +69,8 @@ T: dict[str, dict[str, str]] = {
                        "hi": "क्या आप GST पोर्टल पर खुद आधार ऑथेंटिकेशन कर पाएँगे? OTP आपके अपने फ़ोन पर आएगा, मुझे मत बताइए।"},
     "ask_docs": {"en": "Now the papers. Is the shop your own, rented, or a family member's? And do you have PAN, Aadhaar, a photo, and a bank passbook or cancelled cheque?",
                  "hi": "अब कागज़ात। दुकान अपनी है, किराये की, या परिवार के किसी सदस्य की? और क्या आपके पास PAN, आधार, फोटो, और बैंक पासबुक या कैंसल चेक है?"},
+    "lets_check": {"en": "That depends on a few facts about your shop. Let's check together; it takes about two minutes.",
+                   "hi": "यह आपकी दुकान की कुछ बातों पर निर्भर है। चलिए साथ में देखते हैं, लगभग दो मिनट लगेंगे।"},
     "readback": {"en": "I heard: {what}. Correct?", "hi": "मैंने सुना: {what}। सही है?"},
     "readback_again": {"en": "Okay, tell me the right value.", "hi": "ठीक है, सही बात बताइए।"},
     "didnt_get": {"en": "Sorry, I didn't catch that. {ask}", "hi": "माफ़ कीजिए, समझ नहीं पाया। {ask}"},
@@ -84,6 +90,12 @@ T: dict[str, dict[str, str]] = {
                   "hi": "आपकी बिक्री {turnover} है, जो {state} में लागू {limit} की सीमा के अंदर है।"},
     "why_inter": {"en": "You sell goods to other States, and that needs registration whatever your sales.",
                   "hi": "आप दूसरे राज्यों में सामान बेचते हैं, और इसके लिए बिक्री कितनी भी हो, रजिस्ट्रेशन ज़रूरी है।"},
+    "why_exempt_counts": {"en": "Milk, vegetables and other tax-free sales count in this total too.",
+                          "hi": "दूध, सब्ज़ी जैसी टैक्स-मुक्त बिक्री भी इस कुल बिक्री में गिनी जाती है।"},
+    "v_exempt_only": {"en": "You sell only tax-free goods, so you don't need GST registration.",
+                      "hi": "आप सिर्फ़ टैक्स-मुक्त सामान बेचते हैं, इसलिए आपको GST रजिस्ट्रेशन की ज़रूरत नहीं।"},
+    "v_ecom_unresolved": {"en": "I can't decide this yet. Selling online makes registration compulsory unless every condition of the small-seller exemption holds, and the first condition is that orders go only inside your State. Open your seller dashboard and check the delivery States, and whether you have an enrolment number. Then tell me, or show the note to a CA.",
+                          "hi": "अभी मैं यह तय नहीं कर सकता। ऑनलाइन बेचने पर रजिस्ट्रेशन ज़रूरी है, जब तक छोटे विक्रेता वाली छूट की सारी शर्तें पूरी न हों, और पहली शर्त है कि ऑर्डर सिर्फ़ आपके राज्य में जाएँ। अपने सेलर डैशबोर्ड में देखिए कि ऑर्डर किन राज्यों में गए, और क्या आपके पास एनरोलमेंट नंबर है। फिर मुझे बताइए, या यह नोट CA को दिखाइए।"},
     "why_ecom_exempt": {"en": "Selling online only inside your State while under the limit is allowed without registration, but you need an enrolment number on the GST portal first.",
                         "hi": "सीमा के अंदर रहकर सिर्फ़ अपने राज्य में ऑनलाइन बेचने के लिए रजिस्ट्रेशन ज़रूरी नहीं, पर पहले GST पोर्टल पर एनरोलमेंट नंबर लेना होगा।"},
     "s_composition": {"en": "Composition looks right for you: you pay 1% on sales, file less often, but you can't charge GST on bills or claim input credit.",
@@ -101,8 +113,6 @@ T: dict[str, dict[str, str]] = {
                      "hi": "आपका पैक तैयार है, पर ये कागज़ अभी नहीं हैं: {docs}। {fix}"},
     "pack_ambiguous": {"en": "Your pack is ready with a note for the professional, listing the exact question to ask and everything you told me. Nothing has been filed.",
                        "hi": "आपका पैक तैयार है, साथ में विशेषज्ञ के लिए एक नोट है जिसमें पूछने का सवाल और आपकी सारी बातें हैं। कुछ भी फाइल नहीं हुआ है।"},
-    "fix_rent": {"en": "For a rented shop the portal wants a rent agreement plus the owner's electricity bill or tax receipt. If there's no written agreement, ask the owner for a consent letter with their ownership proof, and get a professional to confirm which one your officer will accept.",
-                 "hi": "किराये की दुकान के लिए रेंट एग्रीमेंट और मालिक का बिजली बिल या टैक्स रसीद चाहिए। लिखित एग्रीमेंट न हो तो मालिक से सहमति पत्र और मालिकाना सबूत लीजिए, और किसी विशेषज्ञ से पूछ लीजिए कि अधिकारी कौन सा मानेंगे।"},
     "fix_bank": {"en": "Bank details can also be added within 30 days after registration.",
                  "hi": "बैंक का विवरण रजिस्ट्रेशन के 30 दिन के अंदर भी जोड़ सकते हैं।"},
     "fix_generic": {"en": "Arrange these before you apply.", "hi": "आवेदन से पहले ये इंतज़ाम कर लीजिए।"},
@@ -115,6 +125,8 @@ T: dict[str, dict[str, str]] = {
     "esc_not_proprietor": {"en": "the business is not a sole proprietorship", "hi": "व्यवसाय एकल स्वामित्व वाला नहीं है"},
     "esc_casual_or_special": {"en": "this involves a special case (fair stall, import/export or reverse charge)",
                               "hi": "यह खास मामला है (मेला, आयात/निर्यात या रिवर्स चार्ज)"},
+    "esc_previous_gstin": {"en": "this PAN had a GST number before, and only the officer or a CA can say whether to apply fresh or get the old one revoked",
+                           "hi": "इस PAN पर पहले GST नंबर था, और नया आवेदन करें या पुराना वापस कराएँ, यह अधिकारी या CA ही बता सकते हैं"},
     "esc_human_request": {"en": "you asked to speak to a person", "hi": "आपने किसी इंसान से बात करनी चाही"},
     "esc_ambiguous": {"en": "the rule can be read two ways for your shop", "hi": "आपकी दुकान पर नियम दो तरह से पढ़ा जा सकता है"},
 
@@ -143,6 +155,11 @@ SLOT_LABEL = {
     "b2b_monthly_tax": {"en": "GST on sales to businesses {v} a month", "hi": "व्यापारियों को बिक्री पर GST {v} महीना"},
     "other_reg_same_state": {"en": "existing registration in this State: {v}", "hi": "इसी राज्य में पहले से रजिस्ट्रेशन: {v}"},
     "aadhaar_ok": {"en": "can do Aadhaar authentication: {v}", "hi": "आधार ऑथेंटिकेशन कर सकते हैं: {v}"},
+    "ecom_intra_only": {"en": "online orders only inside the State: {v}", "hi": "ऑनलाइन ऑर्डर सिर्फ़ राज्य के अंदर: {v}"},
+    "previous_gstin": {"en": "earlier GST number on this PAN: {v}", "hi": "इस PAN पर पहले GST नंबर: {v}"},
+    "sells_exempt": {"en": "also sells milk/vegetables: {v}", "hi": "दूध/सब्ज़ी भी बेचते हैं: {v}"},
+    "exempt_only": {"en": "sells only tax-free goods: {v}", "hi": "सिर्फ़ टैक्स-मुक्त सामान: {v}"},
+    "wants_scheme": {"en": "wants the {v} scheme", "hi": "{v} योजना चाहते हैं"},
 }
 KIND = {"goods": {"en": "goods", "hi": "सामान"}, "services": {"en": "services", "hi": "सेवाएँ"},
         "both": {"en": "goods and services", "hi": "सामान और सेवाएँ"}}
@@ -159,6 +176,8 @@ def slot_value(name: str, v, lang: str) -> str:
         return KIND.get(v, {}).get(lang, str(v))
     if isinstance(v, bool):
         return YN[v][lang]
+    if v == "unknown":
+        return "don't know" if lang == "en" else "पता नहीं"
     return str(v)
 
 
@@ -175,11 +194,31 @@ def readback(facts: dict, lang: str) -> str:
 DOC_LABEL = {
     "pan": {"en": "PAN card", "hi": "PAN कार्ड"}, "aadhaar": {"en": "Aadhaar", "hi": "आधार"},
     "photo": {"en": "photograph", "hi": "फोटो"}, "rent_agreement": {"en": "rent agreement", "hi": "रेंट एग्रीमेंट"},
-    "electricity_bill": {"en": "electricity bill", "hi": "बिजली बिल"},
-    "property_tax": {"en": "property tax receipt", "hi": "प्रॉपर्टी टैक्स रसीद"},
+    "own_bill": {"en": "electricity bill, property tax receipt or khata copy", "hi": "बिजली बिल, प्रॉपर्टी टैक्स रसीद या खाता"},
+    "lessor_ownership": {"en": "landlord's electricity bill or property tax receipt", "hi": "मकान मालिक का बिजली बिल या टैक्स रसीद"},
+    "lessor_id": {"en": "landlord's ID proof", "hi": "मकान मालिक का पहचान पत्र"},
     "consent_letter": {"en": "consent letter from the owner", "hi": "मालिक का सहमति पत्र"},
+    "owner_id": {"en": "owner's ID proof", "hi": "मालिक का पहचान पत्र"},
+    "owner_ownership": {"en": "owner's electricity bill or property tax receipt", "hi": "मालिक का बिजली बिल या टैक्स रसीद"},
+    "affidavit": {"en": "affidavit of possession", "hi": "कब्ज़े का शपथ पत्र"},
     "bank_proof": {"en": "bank passbook or cancelled cheque", "hi": "बैंक पासबुक या कैंसल चेक"},
 }
+DOC_FIX = {
+    "lessor_ownership": {"en": "Ask the landlord for a copy of their electricity bill, property tax receipt or khata. If the shop's electricity bill is in your own name, that bill with the agreement is enough.",
+                         "hi": "मकान मालिक से उनके बिजली बिल, प्रॉपर्टी टैक्स रसीद या खाते की कॉपी माँगिए। अगर दुकान का बिजली बिल आपके नाम पर है, तो एग्रीमेंट के साथ वही काफ़ी है।"},
+    "lessor_id": {"en": "Because the agreement is not registered, a copy of the landlord's ID proof is also needed.",
+                  "hi": "एग्रीमेंट रजिस्टर्ड नहीं है, इसलिए मकान मालिक के पहचान पत्र की कॉपी भी चाहिए।"},
+    "rent_agreement": {"en": "Without an agreement, the official alternative is an affidavit on stamp paper before a notary, with a bill in your own name.",
+                       "hi": "एग्रीमेंट न हो तो सरकारी विकल्प है: नोटरी के सामने स्टांप पेपर पर शपथ पत्र, और आपके नाम का कोई बिल।"},
+    "consent_letter": {"en": "For a family member's premises: a plain-paper consent letter from the owner, their ID proof and one ownership document.",
+                       "hi": "परिवार की दुकान के लिए: मालिक का सादे कागज़ पर सहमति पत्र, उनका पहचान पत्र और एक मालिकाना कागज़।"},
+}
+DOC_FIX["owner_id"] = DOC_FIX["owner_ownership"] = DOC_FIX["consent_letter"]
+
+
+def doc_fix(key: str, lang: str) -> str:
+    lang = lang if lang in ("en", "hi") else "en"
+    return DOC_FIX.get(key, {}).get(lang, "")
 
 
 def doc_label(key: str, lang: str) -> str:

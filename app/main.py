@@ -1,4 +1,4 @@
-"""GST Saathi API. Run: uvicorn app.main:app --reload"""
+"""Vaani Setu API. Run: uvicorn app.main:app --reload"""
 from __future__ import annotations
 
 import os
@@ -13,7 +13,7 @@ from . import dialog, llm, pack, retrieval
 from .voice import speech
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-app = FastAPI(title="GST Saathi", version="0.1.0")
+app = FastAPI(title="Vaani Setu", version="0.1.0")
 app.mount("/static", StaticFiles(directory=os.path.join(ROOT, "static")), name="static")
 
 

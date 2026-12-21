@@ -12,7 +12,7 @@ PATH = os.path.join(os.path.dirname(__file__), "..", "app", "knowledge", "source
 bad = 0
 for p in json.load(open(PATH, encoding="utf-8"))["passages"]:
     try:
-        r = httpx.get(p["url"], follow_redirects=True, timeout=20, headers={"User-Agent": "gst-saathi-source-check"})
+        r = httpx.get(p["url"], follow_redirects=True, timeout=20, headers={"User-Agent": "vaani-setu-source-check"})
         ok = r.status_code < 400
     except httpx.HTTPError as e:
         ok, r = False, e

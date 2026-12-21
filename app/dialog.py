@@ -17,16 +17,16 @@ from dataclasses import dataclass, field
 
 from . import llm, replies as R, retrieval
 from .rules import Decision, Facts, diff, evaluate
-from .understand import DOC_WORDS, PREMISES, Heard, _has, hear
+from .understand import DOC_WORDS, OWNER_CTX, Heard, _has, hear
 from .voice.lexicon import NO_WORDS
 from .voice.textnorm import normalize
 
-BOOL_SLOTS = {"inter_state", "ecommerce", "notified_goods", "other_reg_same_state", "aadhaar_ok"}
+BOOL_SLOTS = {"inter_state", "ecommerce", "notified_goods", "other_reg_same_state", "aadhaar_ok", "ecom_intra_only", "previous_gstin"}
 BASE_DOCS = ["pan", "aadhaar", "photo"]
-ADDRESS_DOCS = {"own": [["electricity_bill", "property_tax"]],
-                "rented": ["rent_agreement", ["electricity_bill", "property_tax"]],
-                "consent": ["consent_letter", ["electricity_bill", "property_tax"]]}
-
+NEED_Q = {normalize(w) for w in ["lena padega", "lena hoga", "lena chahiye", "zaroorat", "zarurat", "ज़रूरत", "जरूरत",
+                                  "लेना पड़ेगा", "लेना होगा", "do i need", "need gst", "need to register", "required",
+                                  "chahiye kya", "चाहिए क्या", "compulsory", "zaroori", "ज़रूरी"]}
+NEG_EXTRA = {"not", "nahin", "dont", "don't", "missing", "without", "lost", "नहीं"}
 
 @dataclass
 class Session:
@@ -39,6 +39,7 @@ class Session:
     phase: str = "collect"            # collect | docs | done | escalated
     announced: str | None = None      # decision status already told to the person
     premises: str | None = None
+    agreement_registered: bool | None = None
     docs_have: set = field(default_factory=set)
     docs_missing: set = field(default_factory=set)
     events: list = field(default_factory=list)      # audit trail: what changed and why
@@ -50,6 +51,7 @@ class Session:
         return {"id": self.id, "lang": self.lang, "facts": self.facts.to_dict(), "pending": self.pending,
                 "asked": self.asked, "phase": self.phase, "premises": self.premises,
                 "docs_have": sorted(self.docs_have), "docs_missing": sorted(self.docs_missing),
+                "agreement_registered": self.agreement_registered,
                 "decision": self.decision.to_dict() if self.decision else None}
 
 
@@ -80,6 +82,8 @@ def _merge_kind(s: Session, h: Heard) -> None:
 
 def _commit(s: Session, facts: dict) -> list[str]:
     before = s.decision
+    if facts.get("ecom_intra_only") is False:
+        facts = dict(facts, inter_state=True)      # online orders go to other States: inter-State supply
     for k, v in facts.items():
         old = getattr(s.facts, k, None)
         if old is not None and old != v:
@@ -111,9 +115,13 @@ def _liability(s: Session) -> tuple[str, list[str]]:
     tv = R.money(f.turnover_current, lang)
     lim = R.money(d.threshold, lang)
     st = R.state_name(f.state, lang)
+    rules_hit = {x.rule for x in d.trace}
+    if d.status == "AMBIGUOUS" and d.ambiguity == "ecommerce_unknown":
+        return R.say("v_ecom_unresolved", lang), cites
     if d.status == "AMBIGUOUS":
         return R.say("v_ambiguous", lang, turnover=tv), cites
-    rules_hit = {x.rule for x in d.trace}
+    if "s23_exempt_only" in rules_hit:
+        return R.say("v_exempt_only", lang), cites
     if "s24_inter_state" in rules_hit:
         why = R.say("why_inter", lang)
     elif d.status == "REQUIRED":
@@ -122,6 +130,8 @@ def _liability(s: Session) -> tuple[str, list[str]]:
         why = R.say("why_under", lang, turnover=tv, limit=lim, state=st)
         if "n34_ecom_exempt" in rules_hit:
             why += " " + R.say("why_ecom_exempt", lang)
+    if "s2_6_exempt_counts" in rules_hit:
+        why += " " + R.say("why_exempt_counts", lang)
     return R.say("v_required" if d.status == "REQUIRED" else "v_not_required", lang, why=why), cites
 
 
@@ -146,39 +156,71 @@ def _schemes(s: Session) -> tuple[str, list[str]]:
 
 
 def _parse_docs(s: Session, h: Heard) -> None:
+    """Documents said in one breath: 'kiraye ki hai, agreement hai par registered nahi, malik ka bijli bill nahi hai'."""
     if h.premises:
         s.premises = h.premises
-    clauses = re.split(r",|;|\bbut\b|\bpar\b|\blekin\b|\bmagar\b|\baur\b|\band\b|पर|लेकिन|मगर|और|।", h.text)
-    everything = _has(normalize(h.text), {"sab hai", "सब है", "all", "everything", "sab kuch", "सब कुछ"})
+    if h.agreement_registered is not None:
+        s.agreement_registered = h.agreement_registered
+    clauses = re.split(r",|;|\bbut\b|\bpar\b|\blekin\b|\bmagar\b|\baur\b|\band\b|पर|लेकिन|मगर|और|।|\.", h.text)
     for c in clauses:
         n = normalize(c)
-        neg = bool(set(n.split()) & NO_WORDS)
+        if not n:
+            continue
+        neg = bool(set(n.split()) & (NO_WORDS | NEG_EXTRA)) or "not there" in n or "नहीं है" in n
+        owner = _has(n, OWNER_CTX)
+        found = set()
         for doc, words in DOC_WORDS.items():
             if _has(n, words):
-                (s.docs_missing if neg else s.docs_have).add(doc)
-                (s.docs_have if neg else s.docs_missing).discard(doc)
-    if everything:
-        for d in BASE_DOCS + ["bank_proof"]:
-            if d not in s.docs_missing:
-                s.docs_have.add(d)
+                found.add(doc)
+        keys = set()
+        for doc in found:
+            if doc == "bill":
+                keys.add(("owner_ownership" if s.premises == "consent" else "lessor_ownership") if owner else "own_bill")
+            elif doc in ("id_proof", "aadhaar") and owner:
+                keys.add("owner_id" if s.premises == "consent" else "lessor_id")
+            elif doc == "id_proof":
+                continue
+            else:
+                keys.add(doc)
+        for k in keys:
+            (s.docs_missing if neg else s.docs_have).add(k)
+            (s.docs_have if neg else s.docs_missing).discard(k)
+    if _has(normalize(h.text), {"sab hai", "सब है", "all", "everything", "sab kuch", "सब कुछ", "all there"}):
+        for k in BASE_DOCS:
+            if k not in s.docs_missing:
+                s.docs_have.add(k)
 
 
-def required_docs(premises: str | None) -> list:
-    return BASE_DOCS + ADDRESS_DOCS.get(premises or "own", ADDRESS_DOCS["own"]) + ["bank_proof"]
+def required_docs(s: Session) -> list[tuple[str, bool, str | None]]:
+    """(doc, optional_now, condition note) per CBIC Instruction 03/2025-GST and the REG-01 manual."""
+    req = [(d, False, None) for d in BASE_DOCS]
+    p = s.premises or "own"
+    if p == "own":
+        req.append(("own_bill", False, None))
+    elif p == "rented":
+        if "rent_agreement" in s.docs_have and "own_bill" in s.docs_have and "lessor_ownership" not in s.docs_have:
+            req += [("rent_agreement", False, None), ("own_bill", False, "bill in your own name, instead of the landlord's documents")]
+        else:
+            req += [("rent_agreement", False, None), ("lessor_ownership", False, None)]
+            if s.agreement_registered is not True:
+                req.append(("lessor_id", False, None if s.agreement_registered is False else "only if the agreement is not registered"))
+    else:
+        req += [("consent_letter", False, None), ("owner_id", False, None), ("owner_ownership", False, None)]
+    req.append(("bank_proof", True, None))
+    return req
 
 
 def doc_status(s: Session) -> list[dict]:
     rows = []
-    for req in required_docs(s.premises):
-        opts = req if isinstance(req, list) else [req]
-        if any(o in s.docs_have for o in opts):
-            st = "have"
-        elif all(o in s.docs_missing for o in opts) or (len(opts) == 1 and opts[0] in s.docs_missing):
-            st = "missing"
-        else:
-            st = "unconfirmed"
-        rows.append({"doc": " or ".join(opts), "status": st, "optional_now": opts == ["bank_proof"]})
+    for doc, optional, note in required_docs(s):
+        st = "have" if doc in s.docs_have else "missing" if doc in s.docs_missing else "unconfirmed"
+        rows.append({"doc": doc, "status": st, "optional_now": optional, "note": note,
+                     "conditional": bool(note and note.startswith("only if"))})
     return rows
+
+
+def blocking_docs(s: Session) -> list[str]:
+    return [r["doc"] for r in doc_status(s) if r["status"] != "have" and not r["optional_now"] and not r["conditional"]]
 
 
 def _ask(s: Session, slot: str) -> str:
@@ -205,6 +247,9 @@ def _next(s: Session) -> tuple[str, list[str], str | None]:
             if d.status == "NOT_REQUIRED":
                 s.phase, s.asked = "done", None
                 return text, cites, "decision_pack"
+            if d.status == "AMBIGUOUS" and d.ambiguity == "ecommerce_unknown":
+                s.phase, s.asked = "done", "ecom_intra_only"     # the person can still answer once they check
+                return text, cites, "escalation_note"
             if d.status == "AMBIGUOUS":
                 s.phase = "docs"
                 return text + " " + _ask(s, "docs"), cites, None
@@ -216,19 +261,18 @@ def _next(s: Session) -> tuple[str, list[str], str | None]:
     if s.phase == "docs":
         s.phase = "done"
         s.asked = None
-        missing = [r["doc"] for r in doc_status(s) if r["status"] == "missing" and not r["optional_now"]]
-        missing_bank = any(r["status"] == "missing" and r["optional_now"] for r in doc_status(s))
+        missing = blocking_docs(s)
         if missing:
-            fix = R.say("fix_rent", s.lang) if s.premises == "rented" else R.say("fix_generic", s.lang)
-            text = R.say("pack_missing", s.lang, docs=", ".join(R.doc_label(m, s.lang) for m in missing), fix=fix)
+            fixes = " ".join(dict.fromkeys(R.doc_fix(m, s.lang) for m in missing if R.doc_fix(m, s.lang)))
+            text = R.say("pack_missing", s.lang, docs=", ".join(R.doc_label(m, s.lang) for m in missing), fix=fixes)
         elif d.status == "AMBIGUOUS":
             text = R.say("pack_ambiguous", s.lang)
         else:
             text = R.say("pack_ready", s.lang)
-        if missing_bank:
+        if any(r["status"] != "have" and r["optional_now"] for r in doc_status(s)):
             text += " " + R.say("fix_bank", s.lang)
         art = "escalation_note" if d.status == "AMBIGUOUS" else "decision_pack"
-        return text, ["REG-MANUAL-DOCS", "RULE-10A"], art
+        return text, ["REG-MANUAL-DOCS", "CBIC-INS-03-2025", "RULE-10A"], art
     return R.say("pack_ready", s.lang), [], "decision_pack"
 
 
@@ -276,6 +320,12 @@ def turn(sid: str, text: str) -> dict:
         return _finish(s, say, cites + c, artifact, t0, t_understand, llm_meta)
 
     _merge_kind(s, h)
+    # a city named later ("Patna bhi maal bhejte hain") is a delivery place, not a change of the shop's State
+    if "state" in h.facts and s.facts.state and s.asked != "state" and not h.change and h.facts["state"] != s.facts.state:
+        other = h.facts.pop("state")
+        if s.asked == "inter_state" and "inter_state" not in h.facts:
+            h.facts["inter_state"] = True
+        s.events.append({"event": "place_mentioned", "place": other, "t": time.time()})
     # drop facts we already hold with the same value ("dukaan" in a documents answer is not news)
     h.facts = {k: v for k, v in h.facts.items() if getattr(s.facts, k, None) != v or k in s.pending}
     # optional LLM help when the rules heard nothing for the slot we asked (numbers must match the rule parser)
@@ -319,6 +369,10 @@ def turn(sid: str, text: str) -> dict:
                 s.events.append({"event": "change_requested", "facts": dict(h.facts), "t": time.time()})
             say.append(R.readback(s.pending, lang))
             return _finish(s, say, cites, None, t0, t_understand, llm_meta)
+    elif h.question and s.phase == "collect" and _has(normalize(text), NEED_Q):
+        say.append(R.say("lets_check", lang))
+        say.append(R.say(f"ask_{s.asked}", lang))
+        return _finish(s, say, ["CGST-S22-1"], None, t0, t_understand, llm_meta)
     elif h.question:
         hits = retrieval.search(text, k=1)
         if hits and hits[0]["score"] >= 2.0:
