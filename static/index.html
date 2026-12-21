@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GST Saathi</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5d6678; --line:#e3e6ee; --bg:#f6f7fb; --brand:#0b6e4f; --warn:#b54708; --bad:#b42318; --ok:#067647; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.45 system-ui, "Noto Sans Devanagari", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; }
+  header h1 { font-size:18px; margin:0; } header small { color:var(--muted); }
+  header select { margin-left:auto; }
+  main { display:grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap:16px; padding:16px; max-width:1200px; margin:auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  #chat { height:58vh; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:88%; padding:10px 12px; border-radius:12px; white-space:pre-wrap; }
+  .bot { background:#eef6f2; align-self:flex-start; } .user { background:#e8eefc; align-self:flex-end; }
+  .cites { margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; }
+  .cites a { font-size:12px; color:var(--brand); border:1px solid #cfe5db; border-radius:999px; padding:1px 8px; text-decoration:none; }
+  .bar { display:flex; gap:8px; margin-top:10px; }
+  .bar input { flex:1; padding:10px; border:1px solid var(--line); border-radius:10px; font-size:15px; }
+  button { border:0; border-radius:10px; padding:10px 14px; background:var(--brand); color:#fff; font-size:15px; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  #mic.on { background:var(--bad); }
+  h2 { font-size:15px; margin:0 0 8px; }
+  .facts div { display:flex; justify-content:space-between; border-bottom:1px dashed var(--line); padding:4px 0; font-size:14px; }
+  .facts .pending { color:var(--warn); }
+  .status { font-weight:700; padding:8px 10px; border-radius:8px; margin-bottom:8px; }
+  .REQUIRED { background:#fef3f2; color:var(--bad); } .NOT_REQUIRED { background:#ecfdf3; color:var(--ok); }
+  .AMBIGUOUS, .ESCALATE { background:#fffaeb; color:var(--warn); } .INCOMPLETE { background:#f2f4f7; color:var(--muted); }
+  .doc { font-size:14px; } .doc.missing { color:var(--bad); } .doc.have { color:var(--ok); }
+  .note { font-size:12px; color:var(--muted); margin-top:8px; }
+  .links a { margin-right:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GST Saathi</h1><small>GST registration, explained by voice. Nothing is filed. Never share OTPs.</small>
+  <select id="lang"><option value="hi">हिन्दी</option><option value="en">English</option></select>
+</header>
+<main>
+  <section class="card">
+    <div id="chat" aria-live="polite"></div>
+    <div class="bar">
+      <button id="mic" title="Speak">🎤 बोलिए</button>
+      <input id="text" placeholder="या यहाँ लिखिए… / or type here" autocomplete="off">
+      <button id="send">➤</button>
+    </div>
+    <div class="note">Mic uses your browser's speech recognition (Chrome works best). Replies are spoken aloud, in Sarvam's voice when the server has a key.</div>
+  </section>
+  <aside class="card">
+    <div id="status" class="status INCOMPLETE">—</div>
+    <h2>What you told me</h2>
+    <div id="facts" class="facts"></div>
+    <h2 style="margin-top:12px">Documents</h2>
+    <div id="docs"></div>
+    <div class="links" id="links" style="margin-top:12px"></div>
+    <div class="note">Rules are applied by a fixed rules engine, with official sources. A tax professional must confirm anything marked unclear.</div>
+  </aside>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let sid = null, lang = localStorage.getItem("lang") || "hi", speaking = null;
+$("#lang").value = lang;
+const LABEL = {state:"State", supply_kind:"Sells", service_income:"Service income/yr", turnover_current:"Sales this FY",
+  turnover_last:"Sales last FY", inter_state:"Other-State sales", ecommerce:"Online platforms", notified_goods:"Ice cream/pan masala/tobacco",
+  b2b_monthly_tax:"GST on B2B sales/month", other_reg_same_state:"Existing reg. in State", aadhaar_ok:"Aadhaar authentication"};
+const STATUS = {REQUIRED:"Registration required", NOT_REQUIRED:"Not required now", AMBIGUOUS:"Unclear: professional review",
+  ESCALATE:"Needs a person", INCOMPLETE:"Collecting facts…"};
+function inr(v){ if(v==null) return "?"; if(v>=1e7) return "₹"+(v/1e7).toFixed(2).replace(/\.?0+$/,"")+" cr";
+  if(v>=1e5) return "₹"+(v/1e5).toFixed(2).replace(/\.?0+$/,"")+" lakh"; return "₹"+Math.round(v).toLocaleString("en-IN"); }
+function fmt(k,v){ if(typeof v==="boolean") return v?"yes":"no"; if(typeof v==="number") return inr(v); return v; }
+function add(who, text, cites){
+  const d = document.createElement("div"); d.className = "msg "+who; d.textContent = text;
+  if (cites && cites.length){ const c = document.createElement("div"); c.className="cites";
+    cites.forEach(x => { const a = document.createElement("a"); a.href=x.url; a.target="_blank"; a.rel="noopener"; a.textContent=x.cite; c.appendChild(a); });
+    d.appendChild(c); }
+  $("#chat").appendChild(d); $("#chat").scrollTop = 1e9;
+}
+function render(r){
+  const s = r.session, d = s.decision; sid = s.id;
+  const st = d ? d.status : "INCOMPLETE"; $("#status").className = "status "+st; $("#status").textContent = STATUS[st] || st;
+  const f = $("#facts"); f.innerHTML = "";
+  Object.keys(LABEL).forEach(k => { const v = s.facts[k], p = s.pending[k];
+    if (v==null && p==null) return; const row = document.createElement("div");
+    row.innerHTML = `<span>${LABEL[k]}</span><span class="${p!=null?'pending':''}">${p!=null? fmt(k,p)+" ?" : fmt(k,v)}</span>`; f.appendChild(row); });
+  const docs = $("#docs"); docs.innerHTML = "";
+  (s.docs_have||[]).forEach(x => docs.insertAdjacentHTML("beforeend", `<div class="doc have">✓ ${x}</div>`));
+  (s.docs_missing||[]).forEach(x => docs.insertAdjacentHTML("beforeend", `<div class="doc missing">✗ ${x}</div>`));
+  if (r.artifact || ["done","escalated"].includes(s.phase)) {
+    $("#links").innerHTML = `<a href="/api/pack/${sid}.pdf">⬇ ${r.artifact==="escalation_note"||s.phase==="escalated"?"Escalation note":"Decision pack"} (PDF)</a><a href="/api/pack/${sid}.md" target="_blank">Preview</a>`;
+  }
+}
+async function speak(text){
+  try { const r = await fetch("/api/tts", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({text, lang})});
+    if (r.status === 200) { const a = new Audio(URL.createObjectURL(await r.blob())); speaking = a; a.play(); return; } } catch(e) {}
+  if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang==="hi"?"hi-IN":"en-IN"; speechSynthesis.speak(u); }
+}
+async function start(){
+  $("#chat").innerHTML = ""; $("#links").innerHTML = "";
+  const r = await (await fetch("/api/session", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({lang})})).json();
+  render(r); add("bot", r.say); speak(r.say);
+}
+async function send(text){
+  if (!text.trim()) return; add("user", text); $("#text").value = "";
+  const r = await (await fetch("/api/turn", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({session: sid, text})})).json();
+  lang = r.session.lang; render(r); add("bot", r.say, r.citations); speak(r.say);
+}
+$("#send").onclick = () => send($("#text").value);
+$("#text").onkeydown = e => { if (e.key === "Enter") send($("#text").value); };
+$("#lang").onchange = e => { lang = e.target.value; localStorage.setItem("lang", lang); start(); };
+// microphone: browser speech recognition
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
+$("#mic").onclick = () => {
+  if (!SR) { alert("This browser has no speech recognition. Please type, or use Chrome."); return; }
+  if (rec) { rec.stop(); return; }
+  if (speaking) speaking.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel();
+  rec = new SR(); rec.lang = lang==="hi" ? "hi-IN" : "en-IN"; rec.interimResults = false;
+  rec.onresult = e => send(e.results[0][0].transcript);
+  rec.onend = () => { rec = null; $("#mic").classList.remove("on"); };
+  $("#mic").classList.add("on"); rec.start();
+};
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+{
+  "_note": "Curated passages from official sources only (CBIC, GSTN, GST Council, a State GST department). Passages are short paraphrases written for retrieval, not the legal text: the url is the authority. 'verify' marks a value the team must re-check against the official text before a live demo. Run scripts/check_sources.py to confirm every url still answers.",
+  "as_of": "2026-12-21",
+  "passages": [
+    {
+      "id": "CGST-S22-1",
+      "title": "CGST Act, section 22(1): who must register",
+      "cite": "CGST Act 2017, s.22(1)",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter6/section22_v1.00.html",
+      "text": "Every supplier must register in the State or Union territory, other than a special category State, from where he makes a taxable supply of goods or services or both, if his aggregate turnover in a financial year exceeds twenty lakh rupees. For special category States the limit is ten lakh rupees, which the Government may raise up to twenty lakh rupees at the State's request. At a State's request the Government may raise the twenty lakh limit up to forty lakh rupees for a supplier engaged exclusively in the supply of goods.",
+      "keywords": [
+        "threshold",
+        "turnover",
+        "20 lakh",
+        "10 lakh",
+        "40 lakh",
+        "register",
+        "limit",
+        "seema",
+        "panjikaran"
+      ],
+      "text_hi": "जिस व्यापारी की एक वित्त वर्ष में कुल बिक्री ₹20 लाख से ज़्यादा हो, उसे उस राज्य में GST रजिस्ट्रेशन लेना होता है। कुछ विशेष श्रेणी राज्यों में यह सीमा ₹10 लाख है, और जो सिर्फ़ सामान बेचते हैं उनके लिए राज्य के अनुरोध पर यह ₹40 लाख तक बढ़ाई जा सकती है।"
+    },
+    {
+      "id": "CGST-S22-EXPL",
+      "title": "CGST Act, section 22 Explanation: aggregate turnover, exclusively goods, special category States",
+      "cite": "CGST Act 2017, s.22, Explanation",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter6/section22_v1.00.html",
+      "text": "Aggregate turnover includes all supplies made by the taxable person on his own account or on behalf of his principals. A person is still treated as engaged exclusively in the supply of goods if he also supplies exempt services by way of extending deposits, loans or advances where the consideration is interest or discount. Special category States, for this section, are those in article 279A(4)(g) of the Constitution except Jammu and Kashmir, and the States of Arunachal Pradesh, Assam, Himachal Pradesh, Meghalaya, Sikkim and Uttarakhand.",
+      "keywords": [
+        "aggregate turnover",
+        "exclusively goods",
+        "services",
+        "special category",
+        "repair",
+        "commission"
+      ],
+      "text_hi": "कुल बिक्री में आपकी सारी बिक्री गिनी जाती है। सिर्फ़ ब्याज वाली सेवाएँ (जैसे उधार पर ब्याज) होने पर भी आप 'सिर्फ़ सामान बेचने वाले' माने जाते हैं; बाकी सेवाएँ होने पर नहीं।"
+    },
+    {
+      "id": "NOTIF-10-2019",
+      "title": "Notification 10/2019-Central Tax: Rs 40 lakh limit for goods suppliers",
+      "cite": "Notification No. 10/2019-Central Tax, 7 March 2019",
+      "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-10-central-tax-english-2019.pdf",
+      "text": "A person engaged exclusively in the intra-State supply of goods whose aggregate turnover in the financial year does not exceed forty lakh rupees is exempt from registration. The exemption does not apply to persons required to register under section 24, persons supplying ice cream and other edible ice, pan masala, or tobacco and manufactured tobacco substitutes, persons who opt for voluntary registration, or persons in the States of Arunachal Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Puducherry, Sikkim, Telangana, Tripura and Uttarakhand.",
+      "keywords": [
+        "40 lakh",
+        "goods",
+        "exempt",
+        "ice cream",
+        "pan masala",
+        "tobacco",
+        "telangana",
+        "puducherry"
+      ],
+      "verify": "State list and excluded goods: re-check the current version of the notification and any later amendment.",
+      "text_hi": "जो व्यापारी सिर्फ़ अपने राज्य में सामान बेचता है और साल की बिक्री ₹40 लाख तक है, उसे रजिस्ट्रेशन की ज़रूरत नहीं। यह छूट आइसक्रीम, पान मसाला या तंबाकू बेचने वालों को नहीं मिलती, और अरुणाचल, मणिपुर, मेघालय, मिज़ोरम, नागालैंड, पुडुचेरी, सिक्किम, तेलंगाना, त्रिपुरा और उत्तराखंड में लागू नहीं है।"
+    },
+    {
+      "id": "CGST-S24",
+      "title": "CGST Act, section 24: compulsory registration whatever the turnover",
+      "cite": "CGST Act 2017, s.24",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/documents/Central_Goods_and_Services_Tax_Act__2017_28-September-2022.html",
+      "text": "Notwithstanding section 22, these persons must register whatever their turnover: persons making any inter-State taxable supply, casual taxable persons, persons liable to pay tax under reverse charge, persons supplying through an electronic commerce operator who must collect tax at source (except as notified), non-resident taxable persons, persons required to deduct or collect tax at source, input service distributors, and certain others.",
+      "keywords": [
+        "compulsory",
+        "inter-state",
+        "other state",
+        "dusre rajya",
+        "e-commerce",
+        "amazon",
+        "flipkart",
+        "meesho",
+        "online",
+        "casual",
+        "reverse charge"
+      ],
+      "text_hi": "कुछ लोगों को बिक्री कितनी भी हो, रजिस्ट्रेशन लेना ही पड़ता है: जैसे दूसरे राज्य में सामान बेचने वाले, मेले जैसे अस्थायी व्यापारी, रिवर्स चार्ज वाले, और ऑनलाइन प्लेटफ़ॉर्म से बेचने वाले (कुछ छूट के साथ)।"
+    },
+    {
+      "id": "NOTIF-34-2023",
+      "title": "Notification 34/2023-Central Tax: small sellers on e-commerce, intra-State goods",
+      "cite": "Notification No. 34/2023-Central Tax (effective 1 October 2023)",
+      "url": "https://cbic-gst.gov.in/pdf/faq-manual/faqs-registration-part2.pdf",
+      "text": "A person supplying goods through an electronic commerce operator is exempt from compulsory registration if aggregate turnover does not exceed the section 22 threshold, he makes no inter-State supply, he does not supply through the operator in more than one State or Union territory, he has a PAN, and he declares his PAN, State and place of business on the common portal and obtains an enrolment number before supplying.",
+      "keywords": [
+        "e-commerce",
+        "enrolment",
+        "online",
+        "meesho",
+        "amazon",
+        "flipkart",
+        "small seller"
+      ],
+      "verify": "Linked url is the CBIC registration FAQ; re-check the notification text itself and its current conditions before relying on it.",
+      "text_hi": "जो छोटा विक्रेता सिर्फ़ अपने राज्य में ऑनलाइन प्लेटफ़ॉर्म से सामान बेचता है और बिक्री सीमा के अंदर है, उसे रजिस्ट्रेशन नहीं चाहिए, पर बेचने से पहले GST पोर्टल पर PAN देकर एनरोलमेंट नंबर लेना होता है।"
+    },
+    {
+      "id": "CGST-S25-1",
+      "title": "CGST Act, section 25(1): apply within thirty days",
+      "cite": "CGST Act 2017, s.25(1)",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/documents/Central_Goods_and_Services_Tax_Act__2017_28-September-2022.html",
+      "text": "Every person liable to be registered under section 22 or section 24 shall apply for registration in every State or Union territory in which he is so liable within thirty days from the date on which he becomes liable to registration. Section 25(3) allows a person not liable to register to get registered voluntarily.",
+      "keywords": [
+        "30 days",
+        "deadline",
+        "voluntary",
+        "apply",
+        "kab tak"
+      ],
+      "text_hi": "रजिस्ट्रेशन की ज़रूरत बनने के 30 दिन के अंदर आवेदन करना होता है। ज़रूरत न हो तो भी आप अपनी मर्ज़ी से रजिस्ट्रेशन ले सकते हैं।"
+    },
+    {
+      "id": "CGST-S10",
+      "title": "CGST Act, section 10: composition levy",
+      "cite": "CGST Act 2017, s.10(1), 10(2)",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/documents/Central_Goods_and_Services_Tax_Act__2017_28-September-2022.html",
+      "text": "A registered person whose aggregate turnover in the preceding financial year did not exceed fifty lakh rupees, as raised by notification, may opt to pay tax at a fixed rate on turnover instead of the normal rate. He may also supply services, other than restaurant services, of value up to ten per cent of turnover in a State or five lakh rupees, whichever is higher. He cannot opt if he supplies services other than those allowed, supplies goods not leviable to tax, makes any inter-State outward supply of goods, supplies services through an electronic commerce operator who collects tax at source, or manufactures notified goods. A composition taxpayer cannot collect tax from customers and cannot claim input tax credit.",
+      "keywords": [
+        "composition",
+        "1 percent",
+        "small",
+        "scheme",
+        "inter-state",
+        "itc",
+        "bill of supply"
+      ],
+      "text_hi": "कंपोजीशन योजना में छोटे व्यापारी बिक्री पर एक तय दर से टैक्स देते हैं। दूसरे राज्य में बिक्री करने वाले इसे नहीं ले सकते। इसमें ग्राहक से GST नहीं ले सकते और इनपुट टैक्स क्रेडिट नहीं मिलता।"
+    },
+    {
+      "id": "NOTIF-14-2019",
+      "title": "Notification 14/2019-Central Tax: composition limit Rs 1.5 crore, Rs 75 lakh in some States",
+      "cite": "Notification No. 14/2019-Central Tax, 7 March 2019",
+      "url": "https://cbic-gst.gov.in/pdf/faq-manual/faqs-registration.pdf",
+      "text": "The composition turnover limit is one crore fifty lakh rupees of aggregate turnover in the preceding financial year, and seventy five lakh rupees in Arunachal Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Sikkim, Tripura and Uttarakhand. Manufacturers of ice cream and edible ice, pan masala, tobacco and manufactured tobacco substitutes, aerated waters, fly ash bricks and building bricks, and roofing and earthen tiles cannot opt. A trader pays one per cent (half central tax, half State tax) on turnover of taxable goods in the State.",
+      "keywords": [
+        "composition",
+        "1.5 crore",
+        "75 lakh",
+        "trader",
+        "1 percent",
+        "rate"
+      ],
+      "verify": "Linked url is the CBIC registration FAQ. Re-check the 75 lakh State list (Uttarakhand) against the notification text.",
+      "text_hi": "कंपोजीशन के लिए पिछले साल की बिक्री ₹1.5 करोड़ तक होनी चाहिए (कुछ पूर्वोत्तर और पहाड़ी राज्यों में ₹75 लाख)। व्यापारी अपनी बिक्री पर 1% टैक्स देता है।"
+    },
+    {
+      "id": "RULE-3-COMP",
+      "title": "CGST Rules 3 to 7: opting for composition",
+      "cite": "CGST Rules 2017, rules 3 to 7",
+      "url": "https://cbic-gst.gov.in/gst-registration-rules.html",
+      "text": "A person applying for new registration may opt for composition in Part B of FORM GST REG-01, and the option takes effect from the date of registration. A person already registered opts with FORM GST CMP-02 before the start of the financial year. A composition taxpayer issues a bill of supply, mentions that he is not eligible to collect tax on supplies, shows the words composition taxable person at the place of business, pays tax quarterly with CMP-08 and files GSTR-4 annually.",
+      "keywords": [
+        "opt",
+        "cmp-02",
+        "cmp-08",
+        "gstr-4",
+        "signboard",
+        "bill of supply",
+        "how to choose composition"
+      ],
+      "verify": "Linked url is the CBIC rules index page; check rules 3 to 7 there.",
+      "text_hi": "नए रजिस्ट्रेशन में REG-01 के भाग B में ही कंपोजीशन चुन सकते हैं। कंपोजीशन वाले को 'बिल ऑफ़ सप्लाई' देना होता है, दुकान पर 'composition taxable person' लिखना होता है, हर तिमाही CMP-08 और साल में GSTR-4 भरना होता है।"
+    },
+    {
+      "id": "RULE-8",
+      "title": "CGST Rules, rule 8: applying in FORM GST REG-01",
+      "cite": "CGST Rules 2017, rule 8",
+      "url": "https://cbic-gst.gov.in/gst-registration-rules.html",
+      "text": "An applicant declares his PAN, mobile number, e-mail address and State in Part A of FORM GST REG-01 on the common portal. The PAN is validated online and the mobile number and e-mail are verified through one-time passwords sent to them. He then completes Part B with the documents specified in the form. The applicant undergoes Aadhaar authentication, or biometric authentication and photo capture at a facilitation centre where notified.",
+      "keywords": [
+        "reg-01",
+        "part a",
+        "part b",
+        "otp",
+        "pan",
+        "aadhaar authentication",
+        "how to apply",
+        "process"
+      ],
+      "text_hi": "आवेदन GST पोर्टल पर REG-01 फ़ॉर्म में होता है: भाग A में PAN, मोबाइल और ईमेल, जिनकी पुष्टि आपके अपने फ़ोन/ईमेल पर आए OTP से होती है; फिर भाग B में बाकी जानकारी और कागज़। आधार ऑथेंटिकेशन भी करना होता है।"
+    },
+    {
+      "id": "RULE-9",
+      "title": "CGST Rules, rule 9: verification and approval",
+      "cite": "CGST Rules 2017, rule 9",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter3/rule9_v1.00.html",
+      "text": "If the application is in order, the proper officer approves it within seven working days. It takes up to thirty days, after physical verification of the place of business, where the applicant did not complete Aadhaar authentication or is flagged by risk-based data analysis. If documents are deficient the officer issues FORM GST REG-03, the applicant replies in FORM GST REG-04 within seven working days, and the officer may reject with reasons in FORM GST REG-05. If the officer does not act in time the application is deemed approved.",
+      "keywords": [
+        "approval",
+        "how long",
+        "kitne din",
+        "7 days",
+        "30 days",
+        "reg-03",
+        "reg-04",
+        "reject",
+        "physical verification"
+      ],
+      "text_hi": "आवेदन सही हो तो अधिकारी 7 कार्य दिवस में मंज़ूरी देता है। आधार ऑथेंटिकेशन न हो या जाँच ज़रूरी लगे तो दुकान की जाँच के बाद 30 दिन तक लग सकते हैं। कमी हो तो REG-03 नोटिस आता है, जिसका जवाब REG-04 में 7 कार्य दिवस में देना होता है।"
+    },
+    {
+      "id": "RULE-14A",
+      "title": "CGST Rules, rule 14A: simplified registration (from 1 November 2025)",
+      "cite": "CGST Rules 2017, rule 14A; GSTN advisory on the Simplified GST Registration Scheme",
+      "url": "https://tutorial.gst.gov.in/userguide/registration/Apply_for_Registration_Normal_Taxpayer.htm",
+      "text": "An applicant who determines that his output tax liability on supplies made to registered persons will not exceed two lakh fifty thousand rupees a month (central, State or Union territory and integrated tax and cess together) may opt for simplified registration in FORM GST REG-01. Aadhaar authentication of the primary authorised signatory and of at least one promoter or partner is mandatory. Registration is granted electronically within three working days. Only one registration under this rule is allowed per PAN in a State or Union territory. A person may withdraw from the option later, after filing the required returns, if no amendment or cancellation proceeding is pending.",
+      "keywords": [
+        "14a",
+        "simplified",
+        "3 days",
+        "fast",
+        "jaldi",
+        "2.5 lakh",
+        "b2b",
+        "registered customers"
+      ],
+      "verify": "Re-check the rule text and the GSTN advisory for the exact withdrawal conditions and whether it can be combined with composition.",
+      "text_hi": "अगर GST वाले व्यापारियों को बिक्री पर आपका टैक्स महीने में ₹2.5 लाख से ज़्यादा नहीं होगा, तो आप REG-01 में आसान रजिस्ट्रेशन (नियम 14A) चुन सकते हैं। इसमें आधार ऑथेंटिकेशन ज़रूरी है और 3 कार्य दिवस में रजिस्ट्रेशन मिल जाता है। एक PAN पर एक राज्य में ऐसा एक ही रजिस्ट्रेशन हो सकता है।"
+    },
+    {
+      "id": "REG-MANUAL-DOCS",
+      "title": "GST portal user manual: documents for a proprietor's REG-01",
+      "cite": "GST portal user manual, Apply for Registration (Normal Taxpayer)",
+      "url": "https://tutorial.gst.gov.in/userguide/registration/Apply_for_Registration_Normal_Taxpayer.htm",
+      "text": "A proprietor uploads a photograph and gives PAN and Aadhaar details. For the principal place of business he uploads proof of address: for own premises, the latest property tax receipt, municipal khata copy or electricity bill; for rented or leased premises, a valid rent or lease agreement with a document of the lessor's ownership such as the latest property tax receipt, municipal khata copy or electricity bill; for premises used with consent, a consent letter with the owner's proof of ownership. Bank account details with a copy of the passbook, statement or cancelled cheque can be added at application or after registration.",
+      "keywords": [
+        "documents",
+        "kagaz",
+        "rent agreement",
+        "electricity bill",
+        "photo",
+        "pan",
+        "aadhaar",
+        "bank",
+        "cancelled cheque",
+        "consent letter",
+        "address proof"
+      ],
+      "text_hi": "दुकानदार को फोटो, PAN और आधार चाहिए। दुकान के पते के लिए: अपनी दुकान हो तो बिजली बिल, प्रॉपर्टी टैक्स रसीद या नगर निगम खाता; किराये की हो तो रेंट एग्रीमेंट और मालिक का बिजली बिल या टैक्स रसीद; परिवार की हो तो मालिक का सहमति पत्र और मालिकाना सबूत। बैंक पासबुक या कैंसल चेक बाद में भी दे सकते हैं।"
+    },
+    {
+      "id": "RULE-10A",
+      "title": "CGST Rules, rule 10A: bank account after registration",
+      "cite": "CGST Rules 2017, rule 10A",
+      "url": "https://cbic-gst.gov.in/gst-registration-rules.html",
+      "text": "After registration is granted, the registered person furnishes bank account details on the common portal within thirty days, or before filing the first outward supplies statement, whichever is earlier.",
+      "keywords": [
+        "bank",
+        "account",
+        "later",
+        "after registration",
+        "cheque"
+      ],
+      "text_hi": "रजिस्ट्रेशन मिलने के 30 दिन के अंदर (या पहला GSTR-1 भरने से पहले) बैंक खाते की जानकारी पोर्टल पर देनी होती है।"
+    },
+    {
+      "id": "WELCOME-KIT",
+      "title": "GSTN welcome kit for new taxpayers",
+      "cite": "GSTN, Welcome kit for new taxpayers",
+      "url": "https://tutorial.gst.gov.in/downloads/news/welcome_kit_for_new_taxpyers.pdf",
+      "text": "After registration a taxpayer must display the registration certificate and GSTIN at the place of business, issue invoices or bills of supply as applicable, and file returns on time. Officials of the department will never ask a taxpayer to share an OTP or password.",
+      "keywords": [
+        "after registration",
+        "returns",
+        "display",
+        "gstin",
+        "otp",
+        "password"
+      ],
+      "verify": "Check the OTP sentence in the current welcome kit before quoting it.",
+      "text_hi": "रजिस्ट्रेशन के बाद GSTIN और सर्टिफ़िकेट दुकान पर लगाना, सही बिल देना और समय पर रिटर्न भरना होता है। विभाग का कोई अधिकारी कभी OTP या पासवर्ड नहीं माँगता।"
+    }
+  ]
+}

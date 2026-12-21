@@ -1,0 +1,8 @@
+{
+  "stt_inr_per_hour": 29.4,
+  "tts_inr_per_10k_chars": 30.0,
+  "llm_inr_per_m_in": 10.0,
+  "llm_inr_per_m_out": 25.0,
+  "source": "Sarvam AI pay-as-you-go price list (Saaras STT, Bulbul v3 TTS, sarvam-105b), https://docs.sarvam.ai/api/getting-started/pricing",
+  "read_on": "2026-12-21"
+}

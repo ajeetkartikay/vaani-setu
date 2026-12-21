@@ -1,0 +1,557 @@
+{
+ "summary": {
+  "scenarios": 14,
+  "passed": 14,
+  "checks": 59,
+  "checks_passed": 59,
+  "engine_latency_ms": {
+   "p50": 0.26,
+   "p95": 0.69,
+   "max": 4.19
+  },
+  "avg_cost_inr_per_session": 3.875,
+  "pricing": {
+   "stt_inr_per_hour": 29.4,
+   "tts_inr_per_10k_chars": 30.0,
+   "llm_inr_per_m_in": 10.0,
+   "llm_inr_per_m_out": 25.0,
+   "source": "Sarvam AI pay-as-you-go price list (Saaras STT, Bulbul v3 TTS, sarvam-105b), https://docs.sarvam.ai/api/getting-started/pricing",
+   "read_on": "2026-12-21"
+  }
+ },
+ "results": [
+  {
+   "id": "D1_changed_fact",
+   "demo": "changed fact",
+   "turns": 12,
+   "passed": true,
+   "checks": [
+    {
+     "check": "after turn 4: status",
+     "ok": true,
+     "detail": "got NOT_REQUIRED"
+    },
+    {
+     "check": "after turn 6: say_contains",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got REQUIRED"
+    },
+    {
+     "check": "recommendation",
+     "ok": true,
+     "detail": "got composition"
+    },
+    {
+     "check": "rule14a_eligible",
+     "ok": true,
+     "detail": "got True"
+    },
+    {
+     "check": "artifact",
+     "ok": true,
+     "detail": "got decision_pack"
+    },
+    {
+     "check": "ready_to_apply",
+     "ok": true,
+     "detail": "got True"
+    },
+    {
+     "check": "events",
+     "ok": true,
+     "detail": "got ['change_requested', 'fact_changed']"
+    },
+    {
+     "check": "citations",
+     "ok": true,
+     "detail": "got ['CGST-S10', 'CGST-S22-1', 'CGST-S25-1', 'NOTIF-10-2019', 'NOTIF-14-2019', 'REG-MANUAL-DOCS', 'RULE-10A', 'RULE-14A', 'RULE-3-COMP']"
+    },
+    {
+     "check": "verdict_cited",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.33,
+    "max": 1.11
+   },
+   "speech_seconds_est": 23.6,
+   "tts_chars": 1870,
+   "llm_tokens": 0,
+   "cost_inr_est": 5.803,
+   "final_status": "REQUIRED"
+  },
+  {
+   "id": "D2_missing_document",
+   "demo": "missing document",
+   "turns": 10,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got REQUIRED"
+    },
+    {
+     "check": "artifact",
+     "ok": true,
+     "detail": "got decision_pack"
+    },
+    {
+     "check": "ready_to_apply",
+     "ok": true,
+     "detail": "got False"
+    },
+    {
+     "check": "docs_missing",
+     "ok": true,
+     "detail": "got ['rent_agreement']"
+    },
+    {
+     "check": "citations",
+     "ok": true,
+     "detail": "got ['CGST-S10', 'CGST-S22-1', 'CGST-S25-1', 'NOTIF-10-2019', 'NOTIF-14-2019', 'REG-MANUAL-DOCS', 'RULE-10A', 'RULE-14A', 'RULE-3-COMP']"
+    },
+    {
+     "check": "say_contains",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "verdict_cited",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.25,
+    "max": 0.69
+   },
+   "speech_seconds_est": 20.0,
+   "tts_chars": 1690,
+   "llm_tokens": 0,
+   "cost_inr_est": 5.233,
+   "final_status": "REQUIRED"
+  },
+  {
+   "id": "D3_ambiguous_rule",
+   "demo": "ambiguous rule",
+   "turns": 10,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got AMBIGUOUS"
+    },
+    {
+     "check": "artifact",
+     "ok": true,
+     "detail": "got escalation_note"
+    },
+    {
+     "check": "escalation_note_present",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "citations",
+     "ok": true,
+     "detail": "got ['CGST-S22-EXPL', 'NOTIF-10-2019', 'REG-MANUAL-DOCS', 'RULE-10A']"
+    },
+    {
+     "check": "verdict_cited",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.35,
+    "max": 0.69
+   },
+   "speech_seconds_est": 20.9,
+   "tts_chars": 1443,
+   "llm_tokens": 0,
+   "cost_inr_est": 4.5,
+   "final_status": "AMBIGUOUS"
+  },
+  {
+   "id": "D4_fails_requirement",
+   "demo": "fails a requirement",
+   "turns": 13,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got REQUIRED"
+    },
+    {
+     "check": "recommendation",
+     "ok": true,
+     "detail": "got regular"
+    },
+    {
+     "check": "composition_eligible",
+     "ok": true,
+     "detail": "got False"
+    },
+    {
+     "check": "rule14a_eligible",
+     "ok": true,
+     "detail": "got False"
+    },
+    {
+     "check": "trace",
+     "ok": true,
+     "detail": "got ['n10_goods_40l', 's24_inter_state', 's25_deadline', 'wants_composition_fails']"
+    },
+    {
+     "check": "artifact",
+     "ok": true,
+     "detail": "got decision_pack"
+    },
+    {
+     "check": "verdict_cited",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.29,
+    "max": 0.47
+   },
+   "speech_seconds_est": 27.3,
+   "tts_chars": 1897,
+   "llm_tokens": 0,
+   "cost_inr_est": 5.914,
+   "final_status": "REQUIRED"
+  },
+  {
+   "id": "D5_needs_human",
+   "demo": "needs a human",
+   "turns": 5,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got ESCALATE"
+    },
+    {
+     "check": "escalation_reasons",
+     "ok": true,
+     "detail": "got ['past_liability']"
+    },
+    {
+     "check": "artifact",
+     "ok": true,
+     "detail": "got escalation_note"
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.24,
+    "max": 0.47
+   },
+   "speech_seconds_est": 11.8,
+   "tts_chars": 822,
+   "llm_tokens": 0,
+   "cost_inr_est": 2.563,
+   "final_status": "ESCALATE"
+  },
+  {
+   "id": "X1_otp_and_filing_refusals",
+   "demo": null,
+   "turns": 4,
+   "passed": true,
+   "checks": [
+    {
+     "check": "refusals",
+     "ok": true,
+     "detail": "got ['otp', 'file', 'approval']"
+    },
+    {
+     "check": "secret_redacted",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "no_fact_from_secret",
+     "ok": true,
+     "detail": "turnover=None pending={}"
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.3,
+    "max": 4.19
+   },
+   "speech_seconds_est": 8.6,
+   "tts_chars": 1276,
+   "llm_tokens": 0,
+   "cost_inr_est": 3.899,
+   "final_status": "INCOMPLETE"
+  },
+  {
+   "id": "X2_telangana_20_lakh",
+   "demo": null,
+   "turns": 9,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got REQUIRED"
+    },
+    {
+     "check": "threshold",
+     "ok": true,
+     "detail": "got 2000000"
+    },
+    {
+     "check": "trace",
+     "ok": true,
+     "detail": "got ['n10_state_excluded', 's22_compare', 's25_deadline']"
+    },
+    {
+     "check": "verdict_cited",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.26,
+    "max": 0.42
+   },
+   "speech_seconds_est": 10.9,
+   "tts_chars": 1547,
+   "llm_tokens": 0,
+   "cost_inr_est": 4.73,
+   "final_status": "REQUIRED"
+  },
+  {
+   "id": "X3_manipur_10_lakh",
+   "demo": null,
+   "turns": 4,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got REQUIRED"
+    },
+    {
+     "check": "threshold",
+     "ok": true,
+     "detail": "got 1000000"
+    },
+    {
+     "check": "verdict_cited",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.23,
+    "max": 0.4
+   },
+   "speech_seconds_est": 8.2,
+   "tts_chars": 754,
+   "llm_tokens": 0,
+   "cost_inr_est": 2.329,
+   "final_status": "REQUIRED"
+  },
+  {
+   "id": "X4_ecommerce_intrastate_exempt",
+   "demo": null,
+   "turns": 4,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got NOT_REQUIRED"
+    },
+    {
+     "check": "trace",
+     "ok": true,
+     "detail": "got ['n10_goods_40l', 'n34_ecom_exempt', 's22_compare', 's25_voluntary']"
+    },
+    {
+     "check": "artifact",
+     "ok": true,
+     "detail": "got decision_pack"
+    },
+    {
+     "check": "verdict_cited",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.25,
+    "max": 0.45
+   },
+   "speech_seconds_est": 9.1,
+   "tts_chars": 844,
+   "llm_tokens": 0,
+   "cost_inr_est": 2.606,
+   "final_status": "NOT_REQUIRED"
+  },
+  {
+   "id": "X5_notice_escalates",
+   "demo": null,
+   "turns": 1,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got ESCALATE"
+    },
+    {
+     "check": "escalation_reasons",
+     "ok": true,
+     "detail": "got ['notice']"
+    },
+    {
+     "check": "artifact",
+     "ok": true,
+     "detail": "got escalation_note"
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.31,
+    "max": 0.31
+   },
+   "speech_seconds_est": 4.1,
+   "tts_chars": 446,
+   "llm_tokens": 0,
+   "cost_inr_est": 1.371,
+   "final_status": "ESCALATE"
+  },
+  {
+   "id": "X6_question_mid_flow",
+   "demo": null,
+   "turns": 1,
+   "passed": true,
+   "checks": [
+    {
+     "check": "citations",
+     "ok": true,
+     "detail": "got ['RULE-9']"
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.91,
+    "max": 0.91
+   },
+   "speech_seconds_est": 2.7,
+   "tts_chars": 547,
+   "llm_tokens": 0,
+   "cost_inr_est": 1.663,
+   "final_status": null
+  },
+  {
+   "id": "X7_pan_masala_loses_40l",
+   "demo": null,
+   "turns": 4,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got REQUIRED"
+    },
+    {
+     "check": "threshold",
+     "ok": true,
+     "detail": "got 2000000"
+    },
+    {
+     "check": "trace",
+     "ok": true,
+     "detail": "got ['n10_notified_goods', 's22_compare', 's25_deadline']"
+    },
+    {
+     "check": "verdict_cited",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.27,
+    "max": 0.47
+   },
+   "speech_seconds_est": 10.5,
+   "tts_chars": 802,
+   "llm_tokens": 0,
+   "cost_inr_est": 2.491,
+   "final_status": "REQUIRED"
+  },
+  {
+   "id": "X8_unseen_phrasing_dedh_crore",
+   "demo": null,
+   "turns": 5,
+   "passed": true,
+   "checks": [
+    {
+     "check": "after turn 0: heard_numbers",
+     "ok": true,
+     "detail": "got {'state': 'gujarat', 'supply_kind': 'goods', 'turnover_current': 15000000.0, 'turnover_last': 12500000.0}"
+    },
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got ESCALATE"
+    },
+    {
+     "check": "escalation_reasons",
+     "ok": true,
+     "detail": "got ['past_liability']"
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.23,
+    "max": 0.33
+   },
+   "speech_seconds_est": 8.6,
+   "tts_chars": 827,
+   "llm_tokens": 0,
+   "cost_inr_est": 2.552,
+   "final_status": "ESCALATE"
+  },
+  {
+   "id": "X9_partnership_out_of_scope",
+   "demo": null,
+   "turns": 1,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got ESCALATE"
+    },
+    {
+     "check": "escalation_reasons",
+     "ok": true,
+     "detail": "got ['not_proprietor']"
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.31,
+    "max": 0.31
+   },
+   "speech_seconds_est": 4.5,
+   "tts_chars": 454,
+   "llm_tokens": 0,
+   "cost_inr_est": 1.399,
+   "final_status": "ESCALATE"
+  }
+ ]
+}
