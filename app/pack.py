@@ -124,6 +124,12 @@ def _question(s: Session) -> str:
     if "past_liability" in d.escalation_reasons:
         return (f"Turnover last year was {R.money(f.turnover_last, 'en')}, above the limit, without registration. How should "
                 "past tax, interest and late registration be handled before applying?")
+    if "previous_gstin" in d.escalation_reasons:
+        return (f"Proprietor in {R.state_name(f.state, 'en')}, current-year turnover {R.money(f.turnover_current, 'en')}, says this PAN "
+                "had a GSTIN earlier that was cancelled (returns not filed). Should they apply for revocation of the cancellation "
+                "(s.30) or for a fresh registration, and what must be cleared first?")
+    if "notice" in d.escalation_reasons:
+        return "The person has received a notice from the GST department. Please read it with them and advise before anything is filed."
     return "The person's case is outside a sole-proprietor new registration. Please advise on the right route."
 
 
