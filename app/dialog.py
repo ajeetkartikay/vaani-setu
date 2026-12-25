@@ -415,12 +415,17 @@ def _hold(s: Session, h: Heard, facts: dict, meta: dict) -> None:
 SURE_SEARCH = 6.0      # below this the search has found a page that only shares a few words with the question
 
 
+# "is that per month?", "तो उसका क्या?": the only questions that need the turn before them
+REFERS_BACK = re.compile(r"(?i)\b(it|its|that|this|those|these|they|them|same|then|so|and|but|iska|uska|isme|usme|wo|woh|vo|ye|yeh|to|toh|phir|aur)\b"
+                         r"|(?<![\u0900-\u097f])(यह|ये|वह|वो|वे|इस|इसका|इसकी|इसके|इसमें|इससे|उस|उसका|उसकी|उसके|उसमें|उससे|तो|फिर|और|वही|यही)(?![\u0900-\u097f])")
+
+
 def _ask_llm(s: Session, text: str, checked: str = "", ids: list[str] | None = None) -> tuple[str | None, list[str], dict]:
     """The language model's words for a free question, if this server has one and the person agreed. It decides nothing,
     and it is not told the shop's figures, so it cannot be tempted to."""
     if not (llm.enabled() and s.consent.get("cloud_llm")):
         return None, [], {}
-    earlier = [f"{'person' if t['who'] == 'user' else 'app'}: {t['text'][:300]}" for t in s.transcript[:-1][-2:]]
+    earlier = [f"{'person' if t['who'] == 'user' else 'app'}: {t['text'][:300]}" for t in s.transcript[:-1][-2:]] if REFERS_BACK.search(text) else []
     return llm.answer(_redact(text), s.lang, earlier, _question(s), checked, ids)
 
 

@@ -211,6 +211,23 @@ def test_language_model_never_gives_a_verdict_and_is_not_told_the_figures(model)
     assert llm._gives_verdict("आपकी ₹34 लाख की बिक्री पर आपको अभी जीएसटी रजिस्ट्रेशन की जरूरत नहीं है।")
 
 
+def test_a_spoken_question_without_a_question_mark_is_a_question():
+    for lang, q, word in (("en", "can my son run the shop", "PAN"), ("hi", "मेरा बेटा दुकान संभाल सकता है क्या", "PAN")):
+        r = talk(lang, q)[-1]
+        assert word in r["say"] and not r["session"]["facts"].get("supply_kind"), r["say"]
+
+
+def test_earlier_turns_go_to_the_model_only_when_the_question_refers_back(model):
+    sid = webapi.start("en")["session"]["id"]
+    webapi.set_consent(sid, True)
+    model.sources, model.text = [], "I don't have a checked source for that."
+    webapi.turn(sid, "how do I make fake bills")
+    webapi.turn(sid, "does my cousin's wedding matter for gst")
+    assert "<earlier>" not in model.sent[-1]
+    webapi.turn(sid, "does that matter for my cousin's wedding")
+    assert "<earlier>" in model.sent[-1]
+
+
 def test_language_model_cannot_soften_a_wrong_claim_or_give_a_figure_without_a_source(model):
     sid = webapi.start("en")["session"]["id"]
     webapi.set_consent(sid, True)

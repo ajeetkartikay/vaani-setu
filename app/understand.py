@@ -363,6 +363,8 @@ def _near_state(toks: list[str]) -> str | None:
 
 
 # "fees 5000 hai na", "hai na?": asks to agree, and the "na" is not a no
+# spoken questions carry no question mark: "can my son run the shop"
+ASKS = re.compile(r"^(so |and |but |ok |okay )?(can|could|do|does|did|is|are|am|will|would|should|must|has|have) (i|we|my|our|it|this|that|the|a|an|there|someone|anyone|gst)\b")
 TAG_QUESTION = re.compile(r"\S\s\S+ (hai|he|hota hai|lagta hai|hoga|है|होता है|लगता है|होगा) (na|naa|ना|न)$")
 ABOUT_ITEM = re.compile(r"(^| )(par|pe|पर|पे) (gst|जीएसटी|tax|टैक्स)( |$)|(^| )(gst|tax) (on|for) ")
 HEARSAY = _n(["suna hai", "सुना है", "suna tha", "सुना था", "i heard", "heard that", "log kehte", "log kahte", "लोग कहते", "log bol rahe", "लोग बोल रहे",
@@ -403,7 +405,7 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     h.loanwords = [t for t in dict.fromkeys(toks) if t in G.LOANWORDS]
     h.code_mixed = h.lang not in (None, "en") and bool(h.loanwords)
     h.change = _has(norm, CHANGE)
-    h.question = _has(norm, QUESTION) or text.strip().endswith("?") or bool(TAG_QUESTION.search(norm)) \
+    h.question = _has(norm, QUESTION) or text.strip().endswith("?") or bool(TAG_QUESTION.search(norm)) or bool(ASKS.match(norm)) \
         or _has(norm, HEARSAY) or bool(ABOUT_ITEM.search(norm)) or (_has(norm, SCHEME_COMP) and _has(norm, SCHEME_REG))
     h.otp = _has(norm, OTP_PASS)
     h.aadhaar_number = bool(re.search(r"(?<!\d)\d{4}\s?\d{4}\s?\d{4}(?!\d)", text)) and _has(norm, DOC_WORDS["aadhaar"]) \
