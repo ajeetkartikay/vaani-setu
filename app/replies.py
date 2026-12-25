@@ -1,7 +1,11 @@
 """Everything the assistant says, as templates in English and Hindi. The LLM never writes a verdict."""
 from __future__ import annotations
 
-from .rules import CRORE, LAKH
+from .rules import CRORE, LAKH, NO_UPPER
+
+
+LAKH_WORD = {"en": "lakh", "hi": "लाख", "mr": "लाख", "bn": "লাখ", "ta": "லட்சம்"}
+CRORE_WORD = {"en": "crore", "hi": "करोड़", "mr": "कोटी", "bn": "কোটি", "ta": "கோடி"}
 
 
 def money(v: float | None, lang: str) -> str:
@@ -9,10 +13,10 @@ def money(v: float | None, lang: str) -> str:
         return "?"
     if v >= CRORE:
         n = f"{v / CRORE:.2f}".rstrip("0").rstrip(".")
-        return f"₹{n} crore" if lang == "en" else f"₹{n} करोड़"
+        return f"₹{n} {pick(CRORE_WORD, lang)}"
     if v >= LAKH:
         n = f"{v / LAKH:.2f}".rstrip("0").rstrip(".")
-        return f"₹{n} lakh" if lang == "en" else f"₹{n} लाख"
+        return f"₹{n} {pick(LAKH_WORD, lang)}"
     s = str(int(round(v)))
     if len(s) > 3:   # Indian grouping 1,23,456
         head, tail = s[:-3], s[-3:]
@@ -34,8 +38,21 @@ STATE_HI = {"uttar pradesh": "उत्तर प्रदेश", "bihar": "ब
 def state_name(s: str | None, lang: str) -> str:
     if not s:
         return "?"
-    return STATE_HI.get(s, s.title()) if lang == "hi" else s.title()
+    names = STATE_NAMES.get(s, {})
+    if lang == "hi":
+        return STATE_HI.get(s, s.title())
+    return names.get(lang) or s.title().replace(" And ", " and ")
 
+
+STATE_HI.update({"andhra pradesh": "आंध्र प्रदेश", "arunachal pradesh": "अरुणाचल प्रदेश", "assam": "असम", "chhattisgarh": "छत्तीसगढ़",
+                 "goa": "गोवा", "haryana": "हरियाणा", "himachal pradesh": "हिमाचल प्रदेश", "karnataka": "कर्नाटक", "kerala": "केरल",
+                 "meghalaya": "मेघालय", "mizoram": "मिज़ोरम", "nagaland": "नागालैंड", "odisha": "ओडिशा", "punjab": "पंजाब",
+                 "sikkim": "सिक्किम", "tamil nadu": "तमिलनाडु", "west bengal": "पश्चिम बंगाल", "jammu and kashmir": "जम्मू और कश्मीर",
+                 "ladakh": "लद्दाख", "puducherry": "पुडुचेरी", "chandigarh": "चंडीगढ़"})
+STATE_NAMES: dict[str, dict[str, str]] = {
+    "maharashtra": {"mr": "महाराष्ट्र", "bn": "মহারাষ্ট্র", "ta": "மகாராஷ்டிரா"}, "west bengal": {"mr": "पश्चिम बंगाल", "bn": "পশ্চিমবঙ্গ", "ta": "மேற்கு வங்கம்"},
+    "tamil nadu": {"mr": "तामिळनाडू", "bn": "তামিলনাড়ু", "ta": "தமிழ்நாடு"}, "goa": {"mr": "गोवा"}, "tripura": {"bn": "ত্রিপুরা"}, "assam": {"bn": "অসম"},
+    "puducherry": {"ta": "புதுச்சேரி"}, "uttar pradesh": {"mr": "उत्तर प्रदेश", "bn": "উত্তর প্রদেশ", "ta": "உத்தரப் பிரதேசம்"}}
 
 T: dict[str, dict[str, str]] = {
     "greet": {
@@ -76,6 +93,45 @@ T: dict[str, dict[str, str]] = {
     "didnt_get": {"en": "Sorry, I didn't catch that. {ask}", "hi": "माफ़ कीजिए, समझ नहीं पाया। {ask}"},
     "changed": {"en": "Updated. Because of this change, my answer changed: {what}.",
                 "hi": "बदल दिया। इस बदलाव से मेरा जवाब बदल गया: {what}।"},
+    "readback_unsure": {"en": "I'm not sure I heard this right: {words}.", "hi": "मुझे यह ठीक से सुनाई नहीं दिया: {words}।"},
+    "readback_conflict": {"en": "Earlier you told me: {old}. Now I heard: {new}. Is the new one right?",
+                          "hi": "पहले आपने बताया था: {old}। अब मैंने सुना: {new}। क्या नई बात सही है?"},
+    "unclear_audio": {"en": "I couldn't hear that clearly. Please say it once more, a little closer to the phone. {ask}",
+                      "hi": "आवाज़ साफ़ नहीं आई। कृपया फ़ोन के थोड़ा पास आकर एक बार फिर बोलिए। {ask}"},
+    "unclear_number": {"en": "I heard 'lakh' but not how many. Please say the number once more.",
+                       "hi": "मैंने 'लाख' सुना, पर कितने, यह समझ नहीं आया। कृपया संख्या एक बार फिर बोलिए।"},
+    "about": {"en": "about {v}", "hi": "लगभग {v}"},
+    "between": {"en": "between {lo} and {hi}", "hi": "{lo} से {hi} के बीच"},
+    "more_than": {"en": "more than {v}", "hi": "{v} से ज़्यादा"},
+    "up_to": {"en": "up to {v}", "hi": "{v} तक"},
+    "ask_exact": {"en": "The legal limit, {limit}, falls inside the figure you gave, so I need a closer number. Please check your bills or bank entries. {which}",
+                  "hi": "कानूनी सीमा {limit} आपकी बताई रकम के बीच में आती है, इसलिए मुझे और सही संख्या चाहिए। अपने बिल या बैंक की एंट्री देखकर बताइए। {which}"},
+    "ask_premises": {"en": "Is the shop your own, rented, or a family member's? If you use it without any agreement, say 'no agreement'.",
+                     "hi": "दुकान अपनी है, किराये की है, या परिवार के किसी सदस्य की? अगर कोई एग्रीमेंट नहीं है तो 'एग्रीमेंट नहीं' बोलिए।"},
+    "ask_papers": {"en": "Do you have all of these: {docs}? Say yes, or tell me which one you don't have.",
+                   "hi": "क्या ये सब आपके पास हैं: {docs}? 'हाँ' बोलिए, या बताइए कौन सा नहीं है।"},
+    "ask_agreement": {"en": "Is your rent agreement registered at the sub-registrar's office?", "hi": "क्या आपका रेंट एग्रीमेंट रजिस्ट्री ऑफ़िस में रजिस्टर्ड है?"},
+    "help_turnover_current": {"en": "Take your average monthly sales and multiply by 12. For example, ₹3 lakh a month is about ₹36 lakh a year. Tell me the yearly total, or say 'every month' with the monthly figure.",
+                              "hi": "अपनी औसत महीने की बिक्री को 12 से गुणा कीजिए। जैसे महीने के ₹3 लाख यानी साल के लगभग ₹36 लाख। साल की कुल बिक्री बताइए, या 'हर महीने' बोलकर महीने की बिक्री।"},
+    "help_turnover_last": {"en": "Last year's income tax return or bank statement will show it. A close figure is enough. Say 'new shop' if you started this year.",
+                           "hi": "पिछले साल के इनकम टैक्स रिटर्न या बैंक स्टेटमेंट में मिल जाएगी। लगभग संख्या भी चलेगी। दुकान इसी साल शुरू हुई तो 'नई दुकान' बोलिए।"},
+    "help_b2b_monthly_tax": {"en": "Think only of buyers who ask for a GST bill. If none do, say zero.", "hi": "सिर्फ़ उन ग्राहकों के बारे में सोचिए जो GST बिल माँगते हैं। अगर कोई नहीं, तो 'शून्य' बोलिए।"},
+    "help_previous_gstin": {"en": "You can check on gst.gov.in under Search Taxpayer, Search by PAN. No login is needed. Did you ever take a GST number?",
+                            "hi": "gst.gov.in पर Search Taxpayer में Search by PAN से देख सकते हैं, लॉगिन नहीं चाहिए। क्या आपने कभी GST नंबर लिया था?"},
+    "help_inter_state": {"en": "Look at your last few bills: did any delivery go to an address in another State?", "hi": "पिछले कुछ बिल देखिए: क्या कोई सामान दूसरे राज्य के पते पर गया?"},
+    "help_aadhaar_ok": {"en": "You need the mobile number linked to your Aadhaar, because the OTP comes there. Do you have it?",
+                        "hi": "आधार से जुड़ा मोबाइल नंबर आपके पास होना चाहिए, क्योंकि OTP उसी पर आता है। क्या वह नंबर आपके पास है?"},
+    "change_REQUIRED": {"en": "registration is now required", "hi": "अब रजिस्ट्रेशन ज़रूरी है"},
+    "change_NOT_REQUIRED": {"en": "registration is not required now", "hi": "अब रजिस्ट्रेशन ज़रूरी नहीं"},
+    "change_AMBIGUOUS": {"en": "the rule is now unclear for you", "hi": "अब नियम आपके लिए साफ़ नहीं है"},
+    "change_ESCALATE": {"en": "this now needs a person", "hi": "अब इसमें इंसान की मदद चाहिए"},
+    "change_INCOMPLETE": {"en": "I need one more fact before I can answer", "hi": "जवाब देने से पहले मुझे एक और बात जाननी है"},
+    "change_composition": {"en": "composition eligibility changed", "hi": "कंपोजीशन की योग्यता बदल गई"},
+    "change_option": {"en": "the recommended option changed", "hi": "सुझाया गया विकल्प बदल गया"},
+    "s_both_check": {"en": "The official texts don't say whether composition and rule 14A can be taken together, so ask the GST help desk before you tick both.",
+                     "hi": "सरकारी नियमों में साफ़ नहीं लिखा कि कंपोजीशन और नियम 14A दोनों साथ ले सकते हैं या नहीं, इसलिए दोनों चुनने से पहले GST हेल्पडेस्क से पूछ लीजिए।"},
+    "esc_rule14b_warehouse": {"en": "you keep stock in a marketplace warehouse in another State, which falls under the new rule 14B",
+                              "hi": "आप दूसरे राज्य के ऑनलाइन गोदाम में सामान रखते हैं, जो नए नियम 14B में आता है"},
     "changed_same": {"en": "Updated. My answer stays the same.", "hi": "बदल दिया। मेरा जवाब वही है।"},
 
     "v_required": {"en": "You need GST registration. {why} Apply within 30 days of becoming liable.",
@@ -128,6 +184,7 @@ T: dict[str, dict[str, str]] = {
     "esc_previous_gstin": {"en": "this PAN had a GST number before, and only the officer or a CA can say whether to apply fresh or get the old one revoked",
                            "hi": "इस PAN पर पहले GST नंबर था, और नया आवेदन करें या पुराना वापस कराएँ, यह अधिकारी या CA ही बता सकते हैं"},
     "esc_human_request": {"en": "you asked to speak to a person", "hi": "आपने किसी इंसान से बात करनी चाही"},
+    "esc_ecommerce_unknown": {"en": "it is not known whether online orders go to other States", "hi": "यह पता नहीं कि ऑनलाइन ऑर्डर दूसरे राज्यों में जाते हैं या नहीं"},
     "esc_ambiguous": {"en": "the rule can be read two ways for your shop", "hi": "आपकी दुकान पर नियम दो तरह से पढ़ा जा सकता है"},
 
     "refuse_otp": {"en": "Please don't share any OTP, password or PIN with me or anyone else. I never need it. You'll type it yourself on gst.gov.in.",
@@ -159,35 +216,65 @@ SLOT_LABEL = {
     "previous_gstin": {"en": "earlier GST number on this PAN: {v}", "hi": "इस PAN पर पहले GST नंबर: {v}"},
     "sells_exempt": {"en": "also sells milk/vegetables: {v}", "hi": "दूध/सब्ज़ी भी बेचते हैं: {v}"},
     "exempt_only": {"en": "sells only tax-free goods: {v}", "hi": "सिर्फ़ टैक्स-मुक्त सामान: {v}"},
+    "other_state_warehouse": {"en": "stock in a marketplace warehouse in another State: {v}", "hi": "दूसरे राज्य के ऑनलाइन गोदाम में सामान: {v}"},
     "wants_scheme": {"en": "wants the {v} scheme", "hi": "{v} योजना चाहते हैं"},
 }
+# short names for tables: the dossier, the console and the change log
+SLOT_NAME = {"state": "State", "supply_kind": "What the shop sells", "service_income": "Service income a year", "turnover_current": "Sales this year",
+             "turnover_last": "Sales last year", "inter_state": "Sales to other States", "ecommerce": "Online platform sales",
+             "ecom_intra_only": "Online orders only inside the State", "notified_goods": "Ice cream, pan masala or tobacco",
+             "previous_gstin": "Earlier GST number on this PAN", "b2b_monthly_tax": "Monthly GST on sales to businesses",
+             "other_reg_same_state": "Existing registration in this State", "aadhaar_ok": "Aadhaar authentication",
+             "sells_exempt": "Also sells milk or vegetables", "exempt_only": "Sells only tax-free goods", "wants_scheme": "Preferred scheme",
+             "other_state_warehouse": "Stock in a warehouse in another State", "premises": "Kind of premises",
+             "agreement_registered": "Rent agreement registered"}
 KIND = {"goods": {"en": "goods", "hi": "सामान"}, "services": {"en": "services", "hi": "सेवाएँ"},
         "both": {"en": "goods and services", "hi": "सामान और सेवाएँ"}}
+DONT_KNOW = {"en": "don't know", "hi": "पता नहीं"}
 YN = {True: {"en": "yes", "hi": "हाँ"}, False: {"en": "no", "hi": "नहीं"}}
 NUMERIC = {"turnover_current", "turnover_last", "service_income", "b2b_monthly_tax"}
 
 
 def slot_value(name: str, v, lang: str) -> str:
     if name in NUMERIC:
-        return money(v, lang) if v else ("₹0" if lang == "en" else "₹0 (कुछ नहीं)")
+        return money(v, lang) if v else "₹0"
     if name == "state":
         return state_name(v, lang)
     if name == "supply_kind":
-        return KIND.get(v, {}).get(lang, str(v))
+        return pick(KIND[v], lang) if v in KIND else str(v)
     if isinstance(v, bool):
-        return YN[v][lang]
+        return pick(YN[v], lang)
     if v == "unknown":
-        return "don't know" if lang == "en" else "पता नहीं"
+        return pick(DONT_KNOW, lang)
     return str(v)
 
 
+def pick(d: dict[str, str], lang: str) -> str:
+    """The person's language, else Hindi for Marathi speakers and English for the rest."""
+    return d.get(lang) or (d.get("hi") if lang == "mr" else None) or d["en"]
+
+
 def say(key: str, lang: str, **kw) -> str:
-    lang = lang if lang in ("en", "hi") else "en"
-    return T[key][lang].format(**kw)
+    return pick(T[key], lang).format(**kw)
 
 
-def readback(facts: dict, lang: str) -> str:
-    parts = [SLOT_LABEL[k][lang].format(v=slot_value(k, v, lang)) for k, v in facts.items() if k in SLOT_LABEL]
+def fact_line(name: str, v, lang: str, bounds: list | None = None) -> str:
+    shown = slot_value(name, v, lang)
+    if bounds and name in NUMERIC:
+        lo, hi = bounds
+        if hi >= NO_UPPER:
+            shown = say("more_than", lang, v=money(v, lang))
+        elif lo == 0:
+            shown = say("up_to", lang, v=money(hi, lang))
+        elif lo < v < hi:
+            shown = say("about", lang, v=money(v, lang))
+        else:
+            shown = say("between", lang, lo=money(lo, lang), hi=money(hi, lang))
+    return pick(SLOT_LABEL[name], lang).format(v=shown)
+
+
+def readback(facts: dict, lang: str, bounds: dict | None = None) -> str:
+    parts = [fact_line(k, v, lang, (bounds or {}).get(k)) for k, v in facts.items() if k in SLOT_LABEL]
     return say("readback", lang, what="; ".join(parts))
 
 
@@ -196,32 +283,48 @@ DOC_LABEL = {
     "photo": {"en": "photograph", "hi": "फोटो"}, "rent_agreement": {"en": "rent agreement", "hi": "रेंट एग्रीमेंट"},
     "own_bill": {"en": "electricity bill, property tax receipt or khata copy", "hi": "बिजली बिल, प्रॉपर्टी टैक्स रसीद या खाता"},
     "lessor_ownership": {"en": "landlord's electricity bill or property tax receipt", "hi": "मकान मालिक का बिजली बिल या टैक्स रसीद"},
-    "lessor_id": {"en": "landlord's ID proof", "hi": "मकान मालिक का पहचान पत्र"},
     "consent_letter": {"en": "consent letter from the owner", "hi": "मालिक का सहमति पत्र"},
-    "owner_id": {"en": "owner's ID proof", "hi": "मालिक का पहचान पत्र"},
     "owner_ownership": {"en": "owner's electricity bill or property tax receipt", "hi": "मालिक का बिजली बिल या टैक्स रसीद"},
-    "affidavit": {"en": "affidavit of possession", "hi": "कब्ज़े का शपथ पत्र"},
+    "death_certificate": {"en": "death certificate of the earlier owner", "hi": "पुराने मालिक का मृत्यु प्रमाण पत्र"},
+    "affidavit": {"en": "affidavit in the Annexure IV format", "hi": "Annexure IV वाला शपथ पत्र"},
+    "ancestor_doc": {"en": "one ownership document of the shop", "hi": "दुकान का एक मालिकाना कागज़"},
+    "undertaking": {"en": "undertaking in the Annexure V format", "hi": "Annexure V वाला वचन पत्र"},
     "bank_proof": {"en": "bank passbook or cancelled cheque", "hi": "बैंक पासबुक या कैंसल चेक"},
 }
 DOC_FIX = {
     "lessor_ownership": {"en": "Ask the landlord for a copy of their electricity bill, property tax receipt or khata. If the shop's electricity bill is in your own name, that bill with the agreement is enough.",
                          "hi": "मकान मालिक से उनके बिजली बिल, प्रॉपर्टी टैक्स रसीद या खाते की कॉपी माँगिए। अगर दुकान का बिजली बिल आपके नाम पर है, तो एग्रीमेंट के साथ वही काफ़ी है।"},
-    "lessor_id": {"en": "Because the agreement is not registered, a copy of the landlord's ID proof is also needed.",
-                  "hi": "एग्रीमेंट रजिस्टर्ड नहीं है, इसलिए मकान मालिक के पहचान पत्र की कॉपी भी चाहिए।"},
-    "rent_agreement": {"en": "Without an agreement, the official alternative is an affidavit on stamp paper before a notary, with a bill in your own name.",
-                       "hi": "एग्रीमेंट न हो तो सरकारी विकल्प है: नोटरी के सामने स्टांप पेपर पर शपथ पत्र, और आपके नाम का कोई बिल।"},
-    "consent_letter": {"en": "For a family member's premises: a plain-paper consent letter from the owner, their ID proof and one ownership document.",
-                       "hi": "परिवार की दुकान के लिए: मालिक का सादे कागज़ पर सहमति पत्र, उनका पहचान पत्र और एक मालिकाना कागज़।"},
+    "rent_agreement": {"en": "If there is no agreement, the official alternative is an undertaking in the Annexure V format with an electricity or water bill in your own name.",
+                       "hi": "एग्रीमेंट न हो तो सरकारी विकल्प है: Annexure V वाला वचन पत्र, और आपके नाम का बिजली या पानी का बिल।"},
+    "undertaking": {"en": "The Annexure V format is at the end of Circular 257/03/2026-GST. You fill and sign it yourself.",
+                    "hi": "Annexure V का फ़ॉर्मेट सर्कुलर 257/03/2026-GST के अंत में है। इसे आप खुद भरकर दस्तख़त करते हैं।"},
+    "own_bill": {"en": "Any one is enough: property tax receipt, municipal khata, property ID, or the latest electricity or water bill in your name.",
+                 "hi": "कोई एक काफ़ी है: प्रॉपर्टी टैक्स रसीद, नगर निगम खाता, प्रॉपर्टी ID, या आपके नाम का नया बिजली या पानी का बिल।"},
+    "consent_letter": {"en": "For a family member's shop: a plain-paper consent letter in the Annexure VI format, signed by the owner, and one ownership document in the owner's name.",
+                       "hi": "परिवार की दुकान के लिए: Annexure VI वाला सादे कागज़ पर सहमति पत्र, मालिक के दस्तख़त के साथ, और मालिक के नाम का एक मालिकाना कागज़।"},
 }
-DOC_FIX["owner_id"] = DOC_FIX["owner_ownership"] = DOC_FIX["consent_letter"]
+DOC_FIX["owner_ownership"] = DOC_FIX["consent_letter"]
+DOC_NOTE = {
+    "notarise": {"en": "The REG-01 form asks for this to be notarised on stamp paper.", "hi": "REG-01 फ़ॉर्म इसे स्टांप पेपर पर नोटरी कराने को कहता है।"},
+    "name_differs": {"en": "The REG-01 form says a document in the late owner's name; Annexure III says the applicant's name. Ask the help desk which one your officer accepts.",
+                     "hi": "REG-01 फ़ॉर्म में पुराने मालिक के नाम का कागज़ लिखा है, Annexure III में आवेदक के नाम का। हेल्पडेस्क से पूछ लीजिए कि कौन सा चलेगा।"},
+    "own_bill_instead": {"en": "Your own bill replaces the landlord's paper.", "hi": "आपका अपना बिल मालिक के कागज़ की जगह चलेगा।"},
+    "only_if_unregistered": {"en": "Needed only if the agreement is not registered.", "hi": "सिर्फ़ तब चाहिए जब एग्रीमेंट रजिस्टर्ड न हो।"},
+}
 
 
 def doc_fix(key: str, lang: str) -> str:
-    lang = lang if lang in ("en", "hi") else "en"
-    return DOC_FIX.get(key, {}).get(lang, "")
+    return pick(DOC_FIX[key], lang) if key in DOC_FIX else ""
 
 
 def doc_label(key: str, lang: str) -> str:
-    lang = lang if lang in ("en", "hi") else "en"
-    sep = " or " if lang == "en" else " या "
-    return sep.join(DOC_LABEL.get(k, {}).get(lang, k) for k in key.split(" or "))
+    return pick(DOC_LABEL[key], lang) if key in DOC_LABEL else key
+
+
+def doc_note(note: str | None, lang: str) -> str | None:
+    return pick(DOC_NOTE[note], lang) if note in DOC_NOTE else note
+
+
+from . import replies_regional  # noqa: E402  (adds Marathi, Bengali and Tamil to the tables above)
+
+replies_regional.install(T, SLOT_LABEL, KIND, YN, DONT_KNOW, DOC_LABEL, DOC_FIX, DOC_NOTE)

@@ -7,10 +7,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .rules import LAKH, STATES
+from .rules import LAKH, NO_UPPER, STATES
+from .voice import regional as G
 from .voice.lexicon import MULTIPLIERS, NO_WORDS, NUMBER_WORDS, YES_WORDS
 from .voice.numbers import parse_numbers
-from .voice.textnorm import has_devanagari, normalize, tokens
+from .voice.textnorm import has_bengali, has_devanagari, has_tamil, normalize, tokens
 
 
 def _n(words) -> set[str]:
@@ -40,6 +41,7 @@ STATE_ALIASES = {
     "kashmir": "jammu and kashmir", "chandigarh": "chandigarh",
 }
 STATE_ALIASES.update({s: s for s in STATES})
+STATE_ALIASES.update(G.STATE_WORDS)
 _STATE_KEYS = sorted(((normalize(k), v) for k, v in STATE_ALIASES.items()), key=lambda kv: -len(kv[0]))
 
 GOODS = _n(["kirana", "किराना", "saaman", "samaan", "सामान", "maal", "माल", "goods", "products", "dukaan", "dukan",
@@ -88,6 +90,13 @@ QUESTION = _n(["kyon", "kyun", "क्यों", "why", "kaise", "कैसे"
                "what", "kab", "कब", "kaun", "कौन", "which", "konsa", "कौनसा", "batao", "बताओ", "explain", "?"])
 SCHEME_COMP = _n(["composition", "कंपोजीशन", "kampozishan", "compo"])
 SCHEME_REG = _n(["regular", "रेगुलर", "normal scheme"])
+# words that mean a company only when the speaker is talking about their own business, not a supplier
+SELF = _n(["we are", "i am", "our", "my", "meri", "mera", "hamari", "hamara", "hum", "main", "मेरी", "मेरा", "हमारी", "हमारा", "हम",
+           "मैं", "hai", "है", "firm", "फर्म", "फ़र्म", "is a", "run a"])
+SUPPLIER = re.compile(r"\b(company|partner|agent|pvt ltd|limited)\b\s+(se|ka|ke|ki|ko|from)\b|(कंपनी|कम्पनी)\s+(से|का|के|की|को)(?=\s|$)|from (a |the )?company")
+ESCALATE_CUES["not_proprietor"] = (ESCALATE_CUES["not_proprietor"] - _n(["society", "partner"])) | G.PARTNERSHIP | _n(["कंपनी", "कम्पनी"])
+ESCALATE_CUES["human_request"] = (ESCALATE_CUES["human_request"] - _n(["agent"])) | G.HUMAN
+ESCALATE_CUES["notice"] |= G.NOTICE
 DOC_WORDS = {
     "pan": _n(["pan", "पैन"]), "aadhaar": _n(["aadhaar", "aadhar", "आधार"]), "photo": _n(["photo", "फोटो", "photograph"]),
     "rent_agreement": _n(["rent agreement", "kiraya nama", "किरायानामा", "lease", "agreement", "एग्रीमेंट", "एग्रीमेंट"]),
@@ -102,10 +111,40 @@ OWNER_CTX = _n(["malik", "maalik", "मालिक", "makaan maalik", "makan ma
                 "papa", "पापा", "father", "bhai", "भाई"])
 AGREEMENT_UNREG = _n(["registered nahi", "रजिस्टर्ड नहीं", "unregistered", "not registered", "notary", "नोटरी",
                       "registry nahi", "रजिस्ट्री नहीं", "notarised", "notarized"])
+NO_AGREEMENT = G.NO_AGREEMENT
 PREMISES = {"rented": _n(["kiraye", "किराये", "किराए", "rent", "rented", "kiraya", "किराया", "lease"]),
             "consent": _n(["papa ki", "पापा की", "father", "family", "rishtedar", "relative", "रिश्तेदार", "bhai ki",
                            "consent", "wife", "patni", "पत्नी"]),
             "own": _n(["apni", "अपनी", "own", "khud ki", "खुद की", "meri apni"])}
+
+
+# regional and Devanagari vocabulary joins the Hindi/English sets
+GOODS |= G.GOODS; SERVICES |= G.SERVICES; BOTH |= G.BOTH; NOTIFIED |= G.NOTIFIED; EXEMPT |= G.EXEMPT; ONLY |= G.ONLY  # noqa: E702
+UNKNOWN |= G.UNKNOWN; PREV_GSTIN |= G.PREV_GSTIN; ECOM |= G.ECOM; INTER |= G.INTER; LAST_FY |= G.LAST_FY  # noqa: E702
+NEW_SHOP |= G.NEW_SHOP; CHANGE |= G.CHANGE; OTP_PASS |= G.OTP; FILE_FOR_ME |= G.FILE_FOR_ME; APPROVAL |= G.APPROVAL  # noqa: E702
+QUESTION |= G.QUESTION; SCHEME_COMP |= G.COMPOSITION; SCHEME_REG |= G.REGULAR; OWNER_CTX |= G.OWNER  # noqa: E702
+AGREEMENT_UNREG |= G.UNREGISTERED
+YES = YES_WORDS | G.YES
+NO = NO_WORDS | G.NO | _n(["not", "don't", "dont", "नहिं"])
+for _k, _v in G.DOCS.items():
+    DOC_WORDS.setdefault(_k, set()).update(_v)
+PREMISES = {"inherited": G.INHERITED} | PREMISES
+PREMISES["rented"] |= G.RENTED; PREMISES["consent"] |= G.CONSENT; PREMISES["own"] |= G.OWN  # noqa: E702
+ALL_NUMBERS = dict(G.NUMBERS) | dict(NUMBER_WORDS)
+MONEY = set(MULTIPLIERS) | set(G.MULTIPLIERS)
+APPROX = _n(["lagbhag", "लगभग", "karib", "kareeb", "करीब", "aas paas", "आस पास", "आसपास", "about", "around", "roughly", "approximately",
+             "almost", "takriban", "तकरीबन", "andazan", "अंदाज़न", "साधारण", "अंदाजे", "সাধারণত", "প্রায়", "சுமார்", "ஏறக்குறைய"])
+MORE = _n(["se zyada", "se jyada", "से ज़्यादा", "से ज्यादा", "से अधिक", "se upar", "से ऊपर", "more than", "above", "over", "पेक्षा जास्त", "এর বেশি", "র বেশি",
+           "বেশি", "க்கு மேல்", "மேல்"])
+LESS = _n(["se kam", "से कम", "se neeche", "से नीचे", "less than", "below", "under", "पेक्षा कमी", "এর কম", "র কম", "কম", "க்கு கீழ்", "கீழ்", "குறைவு"])
+BETWEEN = _n(["se", "से", "to", "ते", "থেকে", "முதல்", "aur", "और", "and", "ya", "या"])
+BETWEEN_CUE = _n(["ke beech", "के बीच", "between", "beech", "बीच", "दरम्यान", "মধ্যে", "இடையில்"])
+MONTHLY = _n(["har mahine", "हर महीने", "mahine ka", "महीने का", "mahine ki", "महीने की", "mahine mein", "महीने में", "a month", "per month", "every month", "monthly",
+              "दर महिन्याला", "महिन्याला", "মাসে", "প্রতি মাসে", "மாதம்", "மாதத்துக்கு"])
+NOT_MONEY = _n(["percent", "%", "परसेंट", "प्रतिशत", "फीसदी", "फ़ीसदी", "per cent", "टक्के", "শতাংশ", "சதவீதம்", "saal", "साल", "years", "year", "mahine", "months",
+                "महीने", "din", "दिन", "days", "dukaan", "dukan", "दुकान", "दुकानें", "shops", "shop", "log", "लोग", "people", "baje", "बजे", "number", "नंबर"])
+MONEY_WORDS = _n(["turnover", "टर्नओवर", "टर्न ओवर", "bikri", "बिक्री", "sale", "sales", "सेल", "सेल्स", "dhanda", "धंधा", "विक्री", "उलाढाल", "বিক্রি", "টার্নওভার",
+                  "விற்பனை", "டர்னோவர்", "karobar", "कारोबार", "kamai", "कमाई"])
 
 
 @dataclass
@@ -128,6 +167,42 @@ class Heard:
     agreement_registered: bool | None = None
     unknown: bool = False
     numbers: list[float] = field(default_factory=list)
+    bounds: dict = field(default_factory=dict)          # fact -> [low, high] when a range or "about" was said
+    unclear_number: bool = False                        # heard "... lakh" but not how many
+    loanwords: list[str] = field(default_factory=list)  # English business words inside Indian-language speech
+    code_mixed: bool = False
+    need_question: bool = False                         # "do I need GST?"
+    no_agreement: bool = False
+    warehouse: bool = False
+
+    @property
+    def intent(self) -> str:
+        """One label for the state machine, the evidence panel and the evaluation set."""
+        if self.otp or self.aadhaar_number:
+            return "shares_secret"
+        if self.file_request:
+            return "asks_to_file"
+        if self.approval_request:
+            return "asks_for_guarantee"
+        if "human_request" in self.escalate:
+            return "asks_for_person"
+        if self.escalate:
+            return "out_of_scope_case"
+        if self.need_question:
+            return "asks_if_needed"
+        if self.change and self.facts:
+            return "corrects_fact"
+        if self.facts:
+            return "gives_fact"
+        if self.docs_have or self.docs_missing or self.premises:
+            return "gives_documents"
+        if self.yes or self.no:
+            return "answers_yes_no"
+        if self.unknown:
+            return "does_not_know"
+        if self.question:
+            return "asks_question"
+        return "unclear"
 
 
 def _has(norm: str, words: set[str]) -> bool:
@@ -155,10 +230,17 @@ ENGLISH = _n(["i", "my", "the", "is", "are", "have", "a", "and", "we", "do", "in
 
 
 def detect_lang(text: str) -> str | None:
-    """'hi' for Devanagari or clear Hinglish, 'en' for clear English, None if too short to tell (keep the session's)."""
-    if has_devanagari(text):
-        return "hi"
+    """Language of the words themselves: hi (Devanagari or Hinglish), mr, bn, ta, en, or None if too short to tell."""
+    if has_tamil(text):
+        return "ta"
+    if has_bengali(text):
+        return "bn"
     toks = tokens(text)
+    if has_devanagari(text):
+        mr, hi = sum(t in G.MARATHI for t in toks), sum(t in HINDI_ONLY for t in toks)
+        if not mr and not hi:
+            return None        # "हो", "शून्य", "नाही": shared by Hindi and Marathi, so keep the language in use
+        return "mr" if mr > hi else "hi"
     hi = sum(t in HINGLISH for t in toks)
     en = sum(t in ENGLISH for t in toks)
     if hi >= 2 and hi >= en:
@@ -166,6 +248,9 @@ def detect_lang(text: str) -> str | None:
     if en >= 2 and en > hi:
         return "en"
     return None
+
+
+HINDI_ONLY = _n(["है", "हैं", "में", "की", "के", "से", "को", "नहीं", "और", "मेरी", "मेरा", "हूँ", "हूं", "साल", "करता", "बेचते", "बेचता", "क्या", "पे", "ने"])
 
 
 def _reduce(w: str) -> str:
@@ -181,17 +266,42 @@ for _w in list(NUMBER_WORDS) + list(MULTIPLIERS):
 
 
 def canon_numbers(toks: list[str]) -> list[str]:
-    out = []
-    for t in toks:
+    """Bring every spoken number to a form the parser knows: spelling variants, "forty three", regional scripts."""
+    out: list[str] = []
+    i = 0
+    while i < len(toks):
+        t = toks[i]
+        i += 1
+        if t in G.TENS and i < len(toks) and toks[i] in G.UNITS_1_9:
+            out.append(str(G.TENS[t] + G.UNITS_1_9[toks[i]]))
+            i += 1
+            continue
+        if t in G.FUSED:
+            out.append(str(G.FUSED[t]))
+            continue
+        nxt = toks[i] if i < len(toks) else ""
+        if t in G.FIXED or t in G.FRACTION or t in G.MULTIPLIERS:
+            t = {1.5: "dedh", 2.5: "dhai", 0.25: "sava", 0.5: "saade", -0.25: "paune", 100: "sau", 1000: "hazaar", 100000: "lakh",
+                 10000000: "crore"}[G.FIXED.get(t) or G.FRACTION.get(t) or G.MULTIPLIERS[t]]
+        elif t in G.NUMBERS and t not in NUMBER_WORDS and (nxt in MONEY or t not in _COMMON):
+            t = str(G.NUMBERS[t])
         if t.isascii() and len(t) >= 5 and t not in NUMBER_WORDS and t not in MULTIPLIERS and not t.isdigit():
             t = _NUM_BY_SHAPE.get(_reduce(t), t)
         out.append(t)
     return out
 
 
+_COMMON = _n(["एक", "दोन", "তিন", "দুই", "এক", "नऊ", "सहा", "दहा", "वीस", "না"])
+
+
 def _turnover_value(v: float) -> float:
     """A bare small number for turnover is almost always lakh ('pachas' -> 50 lakh). The read-back confirms it."""
     return v * LAKH if v < 1000 else v
+
+
+NEED_CUES = _n(["lena padega", "lena hoga", "lena chahiye", "zaroorat", "zarurat", "ज़रूरत", "जरूरत", "लेना पड़ेगा", "लेना होगा",
+                "do i need", "need gst", "need to register", "chahiye kya", "चाहिए क्या", "compulsory", "zaroori hai", "ज़रूरी है",
+                "should i register", "have to register"]) | G.NEED
 
 
 def hear(text: str, expecting: str | None = None) -> Heard:
@@ -200,8 +310,11 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     norm = " ".join(toks)
     h = Heard(text=text, lang=detect_lang(text))
     tokset = set(toks)
-    h.yes = bool(tokset & YES_WORDS) and not (tokset & NO_WORDS)
-    h.no = bool(tokset & NO_WORDS)
+    yes_words = YES if h.lang == "mr" or len(toks) <= 2 else YES - _n(["हो"])     # Hindi "हो गया" is not a yes
+    h.yes = bool(tokset & yes_words) and not (tokset & NO)
+    h.no = bool(tokset & NO)
+    h.loanwords = [t for t in dict.fromkeys(toks) if t in G.LOANWORDS]
+    h.code_mixed = h.lang not in (None, "en") and bool(h.loanwords)
     h.change = _has(norm, CHANGE)
     h.question = _has(norm, QUESTION) or text.strip().endswith("?")
     h.otp = _has(norm, OTP_PASS)
@@ -209,8 +322,12 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         or bool(re.search(r"(?<!\d)\d{12}(?!\d)", re.sub(r"\s", "", text)))
     h.file_request = _has(norm, FILE_FOR_ME)
     h.approval_request = _has(norm, APPROVAL)
+    h.need_question = _has(norm, NEED_CUES) and not h.file_request
+    h.warehouse = _has(norm, G.WAREHOUSE) and (_has(norm, INTER) or _has(norm, ECOM))
     for k, words in ESCALATE_CUES.items():
         if _has(norm, words):
+            if k == "not_proprietor" and (SUPPLIER.search(norm) or not _has(norm, SELF) and len(toks) > 4):
+                continue      # "company se maal lete hain": a supplier, not the shop
             h.escalate.append(k)
 
     # state
@@ -243,6 +360,8 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         h.facts[expecting] = "unknown"
     if _has(norm, ECOM):
         h.facts["ecommerce"] = not (h.no and expecting == "ecommerce")
+    if h.warehouse:
+        h.facts["other_state_warehouse"] = not h.no
     if _has(norm, INTER):
         h.facts["inter_state"] = not (h.no and expecting == "inter_state" and not h.yes)
     if _has(norm, SCHEME_COMP):
@@ -251,32 +370,87 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         h.facts["wants_scheme"] = "regular"
 
     # numbers, tied to a year cue when one is said next to them
-    spans = [sp for sp in parse_numbers(toks) if sp.value > 0]
+    raw = [sp for sp in parse_numbers(toks) if sp.value > 0]
+    spans = []
+    for sp in raw:
+        nxt = toks[sp.end] if sp.end < len(toks) else ""
+        has_multiplier = any(t in MULTIPLIERS for t in toks[sp.start:sp.end])
+        if nxt in NOT_MONEY and not has_multiplier:
+            continue                                   # "ek percent", "do dukaan", "10 saal"
+        if toks[sp.start] in MULTIPLIERS and sp.end - sp.start == 1:
+            prev = toks[sp.start - 1] if sp.start else ""
+            if prev and prev not in _n(["a", "ek", "kuch", "कुछ"]):
+                h.unclear_number = True                # "??? lakh": the count was not understood, so nothing is assumed
+                continue
+        if not has_multiplier and sp.value < 1000 and len(toks) > 6 and not _has(norm, MONEY_WORDS) and "rs" not in tokset \
+                and not any(t in MULTIPLIERS for t in toks[sp.end:sp.end + 4]):
+            continue                                   # a stray small number in a long sentence is not a turnover
+        spans.append(sp)
+    # "38 se 42 lakh": the first number borrows the second one's lakh
+    ranged: dict[int, tuple[float, float]] = {}
+    merged = []
+    i = 0
+    while i < len(spans):
+        sp = spans[i]
+        if i + 1 < len(spans):
+            nx = spans[i + 1]
+            gap = toks[sp.end:nx.start]
+            joined = len(gap) == 1 and gap[0] in BETWEEN and (gap[0] not in _n(["aur", "और", "and"]) or _has(norm, BETWEEN_CUE))
+            if joined or (not gap and sp.value < nx.value):
+                hi_mult = next((MULTIPLIERS[t] for t in toks[nx.start:nx.end] if t in MULTIPLIERS), 1)
+                low = sp.value * hi_mult if sp.value < 1000 <= hi_mult else sp.value
+                if low < nx.value:
+                    nx.start = sp.start
+                    ranged[len(merged)] = (low, nx.value)
+                    merged.append(nx)
+                    i += 2
+                    continue
+        merged.append(sp)
+        i += 1
+    spans = merged
     h.numbers = [sp.value for sp in spans]
     if spans and not h.aadhaar_number:
         cues = [(a, b, "turnover_last") for a, b in _find(toks, LAST_FY)] + \
-               [(a, b, "turnover_current") for a, b in _find(toks, THIS_FY)]
+               [(a, b, "turnover_current") for a, b in _find(toks, THIS_FY | G.THIS_FY)]
         for idx, sp in enumerate(spans):
             before = [c for c in cues if c[1] <= sp.start and sp.start - c[1] <= 5
                       and not any(o.start >= c[1] and o.end <= sp.start for o in spans)]
             nxt_start = spans[idx + 1].start if idx + 1 < len(spans) else len(toks)
             after = [c for c in cues if c[0] >= sp.end and c[0] - sp.end <= 3 and c[1] <= nxt_start]
             cue = max(before, key=lambda c: c[1])[2] if before else (min(after)[2] if after else None)
-            if cue and cue not in h.facts:
-                h.facts[cue] = _turnover_value(sp.value)
+            slot = None
+            if expecting in ("service_income", "b2b_monthly_tax") and expecting not in h.facts:
+                slot = expecting
+            elif cue and cue not in h.facts:
+                slot = cue
             elif expecting in ("turnover_current", "turnover_last") and expecting not in h.facts:
-                h.facts[expecting] = _turnover_value(sp.value)
-            elif expecting == "service_income":
-                h.facts["service_income"] = _turnover_value(sp.value)
-            elif expecting == "b2b_monthly_tax":
-                h.facts["b2b_monthly_tax"] = sp.value * (LAKH if sp.value < 100 and _has(norm, {"lakh", "लाख"}) else 1)
-            elif "turnover_current" not in h.facts and _has(norm, _n(["turnover", "टर्नओवर", "bikri", "बिक्री", "sale", "sales", "dhanda", "धंधा"])):
-                h.facts["turnover_current"] = _turnover_value(sp.value)
+                slot = expecting
+            elif "turnover_current" not in h.facts and _has(norm, MONEY_WORDS):
+                slot = "turnover_current"
+            if not slot:
+                continue
+            scale = (lambda v: v * LAKH if v < 100 and _has(norm, {"lakh", "लाख"}) else v) if slot == "b2b_monthly_tax" else _turnover_value
+            v = scale(sp.value)
+            near = " ".join(toks[max(0, sp.start - 3):sp.end + 4])
+            if slot in ("turnover_current", "turnover_last") and _has(near, MONTHLY):
+                v *= 12                                # a monthly average, so the year is an estimate
+                h.facts[slot] = v
+                h.bounds[slot] = [round(v * 0.9), round(v * 1.1)]
+                continue
+            h.facts[slot] = v
+            if idx in ranged:
+                h.bounds[slot] = [scale(ranged[idx][0]), v]
+            elif _has(near, MORE):
+                h.bounds[slot] = [v + 1, NO_UPPER]
+            elif _has(near, LESS):
+                h.bounds[slot] = [0.0, v]
+            elif _has(near, APPROX):
+                h.bounds[slot] = [round(v * 0.9), round(v * 1.1)]
     if _has(norm, NEW_SHOP) and "turnover_last" not in h.facts:
         h.facts["turnover_last"] = 0.0
     # zero answers: "kuch nahi", "nil", "none"
     if expecting in ("turnover_last", "service_income", "b2b_monthly_tax") and expecting not in h.facts \
-            and _has(norm, _n(["0", "kuch nahi", "कुछ नहीं", "zero", "nil", "none", "shunya", "शून्य", "nahi tha", "नहीं था"])):
+            and _has(norm, _n(["0", "kuch nahi", "कुछ नहीं", "zero", "nil", "none", "shunya", "शून्य", "nahi tha", "नहीं था", "ज़ीरो", "जीरो", "निल", "শূন্য", "பூஜ்யம்", "শূণ্য", "शून्य है"])):
         h.facts[expecting] = 0.0
 
     # documents
@@ -287,6 +461,8 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         if _has(norm, words):
             h.premises = kind
             break
+    if _has(norm, NO_AGREEMENT) and not _has(norm, AGREEMENT_UNREG):
+        h.premises, h.no_agreement = "no_agreement", True
     if _has(norm, AGREEMENT_UNREG):
         h.agreement_registered = False
     elif _has(norm, _n(["registered agreement", "registered hai", "रजिस्टर्ड है", "registered rent"])):

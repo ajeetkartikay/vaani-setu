@@ -27,7 +27,7 @@
         "Kiraye ki hai. Agreement hai par registered nahi hai. Makaan maalik ka bijli bill nahi hai. PAN aadhaar photo sab hai"
       ],
       "expect": {"status": "REQUIRED", "artifact": "decision_pack", "docs_missing": ["lessor_ownership"], "ready_to_apply": false,
-                 "blocking": ["lessor_ownership", "lessor_id"], "say_contains": ["पहचान पत्र"], "cites": ["CBIC-INS-03-2025"]}
+                 "blocking": ["lessor_ownership"], "say_contains": ["मालिक का बिजली बिल"], "cites": ["REG01-2026-DOCS", "CIRC-257-2026-RENT"]}
     },
     {
       "id": "D3_ambiguous_condition", "demo": "ambiguous condition", "lang": "hi",
@@ -135,7 +135,7 @@
       "turns": ["kirana shop in Indore, this year 45 lakh, last year 30 lakh", "yes", "no", "no", "no", "no",
                 "0", "yes", "no", "yes",
                 "the shop belongs to my father, I have PAN, Aadhaar and photo, consent letter is not there"],
-      "expect": {"status": "REQUIRED", "ready_to_apply": false, "blocking": ["consent_letter", "owner_id", "owner_ownership"]}
+      "expect": {"status": "REQUIRED", "ready_to_apply": false, "blocking": ["consent_letter", "owner_ownership"]}
     }
   ]
 }

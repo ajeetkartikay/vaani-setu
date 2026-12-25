@@ -1,0 +1,38 @@
+{
+  "version": "2026.12.1",
+  "effective_from": "2026-11-01",
+  "checked_on": "2026-12-25",
+  "history": [
+    {"version": "2025.11.1", "effective_from": "2025-11-01", "note": "13 rules from the Round 1 deck; premises proof per CBIC Instruction 03/2025-GST."},
+    {"version": "2026.12.1", "effective_from": "2026-11-01", "note": "Premises proof (R9) per the REG-01 substituted by Notification 05/2026-Central Tax and Annexure III of Circular 257/03/2026-GST, read with Instruction 03/2025-GST; rule 14B added (R14); bank details default is a cancellation ground (R10)."}
+  ],
+  "params": {
+    "goods_limit": 4000000,
+    "base_limit": 2000000,
+    "special_limit": 1000000,
+    "special_limit_states": ["manipur", "mizoram", "nagaland", "tripura"],
+    "no_goods_limit_states": ["arunachal pradesh", "manipur", "meghalaya", "mizoram", "nagaland", "puducherry", "sikkim", "telangana", "tripura", "uttarakhand"],
+    "composition_limit": 15000000,
+    "composition_limit_special": 7500000,
+    "composition_special_states": ["arunachal pradesh", "manipur", "meghalaya", "mizoram", "nagaland", "sikkim", "tripura", "uttarakhand"],
+    "composition_service_share": 0.10,
+    "composition_service_floor": 500000,
+    "rule14a_monthly_limit": 250000
+  },
+  "rules": [
+    {"id": "R1", "title": "Turnover limit for goods", "condition": "Exclusively goods within the State: register when aggregate turnover crosses ₹40 lakh. ₹20 lakh or ₹10 lakh in some States, and ₹20 lakh for ice cream, pan masala and tobacco.", "inputs": ["state", "supply_kind", "notified_goods", "turnover_current"], "sources": ["CGST-S22-1", "NOTIF-10-2019", "CIRC-257-2026-FAQ"]},
+    {"id": "R2", "title": "Turnover limit for services or mixed supply", "condition": "Services, or goods and services together: register when aggregate turnover crosses ₹20 lakh (₹10 lakh in four States).", "inputs": ["state", "supply_kind", "service_income", "turnover_current"], "sources": ["CGST-S22-1", "CGST-S22-EXPL"]},
+    {"id": "R3", "title": "What counts as turnover", "condition": "Taxable, tax-free, export and inter-State sales on the same PAN are added together, all over India.", "inputs": ["sells_exempt", "turnover_current"], "sources": ["CGST-S2-6"]},
+    {"id": "R4", "title": "Only tax-free goods", "condition": "A person who supplies only exempt goods or services is not liable to register.", "inputs": ["exempt_only"], "sources": ["CGST-S23"]},
+    {"id": "R5", "title": "Sales to other States", "condition": "Any inter-State taxable supply of goods makes registration compulsory whatever the turnover.", "inputs": ["inter_state"], "sources": ["CGST-S24"]},
+    {"id": "R6", "title": "Selling on online platforms", "condition": "Selling goods through an e-commerce operator makes registration compulsory unless every condition of Notification 34/2023 holds.", "inputs": ["ecommerce", "ecom_intra_only", "turnover_current"], "sources": ["CGST-S24", "NOTIF-34-2023"]},
+    {"id": "R7", "title": "Composition scheme", "condition": "Last year's turnover up to ₹1.5 crore (₹75 lakh in some States), no inter-State outward supply, services within 10% of turnover or ₹5 lakh.", "inputs": ["turnover_last", "inter_state", "supply_kind", "service_income", "state"], "sources": ["CGST-S10", "NOTIF-14-2019"]},
+    {"id": "R8", "title": "Simplified three-day route (rule 14A)", "condition": "Output tax on supplies to registered buyers within ₹2.5 lakh a month, Aadhaar authentication, one such registration per PAN in a State.", "inputs": ["b2b_monthly_tax", "other_reg_same_state", "aadhaar_ok"], "sources": ["RULE-14A"]},
+    {"id": "R9", "title": "Proof of the shop's address", "condition": "The papers depend on whether the shop is owned, rented on a registered agreement, rented on an unregistered one, used without an agreement, used with the owner's consent, or inherited.", "inputs": ["premises", "agreement_registered"], "sources": ["CIRC-257-2026-ANNEX3", "REG01-2026-DOCS", "CBIC-INS-03-2025"]},
+    {"id": "R10", "title": "Proprietor's own papers", "condition": "PAN, Aadhaar and a photograph now. Bank details within 30 days of registration or before the first GSTR-1, whichever is earlier.", "inputs": [], "sources": ["REG-MANUAL-DOCS", "RULE-10A"]},
+    {"id": "R11", "title": "Time limit to apply", "condition": "Apply within 30 days of becoming liable.", "inputs": [], "sources": ["CGST-S25-1"]},
+    {"id": "R12", "title": "Voluntary registration", "condition": "A person who is not liable may still register.", "inputs": [], "sources": ["CGST-S25-1", "CIRC-257-2026-FAQ"]},
+    {"id": "R13", "title": "An earlier GST number on this PAN", "condition": "Fresh registration or revocation of a cancelled one is for the officer or a professional to decide.", "inputs": ["previous_gstin"], "sources": ["CGST-S29-30", "CIRC-257-2026-CANCELLED"]},
+    {"id": "R14", "title": "Marketplace warehouse in another State (rule 14B)", "condition": "From 1 November 2026 a seller who is registered in a home State may use an e-commerce operator's warehouse in another State as the principal place of business there.", "inputs": ["other_state_warehouse"], "sources": ["RULE-14B"]}
+  ]
+}

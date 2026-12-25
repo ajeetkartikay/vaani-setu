@@ -80,7 +80,7 @@ def search(query: str, k: int = 3, k1: float = 1.4, b: float = 0.75) -> list[dic
         if s > 0:
             scored.append((s, p))
     scored.sort(key=lambda x: -x[0])
-    return [dict(p, score=round(s, 3)) for s, p in scored[:k]]
+    return [dict(p, score=round(s, 3), answerable=s >= 2.0) for s, p in scored[:k]]
 
 
 def cite(ids: list[str]) -> list[dict]:
@@ -88,5 +88,5 @@ def cite(ids: list[str]) -> list[dict]:
     for i in ids:
         p = passage(i)
         if p:
-            out.append({"id": i, "cite": p["cite"], "url": p["url"], "verify": p.get("verify")})
+            out.append({"id": i, "cite": p["cite"], "url": p["url"], "title": p["title"], "verification": p.get("verification")})
     return out
