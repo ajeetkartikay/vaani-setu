@@ -126,4 +126,15 @@ def tts(body: TTS):
 
 
 # last, so that it never hides an API route
-app.mount("/", StaticFiles(directory=os.path.join(ROOT, "static"), html=True), name="screens")
+
+
+class Screens(StaticFiles):
+    """Browsers must check for a newer copy each time, so a page and its script always come from the same version."""
+
+    def file_response(self, *args, **kwargs):
+        r = super().file_response(*args, **kwargs)
+        r.headers["Cache-Control"] = "no-cache"
+        return r
+
+
+app.mount("/", Screens(directory=os.path.join(ROOT, "static"), html=True), name="screens")

@@ -36,28 +36,39 @@ def build(pyodide: str, out: str) -> None:
                 if f.endswith((".py", ".json")) and f not in SERVER_ONLY:
                     p = os.path.join(folder, f)
                     z.write(p, os.path.relpath(p, ROOT))
-    stamp_worker(out)
+    stamp(out)
     open(os.path.join(out, ".nojekyll"), "w").close()
 
 
-def stamp_worker(out: str) -> None:
-    """Name the offline cache after the content, so a new build replaces the old copy on every phone."""
+# Where one of our files names another. Each name gets the build's stamp, so a browser can never pair a new page with an old
+# script or stylesheet it still has saved (GitHub Pages lets browsers keep files for ten minutes).
+LINKS = {"index.html": ['href="app.css"', 'src="app.js"', 'href="manifest.webmanifest"'], "app.js": ['"./art.js"', '"engine-worker.js"'],
+         "engine-worker.js": ['"engine.zip"']}
+
+
+def stamp(out: str) -> str:
+    """Give this build one name, taken from its content, and put it on every link between our own files."""
     seen = hashlib.sha256()
     for folder, dirs, files in os.walk(out):
         dirs.sort()
         for f in sorted(files):
-            if f != "engine.zip":   # its bytes carry file times; the app folder is hashed below instead
+            if f != "engine.zip":   # its bytes carry file times; the files inside it are hashed below instead
                 with open(os.path.join(folder, f), "rb") as fh:
                     seen.update(f.encode() + fh.read())
     with zipfile.ZipFile(os.path.join(out, "engine.zip")) as z:
         for name in sorted(z.namelist()):
             seen.update(name.encode() + z.read(name))
-    path = os.path.join(out, "sw.js")
-    with open(path, encoding="utf-8") as fh:
-        text = fh.read()
-    assert "__BUILD__" in text, "build marker not found in sw.js"
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(text.replace("__BUILD__", seen.hexdigest()[:12]))
+    build_id = seen.hexdigest()[:12]
+    for f, links in {**LINKS, "sw.js": ["__BUILD__"]}.items():
+        path = os.path.join(out, f)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        for link in links:
+            assert text.count(link) >= 1, f"{link} not found in {f}"
+            text = text.replace(link, build_id if link == "__BUILD__" else f'{link[:-1]}?v={build_id}"')
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+    return build_id
 
 
 if __name__ == "__main__":

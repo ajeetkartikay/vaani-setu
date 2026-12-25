@@ -141,3 +141,26 @@ def test_ask_again_rejects_what_was_never_answered():
     for fact in ("turnover_current", "escalate_flags", "id"):
         with pytest.raises(ValueError):
             webapi.ask_again(sid, fact)
+
+
+def test_a_new_build_never_pairs_with_files_saved_from_an_old_one(tmp_path, monkeypatch):
+    fake = tmp_path / "py"
+    fake.mkdir()
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import build_demo
+    for f in build_demo.RUNTIME:
+        (fake / f).write_bytes(b"x")
+
+    def links(out):
+        build_demo.build(str(fake), str(out))
+        pages = {f: (out / f).read_text(encoding="utf-8") for f in ("index.html", "app.js", "engine-worker.js")}
+        found = {k: re.search(rf"{re.escape(k)}\?v=(\w+)", pages[f]).group(1) for f, k in
+                 (("index.html", "app.css"), ("index.html", "app.js"), ("app.js", "art.js"), ("app.js", "engine-worker.js"), ("engine-worker.js", "engine.zip"))}
+        assert len(set(found.values())) == 1
+        return found["app.js"]
+
+    first = links(tmp_path / "a")
+    assert links(tmp_path / "b") == first                    # the same files give the same name
+    (fake / "pyodide.mjs").write_bytes(b"changed")
+    assert links(tmp_path / "c") != first
+    assert TestClient(app).get("/app.js").headers["cache-control"] == "no-cache"
