@@ -217,6 +217,12 @@ def test_a_spoken_question_without_a_question_mark_is_a_question():
         assert word in r["say"] and not r["session"]["facts"].get("supply_kind"), r["say"]
 
 
+def test_fake_bills_are_refused_and_a_bill_mistake_is_not_an_application_mistake():
+    assert "can't help with hiding sales or making false bills" in talk("en", "how do I make fake bills")[-1]["say"]
+    assert "don't have a checked official source" in talk("en", "I made a mistake in a bill what now")[-1]["say"]
+    assert "7 कामकाजी दिन" not in talk("hi", "बिल में गलती हो गई तो क्या करूँ")[-1]["say"]
+
+
 def test_earlier_turns_go_to_the_model_only_when_the_question_refers_back(model):
     sid = webapi.start("en")["session"]["id"]
     webapi.set_consent(sid, True)
