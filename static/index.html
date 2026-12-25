@@ -36,7 +36,7 @@
 </svg>
 <header class="top">
   <button class="round" id="back" aria-label="Back to start"><svg><use href="#i-back"/></svg></button>
-  <a class="brand" href="./" id="brand"><img src="icon.svg" alt="" width="38" height="38"><span><b>Vaani Setu</b><i lang="hi">वाणी सेतु</i></span></a>
+  <a class="brand" href="./" id="brand"><img src="icon.svg" alt="" width="38" height="38"><span><b>Vaani Setu</b><i data-t="brandSub"></i></span></a>
   <button class="round" id="sound"><svg><use href="#i-mute"/></svg></button>
   <div class="seg" role="group" aria-label="Screen language">
     <button data-ui="hi" lang="hi">हिंदी</button><button data-ui="en">English</button>
@@ -82,6 +82,7 @@
   </div>
   <div class="dock" id="dock">
     <div class="live" id="live" role="status" hidden></div>
+    <div class="hearing" id="hearing" hidden><div class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p><b id="heard" role="status"></b><span id="hint"></span></p></div>
     <div class="quick" id="quick"></div>
     <form class="typebar" id="typebar" hidden>
       <input id="text" autocomplete="off" maxlength="400" enterkeyhint="send"><button class="send" aria-label="Send"><svg><use href="#i-send"/></svg></button>
@@ -94,7 +95,7 @@
     <div class="controls" id="talkControls"><button class="mic" id="mic"><svg><use href="#i-mic"/></svg></button></div>
   </div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
-  <div class="hearing" id="hearing" hidden><p id="heard" role="status"></p><div class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="split" id="split" role="separator" aria-orientation="vertical" tabindex="0"><i></i></div>
 </main>
 
 <dialog id="reveal" class="reveal"><div id="revealBody"></div></dialog>

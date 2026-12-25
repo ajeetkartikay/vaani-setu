@@ -44,7 +44,9 @@ The voice layer (Indian number parsing, Hindi/Hinglish normalisation, Sarvam spe
  pack.py ── decision pack (JSON / Markdown / PDF) + mock REG-01 with READY / NOT READY status, or escalation note
 ```
 
-The optional LLM (`llm.py`, any OpenAI-compatible endpoint, Sarvam by default) is off unless `LLM_API_KEY` is set. It may only (a) fill the single field just asked when the rules heard nothing, and only with a number the rule parser also heard, and (b) rephrase an official passage in plain words; that rephrasing is discarded if it changes a number or promises an outcome.
+The optional LLM (`llm.py`, any OpenAI-compatible endpoint, Sarvam by default) is off unless `LLM_API_KEY` is set, and it sees nothing until the person agrees. It may only (a) fill the single field just asked when the rules heard nothing, and only with a number the rule parser also heard, and (b) word the answer to a free question or a stray remark from our own checked notes. An answer is thrown away, and the written one used, if it has a figure its named sources don't have, repeats a wrong figure without denying it, is in the wrong language or promises an outcome. It never sets a verdict. Tests use a stand-in model; quality with a live key has not been measured.
+
+Without a key the same questions are answered from `app/knowledge/faq.json`: written answers in English and Hindi with their sources. Common false claims ("the limit is 1 crore now", "the fee is ₹5,000") are corrected, and what has no source is said to have none.
 
 ## The 14 rules and where they live
 
@@ -99,11 +101,17 @@ No keys needed: browser speech both ways, rules and retrieval on the server. Opt
 | `POST /api/stt`, `POST /api/tts` | Sarvam speech when `SARVAM_API_KEY` is set |
 | `GET /api/sources`, `GET /api/search?q=` | the official-source knowledge base |
 
+### Hosting the server build
+
+Any Docker host works. On Render, create a Web Service from this repository (`render.yaml` has the settings) and enter `LLM_API_KEY` as a secret environment variable there; never put a key in this repository. `LLM_DAILY_CALLS` limits what a public page can spend. Conversations live in memory, so run one instance.
+
 ## The public demo
 
 `scripts/build_demo.py` packs the screens and the same Python engine into static files. The engine runs inside the visitor's browser (Pyodide), so there is no server, no key and no login, and nothing typed there leaves the device. Speaking uses the browser's own speech recognition, which in Chrome sends the sound to Google; the page says so before the first use. `.github/workflows/demo.yml` runs the tests and publishes to GitHub Pages from `main`.
 
 The server app and the public demo use the same screens (`static/`). All pictures are original vector drawings in `static/art.js`; nothing is loaded from another site. The demo can be added to a phone's home screen and opens without a connection after the first visit (`static/sw.js` keeps only the app's own files). Speaking still needs a connection in most browsers.
+
+One tap on the microphone starts a hands-free conversation: the reply is spoken, then the microphone opens again. It is closed while the app speaks, and it pauses after a few silent tries.
 
 The demo understands Hindi, Hinglish and English. Checking photos of papers, an on-device speech model and saved sessions are planned for Round 2. Speech accuracy has not been measured yet: all results below are on typed text.
 

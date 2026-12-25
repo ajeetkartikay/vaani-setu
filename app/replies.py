@@ -61,8 +61,8 @@ STATE_NAMES: dict[str, dict[str, str]] = {
 
 T: dict[str, dict[str, str]] = {
     "greet": {
-        "en": "Namaste! I'm Vaani Setu. I'll help you check whether your shop needs GST registration, which option fits, and what papers to keep ready. I never file anything and I never need your OTP or password. Which State is your shop in, and what do you sell?",
-        "hi": "नमस्ते! मैं वाणी सेतु हूँ। मैं बताऊँगा कि आपकी दुकान को GST रजिस्ट्रेशन चाहिए या नहीं, कौन सा विकल्प ठीक है, और कौन से कागज़ तैयार रखें। मैं कुछ भी फाइल नहीं करता, और मुझे कभी आपका OTP या पासवर्ड नहीं चाहिए। आपकी दुकान किस राज्य में है, और आप क्या बेचते हैं?",
+        "en": "Namaste! I'm Vaani Setu. I'll tell you whether your shop needs GST registration. I don't file anything, and I never need your OTP. Which State is your shop in, and what do you sell?",
+        "hi": "नमस्ते! मैं वाणी सेतु हूँ। मैं बताऊँगा कि आपकी दुकान को GST रजिस्ट्रेशन चाहिए या नहीं। मैं कुछ फाइल नहीं करता और OTP कभी नहीं माँगता। आपकी दुकान किस राज्य में है, और आप क्या बेचते हैं?",
     },
     "ask_state": {"en": "Which State or Union Territory is your shop in?", "hi": "आपकी दुकान किस राज्य में है?"},
     "ask_supply_kind": {"en": "Do you sell goods, provide services, or both?",
@@ -213,6 +213,11 @@ T: dict[str, dict[str, str]] = {
     "anything_else": {"en": "Ask me anything else about GST registration, or tell me if something changes.", "hi": "GST रजिस्ट्रेशन के बारे में और कुछ पूछना हो तो पूछिए, या कोई बात बदले तो बताइए।"},
     "who": {"en": "I'm Vaani Setu, a computer guide for GST registration. I ask a few questions, check fixed government rules and show the source. I'm not a CA and I don't file anything.",
             "hi": "मैं वाणी सेतु हूँ, GST रजिस्ट्रेशन का एक कंप्यूटर गाइड। मैं कुछ सवाल पूछता हूँ, तय सरकारी नियम जाँचता हूँ और स्रोत दिखाता हूँ। मैं CA नहीं हूँ और कुछ फाइल नहीं करता।"},
+    "recap": {"en": "So far you have told me: {what}.", "hi": "अब तक आपने बताया: {what}।"},
+    "recap_none": {"en": "You haven't told me anything about the shop yet.", "hi": "दुकान के बारे में अभी आपने कुछ नहीं बताया है।"},
+    "recap_left": {"en": "About {n} more to go.", "hi": "लगभग {n} सवाल और हैं।"},
+    "not_so": {"en": "No, {what} is not right.", "hi": "नहीं, {what} सही नहीं है।"},
+    "already_have": {"en": "Yes, I have that: {what}.", "hi": "हाँ, यह मैंने लिख रखा है: {what}।"},
     "bye": {"en": "All right. Your answers stay on this screen until you close it.", "hi": "ठीक है। यह पन्ना बंद करने तक आपके जवाब यहीं रहेंगे।"},
     "off_topic": {"en": "I can only help with GST registration for a shop. You can ask me about the limit, the papers, the fee, how long it takes, penalties, returns or composition.",
                   "hi": "मैं सिर्फ़ दुकान के GST रजिस्ट्रेशन में मदद कर सकता हूँ। आप सीमा, कागज़, फ़ीस, कितने दिन लगेंगे, पेनल्टी, रिटर्न या कंपोजीशन के बारे में पूछ सकते हैं।"},

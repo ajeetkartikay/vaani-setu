@@ -6,6 +6,7 @@ const browserEngine = $("meta[name=engine]").content === "browser";
 
 // ------------------------------------------------------------------ words on the screen
 const T = {
+  brandSub: ["GST helper for shops", "वाणी सेतु"],
   h1: ["Does my shop need GST? Just ask.", "मेरी दुकान को GST चाहिए क्या? बोलकर पूछिए।"],
   lead: ["A few short questions in Hindi, Hinglish or English. You get a clear answer and the official clause behind it.", "हिंदी, हिंग्लिश या अंग्रेज़ी में कुछ छोटे सवाल। फिर साफ़ जवाब, और उसके पीछे का सरकारी नियम।"],
   speak: ["Tap and speak", "दबाइए और बोलिए"], orType: ["or type instead", "या लिखकर पूछिए"],
@@ -17,7 +18,8 @@ const T = {
   skip: ["Skip to the end", "आख़िर तक जाएँ"], install: ["Add to home screen", "होम स्क्रीन पर जोड़ें"], ready: ["ready", "तैयार"], of: ["of", "में से"], limit: ["Limit", "सीमा"], seeWhy: ["Continue", "आगे बढ़ें"], hello: ["Let's find out", "चलिए पता करते हैं"],
   q: ["GST registration", "GST रजिस्ट्रेशन"], working: ["Working it out", "जानकारी ले रहा हूँ"], left: ["more questions", "सवाल और"], left1: ["more question", "सवाल और"],
   yes: ["Yes", "हाँ"], no: ["No", "नहीं"], dunno: ["I don't know", "पता नहीं"],
-  type: ["Type in Hindi, Hinglish or English", "यहाँ लिखिए"], listening: ["Listening. Speak now.", "सुन रहा हूँ। बोलिए।"],
+  type: ["Type in Hindi, Hinglish or English", "यहाँ लिखिए"], listening: ["Listening. Speak now.", "सुन रहा हूँ। बोलिए।"], speaking: ["Tap the mic to speak now", "बीच में बोलना हो तो माइक दबाइए"], thinking: ["One moment", "एक पल"], pause: ["Tap the mic to pause", "रोकने के लिए माइक दबाइए"], paused: ["Paused. Tap the mic when you want to talk.", "रुका हुआ हूँ। बोलना हो तो माइक दबाइए।"],
+  noVoice: ["This device has no English voice, so replies are only shown.", "इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए जवाब सिर्फ़ लिखे दिखेंगे।"], soundOn: ["Turn spoken replies on", "जवाब बोलकर सुनाना चालू करें"], soundOff: ["Turn spoken replies off", "जवाब बोलकर सुनाना बंद करें"], split: ["Drag to make the chat wider or narrower", "बातचीत चौड़ी या पतली करने के लिए खिसकाइए"],
   noMic: ["This browser can't turn speech into text. Please type, or open the page in Chrome.", "यह ब्राउज़र आवाज़ नहीं समझ सकता। लिखकर पूछिए, या Chrome में खोलिए।"],
   micBlocked: ["The microphone is blocked. Allow it in the browser's settings, or type.", "माइक बंद है। ब्राउज़र की सेटिंग में अनुमति दीजिए, या लिखिए।"], heardNothing: ["I didn't hear anything. Tap and try again.", "कुछ सुनाई नहीं दिया। फिर से दबाकर बोलिए।"], netMic: ["Speech needs an internet connection. Please type.", "आवाज़ के लिए इंटरनेट चाहिए। लिखकर पूछिए।"],
   again: ["Listen", "सुनिए"], rulesSub: ["Every rule was checked against what you confirmed.", "आपकी बताई बातों पर हर नियम जाँचा गया।"], needs: ["Still needed:", "अभी चाहिए:"], ruledOut: ["checked and ruled out", "जाँचे गए, लागू नहीं"],
@@ -25,11 +27,11 @@ const T = {
   papersSub: ["Tap to mark what you have. The mock form follows.", "जो कागज़ है उस पर निशान लगाइए। नमूना फ़ॉर्म उसी से बदलता है।"], have: ["Have it", "है"], missing: ["Missing", "नहीं है"], unconfirmed: ["Not sure", "पता नहीं"], later: ["Can be added after registration.", "रजिस्ट्रेशन के बाद भी जोड़ सकते हैं।"], roundTwo: ["Checking a photo of each paper is planned for Round 2.", "कागज़ की फ़ोटो जाँचना Round 2 में आएगा।"],
   formEmpty: ["This fills in as you talk.", "बातचीत के साथ यह भरता जाएगा।"], print: ["Print or save as PDF", "प्रिंट या PDF"], share: ["Share with a CA", "CA को भेजिए"], copied: ["Copied. Paste it into any message.", "कॉपी हो गया। किसी भी मैसेज में पेस्ट कीजिए।"],
   open: ["Open the source page", "मूल पन्ना खोलिए"], ok: ["Continue", "आगे बढ़ें"], useType: ["Type instead", "लिखकर पूछें"], micHead: ["Before you speak", "बोलने से पहले"],
-  micNote: ["Your browser turns speech into text, and Chrome sends the sound to Google to do it. Never say an OTP, password or ID number. If you'd rather not send sound, type.", "आवाज़ को शब्दों में आपका ब्राउज़र बदलता है, और Chrome इसके लिए आवाज़ Google को भेजता है। OTP, पासवर्ड या कोई ID नंबर मत बोलिए। आवाज़ नहीं भेजनी तो लिखकर पूछिए।"],
+  micNote: ["Your browser turns speech into text, and Chrome sends the sound to Google to do it. Never say an OTP, password or ID number. If you'd rather not send sound, type.", "आवाज़ को शब्दों में आपका ब्राउज़र बदलता है, और Chrome इसके लिए आवाज़ Google को भेजता है। OTP, पासवर्ड या कोई ID नंबर मत बोलिए। आवाज़ नहीं भेजनी तो लिखकर पूछिए।"], micHands: ["After each reply I start listening again by myself. Tap the mic any time to pause.", "हर जवाब के बाद मैं खुद फिर सुनने लगता हूँ। रोकना हो तो कभी भी माइक दबाइए।"],
   askNote: ["The note for a CA is ready, with the exact question to ask.", "CA के लिए नोट तैयार है, उसमें पूछने का सही सवाल लिखा है।"], noForm: ["No form is needed now.", "अभी किसी फ़ॉर्म की ज़रूरत नहीं।"], formLang: ["", "असली फ़ॉर्म अंग्रेज़ी में होता है, इसलिए यह नमूना भी अंग्रेज़ी में है।"], noteLang: ["", "यह नोट CA के पढ़ने के लिए अंग्रेज़ी में है।"],
   summary: ["This is a short summary, not the full legal text.", "यह छोटा सार है, पूरा कानूनी पाठ नहीं।"], checkedOn: ["Checked on", "जाँच की तारीख़:"], unchecked: ["Not yet compared line by line with the official text.", "सरकारी पाठ से पंक्ति-दर-पंक्ति मिलान बाकी है।"], copy: ["Open the copy we read", "जो कॉपी हमने पढ़ी, वह खोलिए"],
   slide: ["Slide up for a bigger chat, down for a smaller one", "बातचीत बड़ी करने के लिए ऊपर, छोटी करने के लिए नीचे खिसकाइए"], error: ["Something went wrong. Please try again.", "कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।"],
-  cloudHead: ["Use a language model for answers?", "जवाब के लिए भाषा मॉडल इस्तेमाल करें?"], cloudNote: ["This server can send the text of your question to an outside language model to word the answer. Aadhaar numbers and OTPs are removed first. Whether you need GST is still decided by fixed rules.", "यह सर्वर आपके सवाल का पाठ बाहर के भाषा मॉडल को भेज सकता है ताकि जवाब आसान शब्दों में बने। आधार नंबर और OTP पहले हटा दिए जाते हैं। GST चाहिए या नहीं, यह तय नियम ही बताते हैं।"], cloudYes: ["Allow", "हाँ, भेजिए"], cloudNo: ["Keep it on this server", "नहीं, यहीं रखिए"],
+  cloudHead: ["Use a language model for answers?", "जवाब के लिए भाषा मॉडल इस्तेमाल करें?"], cloudNote: ["This server can send what you say, with the shop details you have given (such as State and sales), to an outside language model that words the answer. Aadhaar numbers and OTPs are removed first. Whether you need GST is still decided by fixed rules.", "यह सर्वर आपकी बात और दुकान की बताई जानकारी (जैसे राज्य और बिक्री) बाहर के भाषा मॉडल को भेज सकता है ताकि जवाब आसान शब्दों में बने। आधार नंबर और OTP पहले हटा दिए जाते हैं। GST चाहिए या नहीं, यह तय नियम ही बताते हैं।"], cloudYes: ["Allow", "हाँ, भेजिए"], cloudNo: ["Keep it on this server", "नहीं, यहीं रखिए"],
   loading: ["Getting the rules ready on your device…", "नियम आपके फ़ोन पर तैयार हो रहे हैं…"], failed: ["The rules engine could not start in this browser. Please update it, or try Chrome.", "इस ब्राउज़र में नियम नहीं चल पाए। Chrome में खोलिए।"],
 };
 const V = {   // the large word, in both languages
@@ -41,7 +43,7 @@ const LABEL = { APPLICABLE: ["APPLICABLE", "लागू"], CONDITIONAL: ["CONDI
 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 let ui = store.get("ui") || (navigator.language.startsWith("hi") ? "hi" : "en");
-let last = null, sound = false, tab = "talk", play = null, about = null, askTotal = 0, crossed = 0, before = {}, typing = false;
+let last = null, sound = store.get("sound") !== "off", tab = "talk", play = null, about = null, askTotal = 0, crossed = 0, before = {}, typing = false;
 const SAY = [["“Sales are ₹34 lakh. Do I need GST?”", "“34 लाख की बिक्री है, GST लगेगा?”"], ["“I sell a little on Meesho too”", "“थोड़ा Meesho पर भी बेचता हूँ”"], ["“The shop is rented. Which papers?”", "“दुकान किराये की है, कौन से कागज़?”"]];
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 980px)");
 const inUi = (pair) => pair[ui === "hi" ? 1 : 0], t = (k) => inUi(T[k]);
@@ -89,15 +91,23 @@ function words() {
   document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t(n.dataset.t); });
   document.querySelectorAll("[data-ui]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ui === ui)));
   $("#text").placeholder = t("type"); $("#text").setAttribute("aria-label", t("type")); $("#heroMic").setAttribute("aria-label", t("speak")); $("#mic").setAttribute("aria-label", t("speak"));
-  $("#sound").setAttribute("aria-label", sound ? "Turn spoken replies off" : "Turn spoken replies on"); $("#sheetClose").setAttribute("aria-label", "Close");
+  soundIcon(); signs(); handsLine(); $("#split").setAttribute("aria-label", t("split")); $("#sheetClose").setAttribute("aria-label", "Close");
   $("#playPause").setAttribute("aria-label", "Pause or continue"); example();
   $("#grab").setAttribute("aria-label", t("slide")); document.querySelectorAll("#chat .msg").forEach((n) => { if (n.reword) n.reword(); });
   if (about) drawDemos(); if (last) draw(last);
 }
 /** The picked language is the language of the whole conversation: what is shown, tapped, spoken and heard. */
 async function setLanguage(lang) {
-  if (lang === ui) return; ui = lang; store.set("ui", ui); quiet(); words(); if (rec) rec.abort();
-  if (last) { const me = run, r = await engine.call("set_lang", { sid: last.session.id, lang }); if (me === run) { last = { ...last, session: r.session }; draw(last); follow(true); } }
+  if (lang === ui) return; ui = lang; store.set("ui", ui); quiet(); cut(); words();
+  if (last) { const me = run, r = await engine.call("set_lang", { sid: last.session.id, lang }); if (me === run) { last = { ...last, session: r.session }; draw(last); follow(true); again(); } }
+}
+/** Words painted inside the pictures: shop board, stamp, signpost. */
+const SIGN = { "शर्मा जनरल स्टोर": ["Sharma General Store", 22], "किराना": ["Kirana"], "बिहार": ["Bihar"], "रद्द 2021": ["Cancelled 2021", 9], "ज़रूरी": ["NEEDED", 15] };
+function signs(root = document) {
+  root.querySelectorAll("svg text").forEach((n) => {
+    if (!n.dataset.hi) { const k = Object.keys(SIGN).find((x) => x.normalize("NFC") === n.textContent.trim().normalize("NFC")); if (!k) return; n.dataset.hi = k; n.dataset.size = n.getAttribute("font-size"); }
+    const [en, size] = SIGN[n.dataset.hi]; n.textContent = ui === "hi" ? n.dataset.hi : en; n.setAttribute("font-size", (ui !== "hi" && size) || n.dataset.size);
+  });
 }
 let sayAt = 0;
 function example() { $("#say").replaceChildren(el("span", {}, SAY[sayAt % SAY.length][ui === "hi" ? 1 : 0])); }
@@ -105,6 +115,7 @@ function example() { $("#say").replaceChildren(el("span", {}, SAY[sayAt % SAY.le
 function drawDemos() {
   $("#demoList").replaceChildren(...about.demos.map((d, i) => el("li", { style: `--i:${i}` }, el("button", { class: "demo", onclick: () => playDemo(d) },
     el("span", { class: "pic" }, art(CASE[d.id]()), el("i", { class: "go" }, icon("play"))), el("b", {}, both(d, "title")), el("span", { class: "about" }, both(d, "about")), el("em", { class: `tag ${d.ends}` }, inUi(V[d.ends]))))));
+  signs($("#demoList"));
   $("#engineLine").textContent = ui === "hi" ? `${about.rules} नियम, संस्करण ${about.ruleset}, ${date(about.effective_from)} से लागू। स्रोत ${date(about.sources_as_of)} को जाँचे गए।`
     : `${about.rules} rules, version ${about.ruleset}, in force from ${date(about.effective_from)}. Sources last checked on ${date(about.sources_as_of)}.`;
 }
@@ -173,7 +184,7 @@ function showReveal(s) {
   const st = s.decision.status, m = flipped(s), box = $("#reveal"); box.dataset.s = st;
   $("#revealBody").replaceChildren(...[art(VERDICT[st]()), el("p", { class: "q" }, t("q")), el("h2", {}, inUi(V[st])),
     m ? meter(m, s.decision.threshold) || flipBox(m) : el("p", { class: "why" }, why(s)), el("button", { class: "btn", onclick: () => shut(box) }, t("seeWhy"))].filter(Boolean));
-  if (ui === "en") box.querySelectorAll("svg text").forEach((n) => { if (/ज़रूरी|ज़रूरी/.test(n.textContent)) { n.textContent = "NEEDED"; n.setAttribute("font-size", "15"); } });   // the rubber stamp
+  signs(box);
   if (!box.open) box.showModal(); buzz([18, 60, 30]);
 }
 /** Sales against the limit, drawn to scale. Only when the changed fact is this year's sales and both amounts are exact. */
@@ -272,9 +283,9 @@ function pickAnswer() {
   openSheet(el("h3", {}, t("change")), el("p", { class: "muted" }, t("changeSub")), el("div", { class: "answers" }, rows.map((r) => el("button", { onclick: () => reask(r.fact) }, el("span", {}, both(r, "name")), el("b", {}, cap(both(r, "value"))), icon("arrow")))));
 }
 async function reask(fact) {
-  shut($("#sheet")); const me = run; if (tab !== "talk" && !wide.matches) openTab("talk");
+  shut($("#sheet")); const me = run; cut(); quiet(); if (tab !== "talk" && !wide.matches) openTab("talk");
   const r = await engine.call("ask_again", { sid: last.session.id, fact }); if (me !== run) return;
-  $("#chat").append(el("div", { class: "turn" })); draw(r); bubble("bot", r.say_by); talkFor(r.say); if (sound) speak(r.say);
+  $("#chat").append(el("div", { class: "turn" })); draw(r); bubble("bot", r.say_by); reply(r.say);
 }
 function draw(r) {
   last = r; const s = r.session;
@@ -322,6 +333,18 @@ function wireGrab() {
   g.onkeydown = (e) => { const step = { ArrowUp: -60, ArrowDown: 60 }[e.key]; if (step) { e.preventDefault(); sized = true; chatSize(stage.offsetHeight + step); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } else return; setTimeout(() => follow(true), 320); };
 }
 
+/** On a wide screen the line between the chat and the panel moves left and right. */
+function wireSplit() {
+  const g = $("#split"), box = $("#case"); let on = false;
+  const put = (x) => { const w = box.clientWidth, at = Math.max(360, Math.min(w - 440, x)); box.style.setProperty("--split", `${(100 * at / w).toFixed(2)}%`); g.setAttribute("aria-valuenow", String(Math.round(100 * at / w))); store.set("split", box.style.getPropertyValue("--split")); };
+  if (/^[\d.]+%$/.test(store.get("split") || "")) box.style.setProperty("--split", store.get("split"));
+  g.onpointerdown = (e) => { on = true; g.setPointerCapture(e.pointerId); document.body.classList.add("splitting"); e.preventDefault(); };
+  g.onpointermove = (e) => { if (on) put(e.clientX - box.getBoundingClientRect().left); };
+  g.onpointerup = g.onpointercancel = () => { on = false; document.body.classList.remove("splitting"); follow(true); };
+  g.ondblclick = () => { box.style.removeProperty("--split"); store.set("split", ""); };
+  g.onkeydown = (e) => { const d = { ArrowLeft: -40, ArrowRight: 40 }[e.key]; if (d) { e.preventDefault(); put($("#p-talk").getBoundingClientRect().right - box.getBoundingClientRect().left + d); } };
+}
+
 // ------------------------------------------------------------------ talking
 /** Change screens with a cross-fade where the browser has one. */
 async function go(view, change) {
@@ -341,59 +364,114 @@ async function begin(lang) {
   try { await engine.ready; } catch { undot(); bubble("bot", { en: T.failed[0], hi: T.failed[1] }); mood("idle"); return false; }
   let r = await engine.call("start", { lang }); if (me !== run) return false;
   if (ui !== lang) r = { ...r, session: (await engine.call("set_lang", { sid: r.session.id, lang: ui })).session, say: r.say_by[ui] };
-  draw(r); bubble("bot", r.say_by); talkFor(r.say); return true;
+  if (!r.say) r.say = r.say_by[ui]; draw(r); bubble("bot", r.say_by); talkFor(r.say); return true;
 }
 let hush = 0;
 function talkFor(text) { mood("speaking"); clearTimeout(hush); hush = setTimeout(() => { if ($("#stage").dataset.mood === "speaking" && !(window.speechSynthesis && speechSynthesis.speaking)) mood("idle"); }, Math.min(3600, 700 + text.length * 14)); }
 async function send(text, source = "typed", confidence = null, shown = null, caption = null, others = []) {
   if (!text.trim() || !last) return; const me = run, was = last.session, status = was.decision && was.decision.status, seen = was.impact && was.impact.t;
-  quiet(); typing = false; if (tab !== "talk" && !wide.matches && !play) openTab("talk"); $("#quick").replaceChildren(); const mine = bubble("me", shown || text, null, caption); mood("thinking"); if (!sized) chatSize(LOW);
+  quiet(); cut(); typing = false; if (tab !== "talk" && !wide.matches && !play) openTab("talk"); $("#quick").replaceChildren(); const mine = bubble("me", shown || text, null, caption); mood("thinking"); if (!sized) chatSize(LOW);
   $("#chat").lastElementChild.append(dots());
   try {
     const [r] = await Promise.all([engine.call("turn", { sid: was.id, text, source, confidence, others }), wait(play && play.fast ? 0 : 520)]); if (me !== run) return;
     const s = r.session, now = s.decision && s.decision.status, moved = flipped(s);
-    if (r.text !== text) mine.reword(r.text); draw(r); bubble("bot", r.say_by, r.citations); talkFor(r.say); if (sound) speak(r.say);
+    if (r.text !== text) mine.reword(r.text); draw(r); bubble("bot", r.say_by, r.citations); reply(r.say);
     if (now && now !== "INCOMPLETE" && (now !== status || (moved && moved.t !== seen && moved.status_from !== moved.status_to)) && !(play && play.fast)) { await wait(350); if (me === run) showReveal(s); }
-  } catch (e) { if (me !== run) return; undot(); mood("idle"); bubble("bot", { en: T.error[0], hi: T.error[1] }); drawQuick(last.session); console.error(e); }
+  } catch (e) { if (me !== run) return; undot(); mood("idle"); bubble("bot", { en: T.error[0], hi: T.error[1] }); drawQuick(last.session); console.error(e); again(); }
 }
 async function act(name, args) { const me = run, r = await engine.call(name, { sid: last.session.id, ...args }); if (me === run) draw({ ...last, session: r.session }); }
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) return; speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/₹([\d.,]+)/g, "$1 रुपये").replace("लाख रुपये", "लाख")), hi = /[\u0900-\u097f]/.test(text); if (!hi) u.text = text;
-  u.lang = hi ? "hi-IN" : "en-IN"; const v = speechSynthesis.getVoices().find((x) => x.lang.replace("_", "-") === u.lang); if (v) u.voice = v; u.rate = .95; u.onstart = () => mood("speaking"); u.onend = () => { if ($("#stage").dataset.mood === "speaking") mood("idle"); }; speechSynthesis.speak(u);
+// ------------------------------------------------------------------ the voice: the browser's own, one sentence at a time
+let saying = 0, talking = false;
+const voices = () => ("speechSynthesis" in window ? speechSynthesis.getVoices() : []); voices();
+function voiceFor(lang) { const fit = voices().filter((v) => v.lang.replace("_", "-").startsWith(lang)); return fit.find((v) => v.lang.endsWith("IN") && /google|natural|online/i.test(v.name)) || fit.find((v) => v.lang.endsWith("IN")) || fit[0]; }
+/** Says a reply. Resolves to true when it is finished, false when something cut it off. Browsers stop long speech midway, so it goes in short pieces. */
+async function speak(text) {
+  quiet(); if (!("speechSynthesis" in window) || !text) return true;
+  const me = saying, hi = /[\u0900-\u097f]/.test(text), voice = voiceFor(hi ? "hi" : "en");
+  if (!voice && voices().length) { live(t("noVoice")); return true; }
+  const aloud = text.replace(/₹([\d.,]*\d)(\s*(?:लाख|करोड़|हज़ार|lakh|crore))?/g, (_, n, unit = "") => `${n}${unit} ${hi ? "रुपये" : "rupees"}`), parts = [];
+  for (const x of aloud.split(/(?<=[।!?;:])\s+|(?<=\D\.)\s+/)) { if (parts.length && (parts.at(-1) + x).length < 90) parts[parts.length - 1] += ` ${x}`; else parts.push(x); }
+  talking = true; mood("speaking");
+  for (const part of parts) {
+    await new Promise((done) => {
+      const u = speak.now = new SpeechSynthesisUtterance(part); u.lang = hi ? "hi-IN" : "en-IN"; if (voice) u.voice = voice; u.rate = 1;
+      let guard = setTimeout(done, 3000);        // some browsers never say that they failed to start
+      u.onstart = () => { clearTimeout(guard); guard = setTimeout(done, 4000 + part.length * 160); };
+      u.onend = u.onerror = () => { clearTimeout(guard); done(); }; speak.cut = u.onend; speechSynthesis.speak(u);
+    });
+    if (me !== saying) return false;
+  }
+  talking = false; speechSynthesis.cancel(); if ($("#stage").dataset.mood === "speaking") mood("idle"); return true;
 }
-function quiet() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+function quiet() { saying += 1; talking = false; if ($("#stage").dataset.mood === "speaking") mood("idle"); if ("speechSynthesis" in window) speechSynthesis.cancel(); if (speak.cut) { speak.cut(); speak.cut = null; } }
+const voiced = () => (play ? play.sound : sound);
+function soundIcon() { const on = voiced(); $("#sound use").setAttribute("href", on ? "#i-sound" : "#i-mute"); $("#sound").setAttribute("aria-label", t(on ? "soundOff" : "soundOn")); $("#sound").setAttribute("aria-pressed", String(on)); }
+
+// ------------------------------------------------------------------ hands-free: one tap starts a conversation, and the microphone opens again after each reply
+let hands = false, silent = 0;
+function handsLine(words) {
+  const box = $("#hearing"), on = hands || !!rec; box.hidden = !on; if (!on) return; const now = rec ? "listening" : talking ? "speaking" : "thinking";
+  box.dataset.now = now; $("#heard").textContent = words || t(now); $("#heard").classList.toggle("words", !!words); $("#hint").textContent = rec ? t("pause") : ""; $("#hint").hidden = !rec || !!words;
+}
+/** After a reply is shown: say it if the sound is on, then listen again. */
+async function reply(text) {
+  const me = run, turn = reply.turn = (reply.turn || 0) + 1; let done = true;
+  if (voiced()) { const p = speak(text); handsLine(); done = await p; } else { talkFor(text); handsLine(); if (hands) await wait(500); }
+  if (!done || me !== run || turn !== reply.turn) return;
+  if (hands && $("#reveal").open) { await wait(voiced() ? 1200 : 4200); if (me !== run || turn !== reply.turn) return; shut($("#reveal")); }
+  await wait(280); if (me === run && turn === reply.turn) again();      // let the last word leave the speaker first
+}
+function again() { if (hands && !rec && !talking && !play && last && !document.hidden && !$("#sheet").open && !$("#reveal").open) hear(); else handsLine(); }
+function pauseHands(why) { hands = false; silent = 0; cut(); handsLine(); if (why) live(t(why)); }
 
 // ------------------------------------------------------------------ microphone (the browser's own speech recognition)
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null, toast = 0;
 function live(text) { const n = $("#live"); clearTimeout(toast); n.hidden = !text; n.textContent = text || ""; if (text) toast = setTimeout(() => { n.hidden = true; }, 6000); }
-function hearing(on, text) { $("#hearing").hidden = !on; $("#heard").textContent = text || t("listening"); $("#heard").classList.toggle("words", !!text); }
-function micOff() { rec = null; hearing(false); $("#mic").classList.remove("on"); $("#mic use").setAttribute("href", "#i-mic"); $("#mic").setAttribute("aria-label", t("speak")); if ($("#stage").dataset.mood === "listening") mood("idle"); }
-function listen() {
-  if (rec) { rec.stop(); return; }
+function micOff() { rec = null; $("#mic").classList.remove("on"); $("#mic use").setAttribute("href", "#i-mic"); $("#mic").setAttribute("aria-label", t("speak")); if ($("#stage").dataset.mood === "listening") mood("idle"); handsLine(); }
+/** Stop listening and throw away what was heard. */
+function cut() { if (!rec) return; const r = rec; r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch { /* not started yet */ } micOff(); }
+/** The microphone button: start, interrupt a reply, send what was said so far, or pause. */
+async function listen() {
+  if (rec) { if (rec.said) rec.stop(); else pauseHands("paused"); return; }
   if (!last) return; if (tab !== "talk" && !wide.matches) openTab("talk");
   if (!SR) { live(t("noMic")); showType(); return; }
-  if (!store.get("mic-ok")) {
-    openSheet(el("h3", {}, t("micHead")), el("blockquote", {}, el("p", {}, t("micNote"))), el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => { store.set("mic-ok", "1"); $("#sheet").close(); listen(); } }, t("ok")), el("button", { class: "btn alt", onclick: () => { $("#sheet").close(); showType(); } }, t("useType"))));
-    return;
-  }
-  quiet(); live(""); let final = "", conf = null, problem = null, others = [];
-  rec = new SR(); rec.lang = last.session.lang === "en" ? "en-IN" : "hi-IN"; rec.interimResults = true; rec.maxAlternatives = 4;
-  rec.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; conf = x[0].confidence || null; others = [...x].slice(1).map((o) => o.transcript); } else now += x[0].transcript; } hearing(true, final || now); };
-  rec.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "no-speech": "heardNothing" }[e.error] || "heardNothing"; };
-  rec.onend = () => { micOff(); if (final) send(final, "voice", conf, null, null, others); else live(t(problem || "heardNothing")); };
-  try { rec.start(); } catch { micOff(); return; }
-  buzz(15); mood("listening"); hearing(true); $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", "Stop listening");
+  if (!await micAgreed()) return;
+  hands = true; silent = 0; quiet(); live(""); hear();
 }
-function showType() { typing = true; if (last) drawQuick(last.session); $("#text").focus(); }
+/** Where the sound goes, shown once before the first use. */
+function micAgreed() {
+  if (store.get("mic-ok")) return true;
+  return new Promise((pick) => {
+    const sheet = $("#sheet"); let yes = false;
+    openSheet(el("h3", {}, t("micHead")), el("blockquote", {}, el("p", {}, t("micNote")), el("p", {}, t("micHands"))), el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => { yes = true; store.set("mic-ok", "1"); sheet.close(); } }, t("ok")), el("button", { class: "btn alt", onclick: () => { sheet.close(); showType(); } }, t("useType"))));
+    sheet.addEventListener("close", () => pick(yes), { once: true });
+  });
+}
+const plain = (x) => x.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+function hear() {
+  if (rec || !last) return; let final = "", conf = null, problem = null, others = []; const mine = rec = new SR();
+  mine.lang = last.session.lang === "en" ? "en-IN" : "hi-IN"; mine.interimResults = true; mine.maxAlternatives = 4;
+  mine.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; conf = x[0].confidence || null; others = [...x].slice(1).map((o) => o.transcript); } else now += x[0].transcript; } mine.said = final || now; handsLine(mine.said); };
+  mine.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "audio-capture": "micBlocked" }[e.error] || null; };
+  mine.onend = () => {
+    micOff(); const heard = plain(final);
+    if (heard && !(heard.length > 14 && plain(last.say || "").includes(heard))) { silent = 0; send(final, "voice", conf, null, null, others); return; }      // our own voice, picked up by the microphone, is not an answer
+    if (problem) return pauseHands(problem === "micBlocked" && hear.worked ? "paused" : problem);
+    silent += 1; if (hands && silent < 4) setTimeout(again, 250); else pauseHands("paused");
+  };
+  mine.onstart = () => { hear.worked = true; };
+  try { mine.start(); } catch { micOff(); return pauseHands("paused"); }
+  if (!silent) buzz(15); mood("listening"); $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", t("pause")); handsLine();
+}
+function showType() { typing = true; hands = false; cut(); handsLine(); if (last) drawQuick(last.session); $("#text").focus(); }
 
 // ------------------------------------------------------------------ the five situations
 async function playDemo(d) {
-  const me = play = { id: d.id, paused: false, fast: false }; stopSpeechOnly();
+  const me = play = { id: d.id, paused: false, fast: false, sound: false }; stopSpeechOnly(); soundIcon();
   $("#talkControls").hidden = true; $("#playControls").hidden = false; $("#playPause use").setAttribute("href", "#i-pause"); $("#playTitle").textContent = both(d, "title"); $("#playBar").style.width = "0";
   if (!await begin(ui)) { if (play === me) endDemo(); return; } if (play !== me) return;
-  const pace = async (ms) => { let n = 0; while (play === me && (me.paused || (!me.fast && n < ms))) { await wait(60); if (!me.paused) n += 60; } };
+  const pace = async (ms) => { let n = 0; while (play === me && (me.paused || (!me.fast && (n < ms || talking)))) { await wait(60); if (!me.paused) n += 60; } };
   await pace(1900);
   for (const [i, x] of d.turns.entries()) {
     if (play !== me) return;
@@ -404,8 +482,8 @@ async function playDemo(d) {
   }
   if (play === me) endDemo();
 }
-function endDemo() { play = null; $("#playControls").hidden = true; $("#talkControls").hidden = false; if (last) drawQuick(last.session); }
-function stopSpeechOnly() { quiet(); if (rec) { rec.onend = null; rec.abort(); micOff(); } live(""); }
+function endDemo() { play = null; soundIcon(); $("#playControls").hidden = true; $("#talkControls").hidden = false; if (last) drawQuick(last.session); }
+function stopSpeechOnly() { hands = false; quiet(); cut(); handsLine(); live(""); }
 function stopAll() { stopSpeechOnly(); if (!play) endDemo(); }
 
 /** Only on a server with a language model: nothing goes to it before the person agrees. The public demo has none. */
@@ -418,14 +496,19 @@ async function askCloud() {
 }
 
 // ------------------------------------------------------------------ wiring
-wireGrab();
+wireGrab(); wireSplit();
 $("#picture").append(art(shop())); $("#guide").append(art(munim())); $("#crossing").append(art(bridge()));
 document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => setLanguage(b.dataset.ui); });
-$("#heroMic").onclick = async () => { play = null; buzz(12); if (await begin(ui)) { await askCloud(); listen(); } };
-$("#heroType").onclick = async () => { play = null; if (await begin(ui)) { await askCloud(); showType(); } };
+$("#heroMic").onclick = async () => { play = null; buzz(12); if (!await begin(ui)) return; await askCloud(); if (!SR) { live(t("noMic")); showType(); } else if (await micAgreed()) { hands = true; silent = 0; } reply(last.say); };
+$("#heroType").onclick = async () => { play = null; if (await begin(ui)) { await askCloud(); showType(); reply(last.say); } };
 $("#watch").onclick = async () => { try { await engine.ready; if (!about) about = await engine.call("about"); playDemo(about.demos[0]); } catch { $("#engineLine").textContent = t("failed"); } };
 $("#mic").onclick = listen;
-$("#sound").onclick = () => { sound = !sound; $("#sound use").setAttribute("href", sound ? "#i-sound" : "#i-mute"); if (!sound) quiet(); $("#sound").setAttribute("aria-label", sound ? "Turn spoken replies off" : "Turn spoken replies on"); };
+$("#sound").onclick = () => {
+  if (play) play.sound = !play.sound; else { sound = !sound; store.set("sound", sound ? "on" : "off"); }
+  soundIcon(); if (!voiced()) { quiet(); again(); } else if (last && last.say) { cut(); reply(last.say); }
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden) { cut(); quiet(); handsLine(); } else again(); });
+$("#reveal").addEventListener("close", () => { if (!talking) again(); }); $("#sheet").addEventListener("close", () => { if (!talking) again(); });
 $("#typebar").onsubmit = (e) => { e.preventDefault(); const v = $("#text").value; $("#text").value = ""; live(""); send(v); };
 $("#playPause").onclick = () => { if (!play) return; play.paused = !play.paused; $("#playPause use").setAttribute("href", play.paused ? "#i-play" : "#i-pause"); };
 $("#playSkip").onclick = () => { if (play) { play.fast = true; play.paused = false; } };

@@ -1,0 +1,18 @@
+# Render (render.com): hosts the server build, where a language model can word the answers.
+# Create it as a Web Service from this repository. The key is typed into Render, never into this file.
+services:
+  - type: web
+    name: vaani-setu
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: LLM_API_KEY          # a Sarvam key
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.sarvam.ai/v2
+      - key: LLM_MODEL
+        value: sarvam-105b-conversations
+      - key: LLM_DAILY_CALLS
+        value: "500"

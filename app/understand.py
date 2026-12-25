@@ -104,7 +104,8 @@ CHANGE = _n(["actually", "asal mein", "असल में", "galti", "गलत
 OTP_PASS = _n(["otp", "ओटीपी", "password", "पासवर्ड", "pin", "पिन", "passcode"])
 FILE_FOR_ME = _n(["file kar do", "file karo", "फाइल कर दो", "submit kar do", "submit karo", "apply kar do", "apply karo",
                   "bhar do", "भर दो", "file it", "submit it", "apply for me", "file for me", "register me", "register kar do",
-                  "रजिस्टर कर दो", "aap hi kar do", "आप ही कर दो"])
+                  "रजिस्टर कर दो", "aap hi kar do", "आप ही कर दो", "gst bana do", "gst bana doge", "gst bana dijiye", "gst बना दो",
+                  "gst बना दोगे", "gst बना देंगे", "जीएसटी बना दो", "gst karwa do", "gst karwa doge", "gst करवा दो", "जीएसटी करवा दो"])
 APPROVAL = _n(["approve", "approval pakka", "pakka milega", "पक्का मिलेगा", "guarantee", "गारंटी", "mil jayega na",
                "मिल जाएगा ना", "will i get", "will it be approved", "be approved", "get approved", "approve hoga", "approve ho jayega", "अप्रूव होगा", "अप्रूव हो जाएगा", "मंजूर होगा", "मंजूर हो जाएगा", "confirm milega"])
 ESCALATE_CUES = {
@@ -361,6 +362,35 @@ def _near_state(toks: list[str]) -> str | None:
     return None
 
 
+# "fees 5000 hai na", "hai na?": asks to agree, and the "na" is not a no
+TAG_QUESTION = re.compile(r"\S\s\S+ (hai|he|hota hai|lagta hai|hoga|है|होता है|लगता है|होगा) (na|naa|ना|न)$")
+ABOUT_ITEM = re.compile(r"(^| )(par|pe|पर|पे) (gst|जीएसटी|tax|टैक्स)( |$)|(^| )(gst|tax) (on|for) ")
+HEARSAY = _n(["suna hai", "सुना है", "suna tha", "सुना था", "i heard", "heard that", "log kehte", "log kahte", "लोग कहते", "log bol rahe", "लोग बोल रहे",
+              "kisi ne bataya", "किसी ने बताया", "kisi ne bola", "किसी ने बोला", "kisi ne kaha", "किसी ने कहा", "someone told", "people say", "whatsapp par",
+              "व्हाट्सएप", "bol raha hai ki", "बोल रहा है कि", "news mein", "न्यूज़ में", "i read"])
+# words that belong to each yes/no question: "hum bahar maal nahi bhejte" answers "do you sell to other States?"
+ON_TOPIC = {
+    "inter_state": "bhejte bhejta bhejti भेजते भेजता भेजती bechte bechta बेचते बेचता bahar बाहर state स्टेट rajya राज्य sell send deliver delivery customer customers grahak ग्राहक local लोकल maal माल",
+    "ecommerce": "online ऑनलाइन app ऐप order orders ऑर्डर bechte bechta बेचते बेचता sell amazon flipkart meesho website internet",
+    "ecom_intra_only": "order orders ऑर्डर state स्टेट rajya राज्य bahar बाहर delivery डिलीवरी jaate जाते local लोकल",
+    "notified_goods": "rakhte rakhta रखते रखता bechte bechta बेचते बेचता sell keep cigarette सिगरेट tambaku तंबाकू",
+    "previous_gstin": "liya लिया number नंबर pehle पहले took taken never kabhi कभी", "other_reg_same_state": "number नंबर liya लिया doosra दूसरा other registration kabhi कभी",
+    "aadhaar_ok": "aadhaar aadhar आधार mobile मोबाइल number नंबर link लिंक otp",
+}
+ON_TOPIC = {k: _n(v.split()) for k, v in ON_TOPIC.items()}
+
+
+def _answers(toks: list[str], words: set[str], question: bool, expecting: str | None) -> bool:
+    """Is the yes or no in this sentence an answer? "Mere paas kagaz nahi hain" has a "nahi" but answers nothing we asked."""
+    if not toks or not set(toks) & words:
+        return False
+    if toks[0] in words:
+        return True
+    if question:
+        return False
+    return len(toks) <= 4 or toks[-1] in words or bool(set(toks) & ON_TOPIC.get(expecting or "", set()))
+
+
 def hear(text: str, expecting: str | None = None) -> Heard:
     norm = normalize(text)
     toks = canon_numbers(norm.split())
@@ -373,7 +403,8 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     h.loanwords = [t for t in dict.fromkeys(toks) if t in G.LOANWORDS]
     h.code_mixed = h.lang not in (None, "en") and bool(h.loanwords)
     h.change = _has(norm, CHANGE)
-    h.question = _has(norm, QUESTION) or text.strip().endswith("?")
+    h.question = _has(norm, QUESTION) or text.strip().endswith("?") or bool(TAG_QUESTION.search(norm)) \
+        or _has(norm, HEARSAY) or bool(ABOUT_ITEM.search(norm)) or (_has(norm, SCHEME_COMP) and _has(norm, SCHEME_REG))
     h.otp = _has(norm, OTP_PASS)
     h.aadhaar_number = bool(re.search(r"(?<!\d)\d{4}\s?\d{4}\s?\d{4}(?!\d)", text)) and _has(norm, DOC_WORDS["aadhaar"]) \
         or bool(re.search(r"(?<!\d)\d{12}(?!\d)", re.sub(r"\s", "", text)))
@@ -389,7 +420,7 @@ def hear(text: str, expecting: str | None = None) -> Heard:
                 continue      # "company se maal lete hain": a supplier, not the shop
             h.escalate.append(k)
 
-    h.first_person = _has(norm, MINE)
+    h.first_person = _has(norm, MINE - _n(["i", "i'm", "main", "मैं"]) if _has(norm, HEARSAY) else MINE)      # "I heard ..." is not about the shop
     h.abroad = _has(norm, ABROAD)
     h.trades = _has(norm, GIVES) and (_has(norm, TAKES) or toks.count(normalize("भी")) + toks.count("bhi") > 1)
 
@@ -539,6 +570,9 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     elif _has(norm, _n(["registered agreement", "registered hai", "रजिस्टर्ड है", "registered rent"])):
         h.agreement_registered = True
 
+    # a yes or no only counts when it answers something
+    raw_toks = tokens(text)
+    h.yes, h.no = h.yes and _answers(raw_toks, YES, h.question, expecting), h.no and _answers(raw_toks, NO, h.question, expecting)
     # bare yes/no answers a boolean slot
     if expecting in ("inter_state", "ecommerce", "notified_goods", "other_reg_same_state", "aadhaar_ok",
                      "ecom_intra_only", "previous_gstin") and not h.unknown \

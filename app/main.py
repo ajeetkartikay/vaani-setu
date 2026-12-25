@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 import time
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -14,6 +14,26 @@ from .voice import speech
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 app = FastAPI(title="Vaani Setu", version="0.1.0")
+
+PER_MINUTE = int(os.environ.get("REQUESTS_PER_MINUTE", "150"))
+_seen: dict[str, tuple[int, int]] = {}
+
+
+@app.middleware("http")
+async def not_too_fast(request: Request, call_next):
+    """A public page with a paid key behind it: one address may only ask so often."""
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        who = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+        now = int(time.time() // 60)
+        minute, n = _seen.get(who, (now, 0))
+        n = n + 1 if minute == now else 1
+        if len(_seen) > 5000:
+            _seen.clear()
+        _seen[who] = (now, n)
+        if n > PER_MINUTE:
+            return JSONResponse({"detail": "too many requests, please wait a minute"}, status_code=429)
+    return await call_next(request)
+
 
 class NewSession(BaseModel):
     lang: str = "hi"

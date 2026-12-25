@@ -59,6 +59,8 @@ def _both(sid: str, run) -> dict:
     twin = copy.deepcopy(s)
     twin.id, twin.lang, twin.lang_locked, twin.consent = f"{sid}-{other}", other, True, {}
     r = run(sid)
+    if r.get("metrics", {}).get("llm_ms"):          # a model worded this one, so there is no template for the other language
+        return _finish(r, {s.lang: r["say"], other: r["say"]})
     dialog.SESSIONS[twin.id] = twin
     try:
         return _finish(r, {s.lang: r["say"], other: run(twin.id)["say"]})

@@ -1,4 +1,5 @@
 """The way people really talk: the language they picked, questions in any order, words the microphone got wrong."""
+import json
 import re
 
 import pytest
@@ -139,7 +140,7 @@ def test_what_has_no_source_is_said_plainly():
     for q in ("who won the match yesterday", "tell me a joke", "aaj mausam kaisa hai"):
         r = talk("en", q)[0]
         assert "only help with GST registration" in r["say"] and not r["citations"]
-    assert "won't guess" in talk("en", "what is e way bill")[0]["say"]
+    assert "won't guess" in talk("en", "how to save tax with gst")[0]["say"]
 
 
 def test_a_question_does_not_lose_the_answer_waiting_for_a_yes():
@@ -158,24 +159,97 @@ def test_a_second_guess_of_the_microphone_is_used_when_the_first_means_nothing()
     assert r["text"] == "Bihar" and r["session"]["pending"] == {"state": "bihar"}
 
 
-def test_language_model_answers_only_with_consent_and_only_within_the_passages(monkeypatch):
-    sent = []
-    reply = {"text": "The penalty is ₹10,000 or the tax due, whichever is higher."}
-    monkeypatch.setattr(llm, "enabled", lambda: True)
-    monkeypatch.setattr(llm, "_chat", lambda system, user, n=0: (sent.append(user) or reply["text"], {}))
+class Model:
+    """Stands in for the language model: returns what we tell it to, and remembers what it was sent."""
+
+    def __init__(self, monkeypatch):
+        self.sent, self.text, self.sources = [], "", ["CGST-S122"]
+        monkeypatch.setattr(llm, "enabled", lambda: True)
+        monkeypatch.setattr(llm, "_chat", self.chat)
+
+    def chat(self, system, user, max_tokens=0):
+        self.sent.append(user)
+        body = json.dumps({"answer": self.text, "sources": self.sources}) if "field:" not in user else '{"value": null}'
+        return body, {"ms": 5}
+
+
+@pytest.fixture
+def model(monkeypatch):
+    return Model(monkeypatch)
+
+
+def test_language_model_answers_only_with_consent_and_only_within_the_passages(model):
     r = webapi.start("en")
     sid = r["session"]["id"]
+    model.text = "The penalty is ₹10,000 or the tax due, whichever is higher."
     webapi.turn(sid, "what is the penalty")
-    assert not sent
+    assert not model.sent
     webapi.set_consent(sid, True)
-    assert webapi.turn(sid, "what is the penalty")["say"].startswith(reply["text"])
-    reply["text"] = "The penalty is ₹99,000."
+    r = webapi.turn(sid, "what is the penalty")
+    assert r["say"].startswith(model.text) and [c["id"] for c in r["citations"]] == ["CGST-S122"]
+    model.text = "The penalty is ₹99,000."
     assert "99,000" not in webapi.turn(sid, "what is the penalty")["say"]
-    reply["text"] = "पेनल्टी ₹10,000 है।"
+    model.text = "पेनल्टी ₹10,000 है।"
     assert not DEVANAGARI.search(webapi.turn(sid, "what is the penalty")["say"])
-    sent.clear()
+    model.sent.clear()
     webapi.turn(sid, "my otp is 482913 what is the penalty")
-    assert not sent
+    assert not model.sent
+
+
+def test_language_model_may_repeat_a_wrong_figure_only_to_deny_it(model):
+    model.sources = ["NOTIF-10-2019"]
+    sid = webapi.start("en")["session"]["id"]
+    webapi.set_consent(sid, True)
+    model.text = "No, the limit is not ₹1 crore. It is ₹40 lakh for a shop that sells only goods."
+    assert webapi.turn(sid, "the limit is 1 crore now, right?")["say"].startswith(model.text)
+    model.text = "Yes, the limit is ₹1 crore now."
+    assert "Yes, the limit is ₹1 crore" not in webapi.turn(sid, "the limit is 1 crore now, right?")["say"]
+    model.sources = []                         # a figure with no source behind it
+    model.text = "The limit is ₹40 lakh."
+    assert webapi.turn(sid, "what is the limit?")["say"] != model.text
+
+
+def test_language_model_replies_when_the_rules_understood_nothing_and_changes_no_fact(model):
+    model.sources, model.text = [], "That sounds like a hard day. I can help with your GST registration."
+    sid = webapi.start("en")["session"]["id"]
+    webapi.set_consent(sid, True)
+    r = webapi.turn(sid, "blah my goat ate the ledger")
+    assert r["say"].startswith(model.text) and r["session"]["asked"] == "state" and r["session"]["facts"]["state"] is None
+
+
+def test_language_model_stops_at_the_daily_limit(monkeypatch):
+    monkeypatch.setenv("LLM_DAILY_CALLS", "2")
+    monkeypatch.setattr(llm, "_used", {"day": "", "n": 0})
+    assert [llm._within_limit() for _ in range(4)] == [True, True, False, False]
+
+
+# what the live microphone test on 25 December showed, and questions like them. (said, must be in the reply)
+AFTER = ["Lucknow mein kirana ki dukaan hai", "yes", "34 lakh", "yes", "30 lakh", "yes", "no"]      # now asked: online platforms
+
+
+@pytest.mark.parametrize("line,expected", [
+    ("रजिस्ट्रेशन हो गया तो क्या होगा", "print the certificate"), ("दिवाली में बिक्री बढ़ गई है अब 34 लाख हो गई है", "this year's sales ₹34 lakh"),
+    ("GST registration ki fees 5000 rupaye hai na", "No, ₹5,000 is not right"), ("सुना है GST की लिमिट 1 करोड़ हो गई है", "No, ₹1 crore is not right"),
+    ("I heard GST limit is now 1 crore", "No, ₹1 crore is not right"), ("साबुन पर 40% GST है ना", "No, 40% is not right"), ("kya GST band ho gaya hai", "GST has not ended"),
+    ("officer ghoos maang raha hai", "Don't pay"), ("fake bill kaise banaye", "can't help with hiding sales"), ("PAN card nahi hai to kya karun", "need a PAN first"),
+    ("मेरे पास दुकान के कागज नहीं हैं", "one proof of the shop's address"), ("agar galat jaankari di to kya hoga", "false details"), ("sone par gst kitna hai", "won't guess"),
+    ("sharab par gst", "outside GST"), ("AC par gst", "18%"), ("what is reverse charge", "the buyer has to pay it"), ("main ghabra raha hoon", "Don't worry"),
+    ("kya tum insaan ho", "I'm Vaani Setu"), ("ab tak maine kya bataya", "shop in Uttar Pradesh"), ("whatsapp par order leta hoon", "your own sales"),
+])
+def test_anything_said_mid_question_is_answered_and_changes_no_answer(line, expected):
+    r = talk("en", *AFTER, line)[-1]
+    assert expected in r["say"], r["say"]
+    s = r["session"]
+    assert s["asked"] == "ecommerce" and not s["pending"] and s["facts"]["ecommerce"] is None and s["facts"]["turnover_current"] == 3400000
+    assert "Amazon" in r["say"]                          # the open question comes back
+    hindi = talk("hi", *AFTER, line)[-1]["say"]
+    assert DEVANAGARI.search(hindi) and "Amazon" in hindi
+
+
+@pytest.mark.parametrize("line,value", [("nahi hum sirf dukan par hi bechte hain", False), ("हां थोड़ा मीशो पर बेचता हूं", True), ("नहीं चारबाग", False), ("abhi nahi", False)])
+def test_a_real_yes_or_no_inside_a_sentence_still_counts(line, value):
+    s = talk("en", *AFTER, line)[-1]["session"]
+    assert (s["pending"] or s["facts"])["ecommerce"] is value
 
 
 def test_the_rules_screen_is_fully_in_hindi():

@@ -903,6 +903,124 @@
         "on": "2026-12-25",
         "note": "Read on the CBIC site: no application fee appears for an ordinary registration."
       }
+    },
+    {
+      "id": "CGST-S9",
+      "title": "What GST is not charged on: liquor and fuel",
+      "cite": "CGST Act 2017, s.9(1) and s.9(2)",
+      "url": "https://www.cggst.com/uploads/document/1752317764-section-9.pdf",
+      "text": "Central GST is charged on supplies of goods and services except alcoholic liquor for human consumption. On petroleum crude, high speed diesel, petrol, natural gas and aviation turbine fuel it applies only from a date the Government notifies on the GST Council's recommendation.",
+      "keywords": [
+        "petrol",
+        "diesel",
+        "liquor",
+        "alcohol",
+        "sharab",
+        "fuel"
+      ],
+      "text_hi": "शराब (पीने वाली) पर GST नहीं लगता। कच्चे तेल, डीज़ल, पेट्रोल, प्राकृतिक गैस और हवाई ईंधन पर GST तभी लगेगा जब सरकार GST काउंसिल की सिफ़ारिश पर तारीख़ अधिसूचित करेगी।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Section 9 read on the Chhattisgarh GST site."
+      }
+    },
+    {
+      "id": "PIB-56-ITEMS",
+      "title": "GST rates of more shop items from 22 September 2025",
+      "cite": "PIB release, 56th GST Council, 3 September 2025, annexures",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555&reg=48&lang=2",
+      "text": "New rates by item. Nil: pencils, erasers, exercise books and notebooks. Five per cent: ice cream, dry fruits, sugar confectionery, jams, sauces, coffee and tea extracts, packaged drinking water, umbrellas, kitchen utensils, bicycles, toys, feeding bottles, combs, toothbrushes, candles, matches, bamboo or cane furniture, tractors, salon and gym services. Eighteen per cent: air conditioners, dishwashers and motorcycles up to 350 cc.",
+      "keywords": [
+        "rate",
+        "toys",
+        "utensils",
+        "bicycle",
+        "stationery",
+        "ice cream"
+      ],
+      "text_hi": "पेंसिल, रबर, कॉपी पर शून्य। आइसक्रीम, मेवे, टॉफ़ी, जैम, सॉस, पानी की बोतल, छाता, बर्तन, साइकिल, खिलौने, कंघी, टूथब्रश, मोमबत्ती, माचिस पर 5%। AC, डिशवॉशर और 350 cc तक की मोटरसाइकिल पर 18%।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read in the annexures of the PIB release."
+      }
+    },
+    {
+      "id": "CGST-S122-FALSE",
+      "title": "Penalty for false bills or false details",
+      "cite": "CGST Act 2017, s.122(1)",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter19/section122_v1.00.html",
+      "text": "Supplying without an invoice, issuing an incorrect or false invoice, or giving false information about registration particulars when applying or later, is liable to a penalty of ten thousand rupees or the tax evaded, whichever is higher.",
+      "keywords": [
+        "fake bill",
+        "false information",
+        "evade",
+        "penalty"
+      ],
+      "text_hi": "बिना बिल बेचने, नकली या गलत बिल देने, या रजिस्ट्रेशन में झूठी जानकारी देने पर ₹10,000 या जितना टैक्स बचाया, जो ज़्यादा हो, उतनी पेनल्टी है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 122 on the CBIC site."
+      }
+    },
+    {
+      "id": "GSTN-AMEND",
+      "title": "Changing details after registration",
+      "cite": "GST portal help, Amendment of Registration",
+      "url": "https://tutorial.gst.gov.in/userguide/registration/Amendment_of_Registration_-_Core_Fields.htm",
+      "text": "A change in registration details is submitted on the portal within fifteen days of the change. The main shop address needs approval by a tax official; details such as bank account and goods sold do not. The PAN cannot be changed: a new PAN needs a new registration.",
+      "keywords": [
+        "amendment",
+        "change address",
+        "change name",
+        "correct mistake"
+      ],
+      "text_hi": "रजिस्ट्रेशन की जानकारी बदले तो 15 दिन के अंदर पोर्टल पर बदलाव डालना होता है। दुकान का मुख्य पता बदलने पर अधिकारी की मंज़ूरी लगती है; बैंक खाते या सामान की जानकारी में नहीं। PAN नहीं बदला जा सकता।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read on the GST portal help page."
+      }
+    },
+    {
+      "id": "WELCOME-PAY",
+      "title": "Paying tax, checking a GST number, e-way bill",
+      "cite": "GSTN Welcome Kit for new taxpayers",
+      "url": "https://tutorial.gst.gov.in/downloads/news/welcome_kit_for_new_taxpyers.pdf",
+      "text": "Tax is paid with a challan made on the portal under Services, Payments, Create Challan: by net banking, over the counter at an authorised bank, or by NEFT or RTGS. A taxpayer can be searched on the portal by GSTIN or PAN. An e-way bill is made on ewaybillgst.gov.in for moving goods above fifty thousand rupees to another State. HSN code is a mandatory field of a GST invoice.",
+      "keywords": [
+        "challan",
+        "pay tax",
+        "search taxpayer",
+        "e-way bill",
+        "hsn"
+      ],
+      "text_hi": "टैक्स पोर्टल पर चालान बनाकर नेट बैंकिंग, बैंक काउंटर, NEFT या RTGS से भरा जाता है। GST नंबर या PAN से किसी भी करदाता को पोर्टल पर खोज सकते हैं। ₹50,000 से ज़्यादा का सामान दूसरे राज्य भेजने पर ई-वे बिल ewaybillgst.gov.in पर बनता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read in the GSTN welcome kit."
+      }
+    },
+    {
+      "id": "GSTC-MSME",
+      "title": "GST Council booklet for small businesses",
+      "cite": "GST Council, FAQ booklet for MSMEs",
+      "url": "https://gstcouncil.gov.in/sites/default/files/2024-02/sectoral-booklet-msme.pdf",
+      "text": "In a few exceptional cases the buyer, not the seller, pays the GST to the Government; this is called reverse charge. A composition taxpayer who crosses the limit leaves the scheme by filing FORM GST CMP-04 within seven days, and can then claim credit on stock with a stock statement. A composition taxpayer does not need to write HSN codes.",
+      "keywords": [
+        "reverse charge",
+        "composition to regular",
+        "cmp-04"
+      ],
+      "text_hi": "कुछ ख़ास मामलों में GST बेचने वाला नहीं, खरीदने वाला सरकार को देता है; इसे रिवर्स चार्ज कहते हैं। कंपोजीशन वाला सीमा पार करे तो 7 दिन में FORM GST CMP-04 भरकर स्कीम छोड़ता है और स्टॉक पर क्रेडिट ले सकता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read in the GST Council booklet. Its turnover figures are older, so they are not used."
+      }
     }
   ]
 }
