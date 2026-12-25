@@ -5,11 +5,11 @@
   "checks": 89,
   "checks_passed": 89,
   "engine_latency_ms": {
-   "p50": 0.82,
-   "p95": 1.13,
-   "max": 6.16
+   "p50": 0.69,
+   "p95": 1.04,
+   "max": 13.7
   },
-  "avg_cost_inr_per_session": 4.329,
+  "avg_cost_inr_per_session": 4.44,
   "pricing": {
    "stt_inr_per_hour": 29.4,
    "tts_inr_per_10k_chars": 30.0,
@@ -79,7 +79,7 @@
     {
      "check": "citations",
      "ok": true,
-     "detail": "got ['CGST-S10', 'CGST-S2-6', 'CGST-S22-1', 'CGST-S25-1', 'CIRC-257-2026-RENT', 'NOTIF-10-2019', 'NOTIF-14-2019', 'REG-MANUAL-DOCS', 'REG01-2026-DOCS', 'RULE-10A', 'RULE-14A', 'RULE-3-COMP']"
+     "detail": "got ['CGST-S10', 'CGST-S2-6', 'CGST-S22-1', 'CGST-S24', 'CGST-S25-1', 'CIRC-257-2026-RENT', 'GSTC-FAQ', 'NOTIF-10-2019', 'NOTIF-14-2019', 'REG-MANUAL-DOCS', 'REG01-2026-DOCS', 'RULE-10A', 'RULE-14A', 'RULE-3-COMP']"
     },
     {
      "check": "verdict_cited",
@@ -88,13 +88,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.95,
-    "max": 1.75
+    "p50": 0.76,
+    "max": 13.7
    },
    "speech_seconds_est": 33.6,
-   "tts_chars": 2721,
+   "tts_chars": 2925,
    "llm_tokens": 0,
-   "cost_inr_est": 8.438,
+   "cost_inr_est": 9.05,
    "final_status": "REQUIRED"
   },
   {
@@ -145,13 +145,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.74,
-    "max": 1.08
+    "p50": 0.65,
+    "max": 1.06
    },
    "speech_seconds_est": 21.4,
-   "tts_chars": 1939,
+   "tts_chars": 1990,
    "llm_tokens": 0,
-   "cost_inr_est": 5.991,
+   "cost_inr_est": 6.144,
    "final_status": "REQUIRED"
   },
   {
@@ -192,13 +192,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.74,
-    "max": 0.99
+    "p50": 0.64,
+    "max": 0.83
    },
    "speech_seconds_est": 13.6,
-   "tts_chars": 1107,
+   "tts_chars": 1175,
    "llm_tokens": 0,
-   "cost_inr_est": 3.432,
+   "cost_inr_est": 3.636,
    "final_status": "AMBIGUOUS"
   },
   {
@@ -249,13 +249,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.78,
-    "max": 1.1
+    "p50": 0.71,
+    "max": 0.96
    },
    "speech_seconds_est": 21.4,
-   "tts_chars": 1891,
+   "tts_chars": 1951,
    "llm_tokens": 0,
-   "cost_inr_est": 5.847,
+   "cost_inr_est": 6.027,
    "final_status": "REQUIRED"
   },
   {
@@ -286,13 +286,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.74,
-    "max": 1.16
+    "p50": 0.64,
+    "max": 0.88
    },
    "speech_seconds_est": 12.7,
-   "tts_chars": 943,
+   "tts_chars": 994,
    "llm_tokens": 0,
-   "cost_inr_est": 2.933,
+   "cost_inr_est": 3.086,
    "final_status": "ESCALATE"
   },
   {
@@ -318,13 +318,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.78,
-    "max": 6.16
+    "p50": 0.66,
+    "max": 0.96
    },
    "speech_seconds_est": 8.6,
-   "tts_chars": 1278,
+   "tts_chars": 1033,
    "llm_tokens": 0,
-   "cost_inr_est": 3.905,
+   "cost_inr_est": 3.17,
    "final_status": "INCOMPLETE"
   },
   {
@@ -350,13 +350,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.76,
-    "max": 1.05
+    "p50": 0.66,
+    "max": 0.99
    },
    "speech_seconds_est": 12.3,
-   "tts_chars": 882,
+   "tts_chars": 933,
    "llm_tokens": 0,
-   "cost_inr_est": 2.746,
+   "cost_inr_est": 2.899,
    "final_status": "ESCALATE"
   },
   {
@@ -397,13 +397,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.89,
-    "max": 1.16
+    "p50": 0.8,
+    "max": 1.0
    },
    "speech_seconds_est": 21.4,
-   "tts_chars": 1587,
+   "tts_chars": 1645,
    "llm_tokens": 0,
-   "cost_inr_est": 4.935,
+   "cost_inr_est": 5.109,
    "final_status": "AMBIGUOUS"
   },
   {
@@ -439,13 +439,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.83,
-    "max": 1.06
+    "p50": 0.65,
+    "max": 0.91
    },
    "speech_seconds_est": 12.7,
-   "tts_chars": 1825,
+   "tts_chars": 1854,
    "llm_tokens": 0,
-   "cost_inr_est": 5.579,
+   "cost_inr_est": 5.666,
    "final_status": "REQUIRED"
   },
   {
@@ -471,13 +471,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.81,
+    "p50": 0.65,
     "max": 0.94
    },
    "speech_seconds_est": 8.6,
-   "tts_chars": 826,
+   "tts_chars": 855,
    "llm_tokens": 0,
-   "cost_inr_est": 2.549,
+   "cost_inr_est": 2.636,
    "final_status": "REQUIRED"
   },
   {
@@ -508,13 +508,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.8,
-    "max": 1.08
+    "p50": 0.62,
+    "max": 0.88
    },
    "speech_seconds_est": 10.0,
-   "tts_chars": 967,
+   "tts_chars": 1018,
    "llm_tokens": 0,
-   "cost_inr_est": 2.983,
+   "cost_inr_est": 3.136,
    "final_status": "NOT_REQUIRED"
   },
   {
@@ -540,8 +540,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.87,
-    "max": 0.87
+    "p50": 0.77,
+    "max": 0.77
    },
    "speech_seconds_est": 4.1,
    "tts_chars": 447,
@@ -558,17 +558,17 @@
     {
      "check": "citations",
      "ok": true,
-     "detail": "got ['RULE-9']"
+     "detail": "got ['CIRC-257-2026-QUERIES', 'RULE-14A', 'RULE-9']"
     }
    ],
    "latency_ms": {
-    "p50": 1.54,
-    "max": 1.54
+    "p50": 2.39,
+    "max": 2.39
    },
    "speech_seconds_est": 2.7,
-   "tts_chars": 548,
+   "tts_chars": 500,
    "llm_tokens": 0,
-   "cost_inr_est": 1.666,
+   "cost_inr_est": 1.522,
    "final_status": null
   },
   {
@@ -599,13 +599,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.85,
-    "max": 1.14
+    "p50": 0.66,
+    "max": 0.92
    },
    "speech_seconds_est": 10.9,
-   "tts_chars": 874,
+   "tts_chars": 903,
    "llm_tokens": 0,
-   "cost_inr_est": 2.711,
+   "cost_inr_est": 2.798,
    "final_status": "REQUIRED"
   },
   {
@@ -631,13 +631,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.8,
-    "max": 0.93
+    "p50": 0.72,
+    "max": 4.0
    },
    "speech_seconds_est": 9.1,
-   "tts_chars": 887,
+   "tts_chars": 938,
    "llm_tokens": 0,
-   "cost_inr_est": 2.735,
+   "cost_inr_est": 2.888,
    "final_status": "ESCALATE"
   },
   {
@@ -658,8 +658,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.88,
-    "max": 0.88
+    "p50": 0.76,
+    "max": 0.76
    },
    "speech_seconds_est": 4.5,
    "tts_chars": 454,
@@ -680,8 +680,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.98,
-    "max": 0.98
+    "p50": 0.87,
+    "max": 0.87
    },
    "speech_seconds_est": 4.1,
    "tts_chars": 345,
@@ -717,13 +717,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.78,
-    "max": 1.16
+    "p50": 0.81,
+    "max": 1.04
    },
    "speech_seconds_est": 17.3,
-   "tts_chars": 1828,
+   "tts_chars": 1870,
    "llm_tokens": 0,
-   "cost_inr_est": 5.625,
+   "cost_inr_est": 5.751,
    "final_status": "REQUIRED"
   },
   {
@@ -754,13 +754,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.72,
-    "max": 0.78
+    "p50": 0.62,
+    "max": 0.66
    },
    "speech_seconds_est": 7.3,
-   "tts_chars": 733,
+   "tts_chars": 750,
    "llm_tokens": 0,
-   "cost_inr_est": 2.258,
+   "cost_inr_est": 2.309,
    "final_status": "ESCALATE"
   },
   {
@@ -796,13 +796,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.87,
-    "max": 1.13
+    "p50": 0.72,
+    "max": 1.07
    },
    "speech_seconds_est": 15.9,
-   "tts_chars": 2153,
+   "tts_chars": 2204,
    "llm_tokens": 0,
-   "cost_inr_est": 6.589,
+   "cost_inr_est": 6.742,
    "final_status": "REQUIRED"
   }
  ]

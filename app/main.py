@@ -29,7 +29,7 @@ class TTS(BaseModel):
     lang: str = "hi"
 
 
-CALLS = {"start", "turn", "set_lang", "set_doc", "dossier", "dossier_text", "source", "about"}
+CALLS = {"start", "turn", "set_lang", "set_consent", "set_doc", "ask_again", "dossier", "dossier_text", "source", "about"}
 
 
 @app.post("/api/call/{name}")

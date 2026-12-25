@@ -207,6 +207,9 @@ def _question(s: Session) -> str:
                 "cancellation (s.30) or for a fresh registration, and what must be cleared first?")
     if "notice" in d.escalation_reasons:
         return "The person has received a notice from the GST department. Please read it with them and advise before anything is filed."
+    if "cooked_food" in d.escalation_reasons:
+        return (f"{who}, {sales}, sells cooked food (restaurant, tea stall or tiffin). Which turnover limit applies, and is the composition "
+                "scheme for restaurants the right choice?")
     if "human_request" in d.escalation_reasons:
         return "The person asked to speak to someone. Please go through the facts below with them."
     return "The person's case is outside a sole-proprietor new registration. Please advise on the right route."

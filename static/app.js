@@ -10,7 +10,7 @@ const T = {
   lead: ["A few short questions in Hindi, Hinglish or English. You get a clear answer and the official clause behind it.", "हिंदी, हिंग्लिश या अंग्रेज़ी में कुछ छोटे सवाल। फिर साफ़ जवाब, और उसके पीछे का सरकारी नियम।"],
   speak: ["Tap and speak", "दबाइए और बोलिए"], orType: ["or type instead", "या लिखकर पूछिए"],
   casesHead: ["Watch a shopkeeper ask", "देखिए, दुकानदार कैसे पूछते हैं"],
-  casesSub: ["Five situations, with English captions. The shopkeeper's lines are scripted; the answers are worked out live.", "दुकानदार की बातें पहले से लिखी हैं; जवाब उसी समय निकाले जाते हैं।"],
+  casesSub: ["Five situations. The shopkeeper's lines are scripted; the answers are worked out live.", "दुकानदार की बातें पहले से लिखी हैं; जवाब उसी समय निकाले जाते हैं।"],
   p1: ["Fixed rules decide, never a chatbot", "फ़ैसला तय नियम करते हैं, चैटबॉट नहीं"], p2: ["Nothing is filed for you", "आपकी तरफ़ से कुछ फाइल नहीं होता"], p3: ["Never asks for an OTP or password", "OTP या पासवर्ड कभी नहीं माँगता"],
   tTalk: ["Talk", "बातचीत"], tRules: ["Rules", "नियम"], tPapers: ["Papers", "कागज़"], tForm: ["Mock form", "नमूना फ़ॉर्म"], tNote: ["Note for a CA", "CA के लिए नोट"], tFormS: ["Form", "फ़ॉर्म"], tNoteS: ["CA note", "CA नोट"],
   seeNote: ["See the CA note", "CA का नोट देखें"], change: ["Change an answer", "जवाब बदलें"], changeSub: ["Tap the answer you want to change. I'll ask that question again.", "जो जवाब बदलना है उस पर दबाइए। मैं वही सवाल फिर पूछूँगा।"], watch: ["Watch a 1-minute example", "1 मिनट का उदाहरण देखिए"],
@@ -26,21 +26,27 @@ const T = {
   formEmpty: ["This fills in as you talk.", "बातचीत के साथ यह भरता जाएगा।"], print: ["Print or save as PDF", "प्रिंट या PDF"], share: ["Share with a CA", "CA को भेजिए"], copied: ["Copied. Paste it into any message.", "कॉपी हो गया। किसी भी मैसेज में पेस्ट कीजिए।"],
   open: ["Open the source page", "मूल पन्ना खोलिए"], ok: ["Continue", "आगे बढ़ें"], useType: ["Type instead", "लिखकर पूछें"], micHead: ["Before you speak", "बोलने से पहले"],
   micNote: ["Your browser turns speech into text, and Chrome sends the sound to Google to do it. Never say an OTP, password or ID number. If you'd rather not send sound, type.", "आवाज़ को शब्दों में आपका ब्राउज़र बदलता है, और Chrome इसके लिए आवाज़ Google को भेजता है। OTP, पासवर्ड या कोई ID नंबर मत बोलिए। आवाज़ नहीं भेजनी तो लिखकर पूछिए।"],
+  askNote: ["The note for a CA is ready, with the exact question to ask.", "CA के लिए नोट तैयार है, उसमें पूछने का सही सवाल लिखा है।"], noForm: ["No form is needed now.", "अभी किसी फ़ॉर्म की ज़रूरत नहीं।"], formLang: ["", "असली फ़ॉर्म अंग्रेज़ी में होता है, इसलिए यह नमूना भी अंग्रेज़ी में है।"], noteLang: ["", "यह नोट CA के पढ़ने के लिए अंग्रेज़ी में है।"],
+  summary: ["This is a short summary, not the full legal text.", "यह छोटा सार है, पूरा कानूनी पाठ नहीं।"], checkedOn: ["Checked on", "जाँच की तारीख़:"], unchecked: ["Not yet compared line by line with the official text.", "सरकारी पाठ से पंक्ति-दर-पंक्ति मिलान बाकी है।"], copy: ["Open the copy we read", "जो कॉपी हमने पढ़ी, वह खोलिए"],
+  slide: ["Slide up for a bigger chat, down for a smaller one", "बातचीत बड़ी करने के लिए ऊपर, छोटी करने के लिए नीचे खिसकाइए"], error: ["Something went wrong. Please try again.", "कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।"],
+  cloudHead: ["Use a language model for answers?", "जवाब के लिए भाषा मॉडल इस्तेमाल करें?"], cloudNote: ["This server can send the text of your question to an outside language model to word the answer. Aadhaar numbers and OTPs are removed first. Whether you need GST is still decided by fixed rules.", "यह सर्वर आपके सवाल का पाठ बाहर के भाषा मॉडल को भेज सकता है ताकि जवाब आसान शब्दों में बने। आधार नंबर और OTP पहले हटा दिए जाते हैं। GST चाहिए या नहीं, यह तय नियम ही बताते हैं।"], cloudYes: ["Allow", "हाँ, भेजिए"], cloudNo: ["Keep it on this server", "नहीं, यहीं रखिए"],
   loading: ["Getting the rules ready on your device…", "नियम आपके फ़ोन पर तैयार हो रहे हैं…"], failed: ["The rules engine could not start in this browser. Please update it, or try Chrome.", "इस ब्राउज़र में नियम नहीं चल पाए। Chrome में खोलिए।"],
 };
 const V = {   // the large word, in both languages
   REQUIRED: ["Required", "ज़रूरी है"], NOT_REQUIRED: ["Not required", "अभी ज़रूरी नहीं"], AMBIGUOUS: ["Unresolved", "अभी तय नहीं"], ESCALATE: ["Needs a person", "इंसान की मदद चाहिए"],
   INCOMPLETE: ["More facts needed", "और जानकारी चाहिए"],
 };
-const FLIP = { REQUIRED: "Mandatory", NOT_REQUIRED: "Not required", AMBIGUOUS: "Unresolved", ESCALATE: "Needs a person", INCOMPLETE: "More facts needed" };
-const LABEL = { APPLICABLE: "APPLICABLE", CONDITIONAL: "CONDITIONAL", NOT_APPLICABLE: "NOT APPLICABLE", UNRESOLVED: "UNRESOLVED" };
+const FLIP = { REQUIRED: ["Mandatory", "ज़रूरी"], NOT_REQUIRED: ["Not required", "ज़रूरी नहीं"], AMBIGUOUS: ["Unresolved", "तय नहीं"], ESCALATE: ["Needs a person", "इंसान की मदद"], INCOMPLETE: ["More facts needed", "और जानकारी चाहिए"] };
+const LABEL = { APPLICABLE: ["APPLICABLE", "लागू"], CONDITIONAL: ["CONDITIONAL", "शर्त पर"], NOT_APPLICABLE: ["NOT APPLICABLE", "लागू नहीं"], UNRESOLVED: ["UNRESOLVED", "तय नहीं"] };
 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 let ui = store.get("ui") || (navigator.language.startsWith("hi") ? "hi" : "en");
 let last = null, sound = false, tab = "talk", play = null, about = null, askTotal = 0, crossed = 0, before = {}, typing = false;
 const SAY = [["“Sales are ₹34 lakh. Do I need GST?”", "“34 लाख की बिक्री है, GST लगेगा?”"], ["“I sell a little on Meesho too”", "“थोड़ा Meesho पर भी बेचता हूँ”"], ["“The shop is rented. Which papers?”", "“दुकान किराये की है, कौन से कागज़?”"]];
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 980px)");
-const t = (k) => T[k][ui === "hi" ? 1 : 0];
+const inUi = (pair) => pair[ui === "hi" ? 1 : 0], t = (k) => inUi(T[k]);
+/** A field the engine sends in both languages: name and name_hi, or label_en and label_hi. */
+const both = (o, k) => (ui === "hi" && o[`${k}_hi`]) || (`${k}_en` in o ? o[`${k}_en`] : o[k]);
 
 /** A drawing from art.js. Only those fixed strings may be passed here. */
 function art(markup) { const n = document.createElement("template"); n.innerHTML = markup; return n.content.firstElementChild; }
@@ -85,17 +91,24 @@ function words() {
   $("#text").placeholder = t("type"); $("#text").setAttribute("aria-label", t("type")); $("#heroMic").setAttribute("aria-label", t("speak")); $("#mic").setAttribute("aria-label", t("speak"));
   $("#sound").setAttribute("aria-label", sound ? "Turn spoken replies off" : "Turn spoken replies on"); $("#sheetClose").setAttribute("aria-label", "Close");
   $("#playPause").setAttribute("aria-label", "Pause or continue"); example();
+  $("#grab").setAttribute("aria-label", t("slide")); document.querySelectorAll("#chat .msg").forEach((n) => { if (n.reword) n.reword(); });
   if (about) drawDemos(); if (last) draw(last);
+}
+/** The picked language is the language of the whole conversation: what is shown, tapped, spoken and heard. */
+async function setLanguage(lang) {
+  if (lang === ui) return; ui = lang; store.set("ui", ui); quiet(); words(); if (rec) rec.abort();
+  if (last) { const me = run, r = await engine.call("set_lang", { sid: last.session.id, lang }); if (me === run) { last = { ...last, session: r.session }; draw(last); follow(true); } }
 }
 let sayAt = 0;
 function example() { $("#say").replaceChildren(el("span", {}, SAY[sayAt % SAY.length][ui === "hi" ? 1 : 0])); }
 
 function drawDemos() {
   $("#demoList").replaceChildren(...about.demos.map((d, i) => el("li", { style: `--i:${i}` }, el("button", { class: "demo", onclick: () => playDemo(d) },
-    el("span", { class: "pic" }, art(CASE[d.id]()), el("i", { class: "go" }, icon("play"))), el("b", {}, d.title), el("span", { class: "about" }, d.about), el("em", { class: `tag ${d.ends}` }, V[d.ends][0])))));
-  $("#engineLine").textContent = `${about.rules} rules, version ${about.ruleset}, in force from ${date(about.effective_from)}. Sources last checked on ${date(about.sources_as_of)}.`;
+    el("span", { class: "pic" }, art(CASE[d.id]()), el("i", { class: "go" }, icon("play"))), el("b", {}, both(d, "title")), el("span", { class: "about" }, both(d, "about")), el("em", { class: `tag ${d.ends}` }, inUi(V[d.ends]))))));
+  $("#engineLine").textContent = ui === "hi" ? `${about.rules} नियम, संस्करण ${about.ruleset}, ${date(about.effective_from)} से लागू। स्रोत ${date(about.sources_as_of)} को जाँचे गए।`
+    : `${about.rules} rules, version ${about.ruleset}, in force from ${date(about.effective_from)}. Sources last checked on ${date(about.sources_as_of)}.`;
 }
-const date = (iso) => new Date(`${iso}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+const date = (iso) => new Date(`${iso}T00:00`).toLocaleDateString(ui === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" });
 
 function clauses(list) {
   return list.length ? el("div", { class: "clauses" }, list.map((c) => el("button", { class: "clause", onclick: () => openClause(c.id) }, short(c.cite)))) : null;
@@ -105,11 +118,11 @@ const short = (c) => c.replace("CGST Act 2017, ", "").replace("CGST Rules 2017, 
 
 async function openClause(id) {
   const p = await engine.call("source", { pid: id });
-  const copy = p.url.includes("uncomplycate");
-  openSheet(el("h3", {}, p.title), el("p", { class: "cite" }, p.cite),
-    el("blockquote", {}, p.text_hi ? el("p", { lang: "hi" }, p.text_hi) : null, el("p", { lang: "en" }, p.text)),
-    el("p", { class: "muted" }, "This is a short summary, not the full legal text. ", p.verification.state === "confirmed" ? `Checked on ${date(p.verification.on)}. ` : "Not yet compared line by line with the official text. ", p.verification.note),
-    el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, copy ? "Open the copy we read" : t("open")));
+  const copy = /uncomplycate|knowyourgst/.test(p.url);
+  const hi = ui === "hi" && p.text_hi;
+  openSheet(el("h3", {}, hi ? p.cite : p.title), hi ? null : el("p", { class: "cite" }, p.cite), el("blockquote", {}, el("p", { lang: hi ? "hi" : "en" }, hi || p.text)),
+    el("p", { class: "muted" }, `${t("summary")} `, p.verification.state === "confirmed" ? `${t("checkedOn")} ${date(p.verification.on)}. ` : `${t("unchecked")} `, hi ? null : p.verification.note),
+    el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, t(copy ? "copy" : "open")));
 }
 function openSheet(...kids) { $("#sheetBody").replaceChildren(...kids.filter(Boolean)); if (!$("#sheet").open) $("#sheet").showModal(); $("#sheet").scrollTop = 0; }
 /** Let a dialog play its closing movement first. */
@@ -131,9 +144,9 @@ function cross(to) {
 
 const flipped = (s) => { const m = s.impact; return m && (m.status_from !== m.status_to || m.moved.length) && m.status_from !== "INCOMPLETE" ? m : null; };
 function flipBox(m) {
-  const c = m.changes[0], pair = (a, b) => el("div", { class: "v" }, el("span", { class: "old" }, a), icon("arrow"), el("span", { class: "new" }, b));
+  const c = both(m, "changes")[0], pair = (a, b) => el("div", { class: "v" }, el("span", { class: "old" }, a), icon("arrow"), el("span", { class: "new" }, b));
   return el("div", { class: "flip" }, el("span", { class: "k" }, c.name), pair(c.from, c.to),
-    m.status_from !== m.status_to ? pair(FLIP[m.status_from], FLIP[m.status_to]) : m.moved.slice(0, 2).map((x) => [el("span", { class: "k" }, x.title), pair(LABEL[x.from], LABEL[x.to])]));
+    m.status_from !== m.status_to ? pair(inUi(FLIP[m.status_from]), inUi(FLIP[m.status_to])) : m.moved.slice(0, 2).map((x) => [el("span", { class: "k" }, both(x, "title")), pair(inUi(LABEL[x.from]), inUi(LABEL[x.to]))]));
 }
 function drawVerdict(s) {
   const d = s.decision, st = d ? d.status : "INCOMPLETE", box = $("#verdict"); $("#stage").dataset.s = box.dataset.s = st;
@@ -143,36 +156,37 @@ function drawVerdict(s) {
     box.replaceChildren(el("p", { class: "left" }, d ? `${left} ${t(left === 1 ? "left1" : "left")}` : t("hello")));
   } else {
     const m = flipped(s);
-    box.replaceChildren(el("p", { class: "q" }, t("q")), el("div", { class: "word" }, el("h2", {}, V[st][0]), el("span", { class: "hi", lang: "hi" }, V[st][1])), m ? flipBox(m) : el("p", { class: "why" }, why(s)));
+    box.replaceChildren(el("p", { class: "q" }, t("q")), el("div", { class: "word" }, el("h2", {}, inUi(V[st]))), m ? flipBox(m) : el("p", { class: "why" }, why(s)));
   }
 }
 function why(s) {
   const d = s.decision, by = Object.fromEntries(s.requirements.map((r) => [r.id, r]));
-  if (d.status === "ESCALATE") return "The note for a CA is ready, with the exact question to ask.";
-  if (d.status === "AMBIGUOUS") return (["R6", "R1", "R2"].map((k) => by[k]).find((r) => r.label === "UNRESOLVED") || {}).explanation || "";
+  if (d.status === "ESCALATE") return t("askNote"); const say = (r) => (r ? both(r, "explanation") : "");
+  if (d.status === "AMBIGUOUS") return say(["R6", "R1", "R2"].map((k) => by[k]).find((r) => r.label === "UNRESOLVED"));
   const hit = ["R5", "R4", "R6", "R1", "R2"].map((k) => by[k]).find((r) => r.label === "APPLICABLE") || ["R1", "R2"].map((k) => by[k]).find((r) => r.explanation.startsWith("Turnover"));
-  return hit ? hit.explanation : "";
+  return say(hit);
 }
 
 
 /** The answer, once, as a full screen: the picture, the word, and what moved it. */
 function showReveal(s) {
   const st = s.decision.status, m = flipped(s), box = $("#reveal"); box.dataset.s = st;
-  $("#revealBody").replaceChildren(...[art(VERDICT[st]()), el("p", { class: "q" }, t("q")), el("h2", {}, V[st][0]), el("p", { class: "hi", lang: "hi" }, V[st][1]),
+  $("#revealBody").replaceChildren(...[art(VERDICT[st]()), el("p", { class: "q" }, t("q")), el("h2", {}, inUi(V[st])),
     m ? meter(m, s.decision.threshold) || flipBox(m) : el("p", { class: "why" }, why(s)), el("button", { class: "btn", onclick: () => shut(box) }, t("seeWhy"))].filter(Boolean));
+  if (ui === "en") box.querySelectorAll("svg text").forEach((n) => { if (/ज़रूरी|ज़रूरी/.test(n.textContent)) { n.textContent = "NEEDED"; n.setAttribute("font-size", "15"); } });   // the rubber stamp
   if (!box.open) box.showModal(); buzz([18, 60, 30]);
 }
 /** Sales against the limit, drawn to scale. Only when the changed fact is this year's sales and both amounts are exact. */
 function meter(m, limit) {
-  const lakh = (x) => { const hit = /^₹([\d.]+) lakh$/.exec(x); return hit ? Number(hit[1]) : null; }, f = m.facts && m.facts[0], c = m.changes[0];
+  const lakh = (x) => { const hit = /^₹([\d.]+) lakh$/.exec(x); return hit ? Number(hit[1]) : null; }, f = m.facts && m.facts[0], c = m.changes[0], shown = both(m, "changes")[0], money = (x) => `₹${x} ${ui === "hi" ? "लाख" : "lakh"}`;
   if (!f || f.fact !== "turnover_current" || !limit || m.status_from === m.status_to) return null;
   const a = lakh(c.from), b = lakh(c.to), top = limit / 1e5; if (a === null || b === null) return null;
-  const full = Math.max(a, b, top) * 1.18, pc = (x) => `${(100 * x / full).toFixed(1)}%`, n = el("b", {}, c.to);
-  const box = el("div", { class: "meter" }, el("p", {}, el("span", {}, c.name), n), el("div", { class: "rail" }, el("i", { class: "fill", style: `--a:${pc(a)};--b:${pc(b)}` }), el("i", { class: "mark", style: `left:${pc(top)}` }, el("span", {}, `${t("limit")} ₹${top} lakh`))),
-    el("div", { class: "v" }, el("span", { class: "old" }, FLIP[m.status_from]), icon("arrow"), el("span", { class: "new" }, FLIP[m.status_to])));
+  const full = Math.max(a, b, top) * 1.18, pc = (x) => `${(100 * x / full).toFixed(1)}%`, n = el("b", {}, shown.to);
+  const box = el("div", { class: "meter" }, el("p", {}, el("span", {}, shown.name), n), el("div", { class: "rail" }, el("i", { class: "fill", style: `--a:${pc(a)};--b:${pc(b)}` }), el("i", { class: "mark", style: `left:${pc(top)}` }, el("span", {}, `${t("limit")} ${money(top)}`))),
+    el("div", { class: "v" }, el("span", { class: "old" }, inUi(FLIP[m.status_from])), icon("arrow"), el("span", { class: "new" }, inUi(FLIP[m.status_to]))));
   if (!calm.matches) {
-    const t0 = performance.now() + 700, step = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / 1100)), e = 1 - (1 - k) ** 3; n.textContent = k < 1 ? `₹${Math.round(a + (b - a) * e)} lakh` : c.to; if (k < 1 && n.isConnected) requestAnimationFrame(step); };
-    n.textContent = c.from; requestAnimationFrame(step);
+    const t0 = performance.now() + 700, step = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / 1100)), e = 1 - (1 - k) ** 3; n.textContent = k < 1 ? money(Math.round(a + (b - a) * e)) : shown.to; if (k < 1 && n.isConnected) requestAnimationFrame(step); };
+    n.textContent = shown.from; requestAnimationFrame(step);
   }
   return box;
 }
@@ -193,8 +207,8 @@ function openTab(k) {
 
 const ORDER = ["APPLICABLE", "UNRESOLVED", "CONDITIONAL"];
 function drawRules(s) {
-  const row = (r) => el("article", { class: `rule ${r.label}` }, el("header", {}, el("b", {}, r.title), el("span", { class: `tag ${r.label}` }, LABEL[r.label])),
-    el("p", {}, r.explanation), r.needs.length ? el("p", { class: "muted" }, `${t("needs")} ${r.needs.join(", ")}`) : null, clauses(r.sources));
+  const row = (r) => el("article", { class: `rule ${r.label}` }, el("header", {}, el("b", {}, both(r, "title")), el("span", { class: `tag ${r.label}` }, inUi(LABEL[r.label]))),
+    el("p", {}, both(r, "explanation")), r.needs.length ? el("p", { class: "muted" }, `${t("needs")} ${both(r, "needs").join(", ")}`) : null, clauses(r.sources));
   const live = s.requirements.filter((r) => r.label !== "NOT_APPLICABLE").sort((a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label)), out = s.requirements.filter((r) => r.label === "NOT_APPLICABLE");
   $("#p-rules").replaceChildren(el("h3", {}, t("tRules")), el("p", { class: "muted" }, t("rulesSub")), ...live.map(row),
     ...(out.length ? [el("details", {}, el("summary", {}, `${out.length} ${t("ruledOut")}`), out.map(row))] : []));
@@ -207,9 +221,9 @@ function drawPapers(s) {
   if (!docs.length) { p.replaceChildren(head, art(papersArt())); before = {}; return; }
   head.append(el("div", { class: "ring", style: `--p:${have / docs.length}` }, el("b", {}, `${have}/${docs.length}`), el("span", {}, t("ready"))));
   p.replaceChildren(head, ...docs.map((d) => el("article", { class: `paper ${d.status}${before[d.doc] && before[d.doc] !== d.status ? " just" : ""}` },
-    el("span", { class: "pic" }, art((DOC[d.doc] || DOC.other)()), el("i", {}, icon(d.status === "missing" ? "close" : "check"))), el("div", {}, el("b", {}, cap(ui === "hi" ? d.label_hi : d.label_en)),
-      d.optional_now ? el("p", {}, t("later")) : null, d.note_en ? el("p", {}, d.note_en) : null, d.status === "missing" && d.fix_en ? el("p", {}, d.fix_en) : null),
-    el("div", { class: "pick", role: "group", "aria-label": d.label_en }, ["have", "missing", "unconfirmed"].map((k) => el("button", { class: k, "aria-pressed": String(d.status === k), onclick: () => { buzz(10); act("set_doc", { doc: d.doc, status: k }); } }, t(k)))))),
+    el("span", { class: "pic" }, art((DOC[d.doc] || DOC.other)()), el("i", {}, icon(d.status === "missing" ? "close" : "check"))), el("div", {}, el("b", {}, cap(both(d, "label"))),
+      d.optional_now ? el("p", {}, t("later")) : null, both(d, "note") ? el("p", {}, both(d, "note")) : null, d.status === "missing" && both(d, "fix") ? el("p", {}, both(d, "fix")) : null),
+    el("div", { class: "pick", role: "group", "aria-label": both(d, "label") }, ["have", "missing", "unconfirmed"].map((k) => el("button", { class: k, "aria-pressed": String(d.status === k), onclick: () => { buzz(10); act("set_doc", { doc: d.doc, status: k }); } }, t(k)))))),
     el("p", { class: "muted foot" }, t("roundTwo")));
   before = Object.fromEntries(docs.map((d) => [d.doc, d.status]));
 }
@@ -221,14 +235,14 @@ async function drawForm(s) {
   const dl = (rows) => el("dl", {}, Object.entries(rows).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", { class: /^\[/.test(v) ? "you" : /MISSING|NOT READY|UNCONFIRMED/.test(v) ? "gap" : null }, v.replace(/^\[|\]$/g, "")))));
   if (p.mock_reg01) {
     const m = p.mock_reg01;
-    box.replaceChildren(el("h3", {}, t("tForm")), actions, el("div", { class: "form" }, el("span", { class: "stamp" }, "MOCK · NOT FILED"), el("p", { class: "muted" }, m.form), el("h4", {}, "Part A"), dl(m["Part A"]), el("h4", {}, "Part B"), dl(m["Part B"]),
+    box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formLang")), actions, el("div", { class: "form" }, el("span", { class: "stamp" }, "MOCK · NOT FILED"), el("p", { class: "muted" }, m.form), el("h4", {}, "Part A"), dl(m["Part A"]), el("h4", {}, "Part B"), dl(m["Part B"]),
       el("h4", {}, "Next steps, which you do yourself"), el("ul", {}, p.next_steps.map((x) => el("li", {}, x))), el("p", { class: "muted" }, p.disclaimer)));
   } else if (p.escalation) {
     const e = p.escalation;
-    box.replaceChildren(el("h3", {}, t("tNote")), actions, el("div", { class: "form note" }, el("p", { class: "muted" }, `For: ${e.for}`), el("h4", {}, "Question to ask"), el("p", { class: "big-q" }, e.question_for_the_expert),
+    box.replaceChildren(el("h3", {}, t("tNote")), el("p", { class: "muted" }, t("noteLang")), actions, el("div", { class: "form note" }, el("p", { class: "muted" }, `For: ${e.for}`), el("h4", {}, "Question to ask"), el("p", { class: "big-q" }, e.question_for_the_expert),
       el("h4", {}, "Why this needs a person"), el("ul", {}, e.why_escalated.map((x) => el("li", {}, cap(x)))), el("h4", {}, "What the shopkeeper confirmed"), el("ul", {}, Object.values(e.what_we_know).map((x) => el("li", {}, cap(x)))),
       el("p", { class: "muted", style: "margin-top:14px" }, e.do_not)));
-  } else if (p.next_steps) box.replaceChildren(el("h3", {}, t("tForm")), el("div", { class: "form note" }, el("p", {}, "No form is needed now."), el("ul", {}, p.next_steps.map((x) => el("li", {}, x)))));
+  } else if (p.next_steps) box.replaceChildren(el("h3", {}, t("tForm")), el("div", { class: "form note" }, el("p", {}, t("noForm")), ui === "hi" ? null : el("ul", {}, p.next_steps.map((x) => el("li", {}, x)))));
   else box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formEmpty")), art(papersArt()));
 }
 async function share(btn, sid) {
@@ -238,8 +252,7 @@ async function share(btn, sid) {
 }
 
 
-const YESNO = ["inter_state", "ecommerce", "ecom_intra_only", "notified_goods", "previous_gstin", "other_reg_same_state", "aadhaar_ok", "agreement", "papers"];
-/** Yes/no questions get big buttons; open questions get the text box. The keyboard button switches. */
+/** Buttons for the answers that fit the question. The engine says which ones: Yes and No only come with a yes/no question. */
 function drawQuick(s) {
   const pending = Object.keys(s.pending).length, settled = !play && !pending && !s.rechecking && s.phase === "done" && s.decision && s.decision.status === "AMBIGUOUS";
   if (settled && !typing) {   // nothing was asked, so there is nothing to say yes or no to
@@ -247,20 +260,21 @@ function drawQuick(s) {
     $("#quick").replaceChildren(el("button", { class: "note", onclick: () => openTab("form") }, t("seeNote")), el("button", { class: "change", onclick: pickAnswer }, t("change")));
     return;
   }
-  const yn = !play && !settled && (pending || YESNO.includes(s.asked)), hi = s.lang === "hi";
-  $("#quick").replaceChildren(...(yn ? [...[["haan", "yes"], ["nahi", "no"], ...(pending ? [] : [["pata nahi", "dunno"]])].map(([h, k]) =>
-    el("button", { class: k, onclick: () => send(hi ? h : T[k][0], "typed", null, t(k)) }, t(k))), el("button", { class: "keys", id: "keys", "aria-label": t("useType"), "aria-expanded": String(typing), onclick: () => { if (typing) { typing = false; drawQuick(last.session); } else showType(); } }, icon("keys"))] : []));
+  const list = play || settled ? [] : s.choices, yn = list.some((c) => c.kind === "yes");
+  $("#quick").classList.toggle("many", list.length > 4); $("#quick").classList.toggle("chips", list.length > 0 && !yn); $("#quick").scrollLeft = 0;
+  $("#quick").replaceChildren(...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
+    ...(yn ? [el("button", { class: "keys", id: "keys", "aria-label": t("useType"), "aria-expanded": String(typing), onclick: () => { if (typing) { typing = false; drawQuick(last.session); } else showType(); } }, icon("keys"))] : []));
   $("#typebar").hidden = !!play || !(typing || !yn);
 }
 /** "Change an answer": the confirmed answers, the undecided one first. The engine then asks that question again. */
 function pickAnswer() {
   const s = last.session, rows = s.fact_rows.filter((r) => r.can_change).sort((a, b) => (b.fact === s.asked) - (a.fact === s.asked));
-  openSheet(el("h3", {}, t("change")), el("p", { class: "muted" }, t("changeSub")), el("div", { class: "answers" }, rows.map((r) => el("button", { onclick: () => reask(r.fact) }, el("span", {}, r.name), el("b", {}, cap(ui === "hi" ? r.value_hi : r.value)), icon("arrow")))));
+  openSheet(el("h3", {}, t("change")), el("p", { class: "muted" }, t("changeSub")), el("div", { class: "answers" }, rows.map((r) => el("button", { onclick: () => reask(r.fact) }, el("span", {}, both(r, "name")), el("b", {}, cap(both(r, "value"))), icon("arrow")))));
 }
 async function reask(fact) {
   shut($("#sheet")); const me = run; if (tab !== "talk" && !wide.matches) openTab("talk");
   const r = await engine.call("ask_again", { sid: last.session.id, fact }); if (me !== run) return;
-  $("#chat").append(el("div", { class: "turn" })); draw(r); bubble("bot", r.say, r.say_en); talkFor(r.say); if (sound) speak(r.say);
+  $("#chat").append(el("div", { class: "turn" })); draw(r); bubble("bot", r.say_by); talkFor(r.say); if (sound) speak(r.say);
 }
 function draw(r) {
   last = r; const s = r.session;
@@ -274,18 +288,38 @@ function spoken(text, attrs) {
 }
 function dots(label) { return el("div", { class: "msg bot dots", role: "status", "aria-label": label || "Working it out" }, label ? el("p", {}, label) : null, el("i"), el("i"), el("i")); }
 const undot = () => document.querySelectorAll(".dots").forEach((n) => n.remove());
-function bubble(who, text, en, cites) {
-  const chat = $("#chat"), lang = /[\u0900-\u097f]/.test(text) ? "hi" : null; if (who === "me" || !chat.lastElementChild) chat.append(el("div", { class: "turn" }));
-  undot();
-  chat.lastElementChild.append(el("div", { class: `msg ${who}${Math.max(text.length, (en || "").length) > 220 ? " long" : ""}` }, who === "bot" ? spoken(text, { lang, class: "orig" }) : el("p", { lang }, text), en && en !== text ? (who === "bot" ? spoken(en, { class: "en", lang: "en" }) : el("p", { class: "en", lang: "en" }, en)) : null,
-    who === "bot" ? el("div", { class: "after" }, cites ? clauses(cites) : null, "speechSynthesis" in window ? el("button", { class: "say-again", onclick: () => speak(text) }, icon("sound"), t("again")) : null) : null));
-  follow();
+/** One message. `says` is what was typed or heard, or {en, hi} when we have it in both languages; only the picked language is shown. */
+function bubble(who, says, cites, caption) {
+  const chat = $("#chat"), now = () => (typeof says === "string" ? says : inUi([says.en, says.hi])), langOf = (x) => (/[\u0900-\u097f]/.test(x) ? "hi" : "en"); if (who === "me" || !chat.lastElementChild) chat.append(el("div", { class: "turn" }));
+  undot(); const text = now(), line = who === "bot" ? spoken(text, { lang: langOf(text), class: "orig" }) : el("p", { lang: langOf(text) }, text);
+  const n = el("div", { class: `msg ${who}${text.length > 220 ? " long" : ""}` }, line, caption && caption !== text ? el("p", { class: "en", lang: "en" }, caption) : null,
+    who === "bot" ? el("div", { class: "after" }, cites ? clauses(cites) : null, "speechSynthesis" in window ? el("button", { class: "say-again", onclick: () => speak(now()) }, icon("sound"), el("span", { "data-t": "again" }, t("again"))) : null) : null);
+  n.reword = (other) => { if (other) says = other; line.textContent = now(); line.lang = langOf(now()); };
+  chat.lastElementChild.append(n); follow(); return n;
 }
-/** Keep the newest exchange at the top of the talk area; older ones are a scroll away. */
+/** Show the newest message, but never scroll the start of a long reply out of sight. */
 function follow(jump) {
   requestAnimationFrame(() => { const p = $("#p-talk"), n = $("#chat").lastElementChild; if (!n || p.hidden) return;
-    const reply = n.querySelector(".bot:not(.dots)"), skip = reply && reply.offsetTop - n.offsetTop > p.clientHeight * .3 ? reply.offsetTop - n.offsetTop : 0;   // a long question must not hide its answer
-    n.style.minHeight = `${p.clientHeight + skip}px`; p.scrollTo({ top: n.offsetTop + skip - (skip ? 9 : 20), behavior: jump || calm.matches ? "auto" : "smooth" }); });
+    const reply = n.querySelector(".bot:not(.dots)") || n, top = reply.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - 14;
+    p.scrollTo({ top: Math.max(0, Math.min(p.scrollHeight - p.clientHeight, top)), behavior: jump || calm.matches ? "auto" : "smooth" }); });
+}
+
+// ------------------------------------------------------------------ the chat window slides up and down
+let sized = false;   // the person set the size, so leave it alone
+const LOW = 124;
+function chatSize(height, free) {
+  const stage = $("#stage"), top = $("#case").clientHeight * .6;
+  if (height === null) stage.style.height = ""; else stage.style.height = `${Math.round(Math.max(LOW, Math.min(top, height)))}px`;
+  stage.classList.toggle("sizing", !!free); stage.classList.toggle("low", height !== null && height < 200); $("#grab").setAttribute("aria-expanded", String(stage.classList.contains("low")));
+}
+function wireGrab() {
+  const g = $("#grab"), stage = $("#stage"); let from = null;
+  const done = () => { if (!from) return; const moved = from.moved, h = stage.offsetHeight; from = null; if (!moved) toggle(); else { chatSize(h < 160 ? LOW : h); sized = true; } setTimeout(() => follow(true), 320); };
+  const toggle = () => { sized = true; chatSize(stage.classList.contains("low") ? null : LOW); };
+  g.onpointerdown = (e) => { from = { y: e.clientY, h: stage.offsetHeight, moved: false }; g.setPointerCapture(e.pointerId); };
+  g.onpointermove = (e) => { if (!from) return; const d = e.clientY - from.y; if (Math.abs(d) > 5) from.moved = true; if (from.moved) chatSize(from.h + d, true); };
+  g.onpointerup = done; g.onpointercancel = done;
+  g.onkeydown = (e) => { const step = { ArrowUp: -60, ArrowDown: 60 }[e.key]; if (step) { e.preventDefault(); sized = true; chatSize(stage.offsetHeight + step); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } else return; setTimeout(() => follow(true), 320); };
 }
 
 // ------------------------------------------------------------------ talking
@@ -298,28 +332,29 @@ async function go(view, change) {
 }
 let run = 0;
 async function begin(lang) {
-  stopAll(); const me = ++run; last = null; tab = "talk"; askTotal = 0; before = {}; typing = false; crossed = 0;
+  stopAll(); const me = ++run; last = null; tab = "talk"; askTotal = 0; before = {}; typing = false; crossed = 0; sized = false; chatSize(null);
   await go("case", () => {
     $("#stage").dataset.s = $("#verdict").dataset.s = "INCOMPLETE"; $("#case").dataset.tab = "talk"; $("#verdict").replaceChildren(el("p", { class: "left" }, t("hello"))); $("#tabs").replaceChildren(); $("#quick").replaceChildren(); $("#typebar").hidden = true;
     for (const k of ["rules", "papers", "form"]) $(`#p-${k}`).hidden = true; $("#p-talk").hidden = false; cross(0); mood("thinking"); $("#chat").replaceChildren(el("div", { class: "turn" }, dots(about ? null : t("loading"))));
   });
   history.replaceState(null, "", play ? `#${play.id}` : location.pathname);
-  try { await engine.ready; } catch { undot(); bubble("bot", t("failed")); mood("idle"); return false; }
-  const r = await engine.call("start", { lang }); if (me !== run) return false;
-  draw(r); bubble("bot", r.say, r.say_en); talkFor(r.say); return true;
+  try { await engine.ready; } catch { undot(); bubble("bot", { en: T.failed[0], hi: T.failed[1] }); mood("idle"); return false; }
+  let r = await engine.call("start", { lang }); if (me !== run) return false;
+  if (ui !== lang) r = { ...r, session: (await engine.call("set_lang", { sid: r.session.id, lang: ui })).session, say: r.say_by[ui] };
+  draw(r); bubble("bot", r.say_by); talkFor(r.say); return true;
 }
 let hush = 0;
 function talkFor(text) { mood("speaking"); clearTimeout(hush); hush = setTimeout(() => { if ($("#stage").dataset.mood === "speaking" && !(window.speechSynthesis && speechSynthesis.speaking)) mood("idle"); }, Math.min(3600, 700 + text.length * 14)); }
-async function send(text, source = "typed", confidence = null, shown = null, en = null) {
+async function send(text, source = "typed", confidence = null, shown = null, caption = null, others = []) {
   if (!text.trim() || !last) return; const me = run, was = last.session, status = was.decision && was.decision.status, seen = was.impact && was.impact.t;
-  quiet(); typing = false; if (tab !== "talk" && !wide.matches && !play) openTab("talk"); $("#quick").replaceChildren(); bubble("me", shown || text, en); mood("thinking");
+  quiet(); typing = false; if (tab !== "talk" && !wide.matches && !play) openTab("talk"); $("#quick").replaceChildren(); const mine = bubble("me", shown || text, null, caption); mood("thinking"); if (!sized) chatSize(LOW);
   $("#chat").lastElementChild.append(dots());
   try {
-    const [r] = await Promise.all([engine.call("turn", { sid: was.id, text, source, confidence }), wait(play && play.fast ? 0 : 520)]); if (me !== run) return;
+    const [r] = await Promise.all([engine.call("turn", { sid: was.id, text, source, confidence, others }), wait(play && play.fast ? 0 : 520)]); if (me !== run) return;
     const s = r.session, now = s.decision && s.decision.status, moved = flipped(s);
-    draw(r); bubble("bot", r.say, r.say_en, r.citations); talkFor(r.say); if (sound) speak(r.say);
+    if (r.text !== text) mine.reword(r.text); draw(r); bubble("bot", r.say_by, r.citations); talkFor(r.say); if (sound) speak(r.say);
     if (now && now !== "INCOMPLETE" && (now !== status || (moved && moved.t !== seen && moved.status_from !== moved.status_to)) && !(play && play.fast)) { await wait(350); if (me === run) showReveal(s); }
-  } catch (e) { if (me !== run) return; undot(); mood("idle"); bubble("bot", ui === "hi" ? "कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।" : "Something went wrong. Please try again."); drawQuick(last.session); console.error(e); }
+  } catch (e) { if (me !== run) return; undot(); mood("idle"); bubble("bot", { en: T.error[0], hi: T.error[1] }); drawQuick(last.session); console.error(e); }
 }
 async function act(name, args) { const me = run, r = await engine.call(name, { sid: last.session.id, ...args }); if (me === run) draw({ ...last, session: r.session }); }
 
@@ -343,11 +378,11 @@ function listen() {
     openSheet(el("h3", {}, t("micHead")), el("blockquote", {}, el("p", {}, t("micNote"))), el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => { store.set("mic-ok", "1"); $("#sheet").close(); listen(); } }, t("ok")), el("button", { class: "btn alt", onclick: () => { $("#sheet").close(); showType(); } }, t("useType"))));
     return;
   }
-  quiet(); live(""); let final = "", conf = null, problem = null;
-  rec = new SR(); rec.lang = last.session.lang === "en" ? "en-IN" : "hi-IN"; rec.interimResults = true; rec.maxAlternatives = 1;
-  rec.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; conf = x[0].confidence || null; } else now += x[0].transcript; } hearing(true, final || now); };
+  quiet(); live(""); let final = "", conf = null, problem = null, others = [];
+  rec = new SR(); rec.lang = last.session.lang === "en" ? "en-IN" : "hi-IN"; rec.interimResults = true; rec.maxAlternatives = 4;
+  rec.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; conf = x[0].confidence || null; others = [...x].slice(1).map((o) => o.transcript); } else now += x[0].transcript; } hearing(true, final || now); };
   rec.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "no-speech": "heardNothing" }[e.error] || "heardNothing"; };
-  rec.onend = () => { micOff(); if (final) send(final, "voice", conf); else live(t(problem || "heardNothing")); };
+  rec.onend = () => { micOff(); if (final) send(final, "voice", conf, null, null, others); else live(t(problem || "heardNothing")); };
   try { rec.start(); } catch { micOff(); return; }
   buzz(15); mood("listening"); hearing(true); $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", "Stop listening");
 }
@@ -356,8 +391,8 @@ function showType() { typing = true; if (last) drawQuick(last.session); $("#text
 // ------------------------------------------------------------------ the five situations
 async function playDemo(d) {
   const me = play = { id: d.id, paused: false, fast: false }; stopSpeechOnly();
-  $("#talkControls").hidden = true; $("#playControls").hidden = false; $("#playPause use").setAttribute("href", "#i-pause"); $("#playTitle").textContent = d.title; $("#playBar").style.width = "0";
-  if (!await begin("hi")) { if (play === me) endDemo(); return; } if (play !== me) return;
+  $("#talkControls").hidden = true; $("#playControls").hidden = false; $("#playPause use").setAttribute("href", "#i-pause"); $("#playTitle").textContent = both(d, "title"); $("#playBar").style.width = "0";
+  if (!await begin(ui)) { if (play === me) endDemo(); return; } if (play !== me) return;
   const pace = async (ms) => { let n = 0; while (play === me && (me.paused || (!me.fast && n < ms))) { await wait(60); if (!me.paused) n += 60; } };
   await pace(1900);
   for (const [i, x] of d.turns.entries()) {
@@ -373,11 +408,21 @@ function endDemo() { play = null; $("#playControls").hidden = true; $("#talkCont
 function stopSpeechOnly() { quiet(); if (rec) { rec.onend = null; rec.abort(); micOff(); } live(""); }
 function stopAll() { stopSpeechOnly(); if (!play) endDemo(); }
 
+/** Only on a server with a language model: nothing goes to it before the person agrees. The public demo has none. */
+async function askCloud() {
+  if (!about || !about.llm) return; let yes = store.get("cloud-ok");
+  if (!yes) yes = await new Promise((pick) => { const done = (v) => { store.set("cloud-ok", v); $("#sheet").close(); pick(v); };
+    openSheet(el("h3", {}, t("cloudHead")), el("blockquote", {}, el("p", {}, t("cloudNote"))), el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => done("yes") }, t("cloudYes")), el("button", { class: "btn alt", onclick: () => done("no") }, t("cloudNo"))));
+    $("#sheet").addEventListener("close", () => pick("no"), { once: true }); });
+  if (yes === "yes" && last) await engine.call("set_consent", { sid: last.session.id, cloud_llm: true });
+}
+
 // ------------------------------------------------------------------ wiring
+wireGrab();
 $("#picture").append(art(shop())); $("#guide").append(art(munim())); $("#crossing").append(art(bridge()));
-document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => { ui = b.dataset.ui; store.set("ui", ui); words(); }; });
-$("#heroMic").onclick = async () => { play = null; buzz(12); if (await begin(ui)) listen(); };
-$("#heroType").onclick = async () => { play = null; if (await begin(ui)) showType(); };
+document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => setLanguage(b.dataset.ui); });
+$("#heroMic").onclick = async () => { play = null; buzz(12); if (await begin(ui)) { await askCloud(); listen(); } };
+$("#heroType").onclick = async () => { play = null; if (await begin(ui)) { await askCloud(); showType(); } };
 $("#watch").onclick = async () => { try { await engine.ready; if (!about) about = await engine.call("about"); playDemo(about.demos[0]); } catch { $("#engineLine").textContent = t("failed"); } };
 $("#mic").onclick = listen;
 $("#sound").onclick = () => { sound = !sound; $("#sound use").setAttribute("href", sound ? "#i-sound" : "#i-mute"); if (!sound) quiet(); $("#sound").setAttribute("aria-label", sound ? "Turn spoken replies off" : "Turn spoken replies on"); };

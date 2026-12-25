@@ -30,9 +30,14 @@ def money(v: float | None, lang: str) -> str:
     return f"₹{s}"
 
 
-STATE_HI = {"uttar pradesh": "उत्तर प्रदेश", "bihar": "बिहार", "maharashtra": "महाराष्ट्र", "telangana": "तेलंगाना",
-            "madhya pradesh": "मध्य प्रदेश", "rajasthan": "राजस्थान", "delhi": "दिल्ली", "gujarat": "गुजरात",
-            "manipur": "मणिपुर", "tripura": "त्रिपुरा", "uttarakhand": "उत्तराखंड", "jharkhand": "झारखंड"}
+STATE_HI = {"andhra pradesh": "आंध्र प्रदेश", "arunachal pradesh": "अरुणाचल प्रदेश", "assam": "असम", "bihar": "बिहार", "chhattisgarh": "छत्तीसगढ़",
+            "goa": "गोवा", "gujarat": "गुजरात", "haryana": "हरियाणा", "himachal pradesh": "हिमाचल प्रदेश", "jharkhand": "झारखंड",
+            "karnataka": "कर्नाटक", "kerala": "केरल", "madhya pradesh": "मध्य प्रदेश", "maharashtra": "महाराष्ट्र", "manipur": "मणिपुर",
+            "meghalaya": "मेघालय", "mizoram": "मिज़ोरम", "nagaland": "नागालैंड", "odisha": "ओडिशा", "punjab": "पंजाब", "rajasthan": "राजस्थान",
+            "sikkim": "सिक्किम", "tamil nadu": "तमिलनाडु", "telangana": "तेलंगाना", "tripura": "त्रिपुरा", "uttar pradesh": "उत्तर प्रदेश",
+            "uttarakhand": "उत्तराखंड", "west bengal": "पश्चिम बंगाल", "delhi": "दिल्ली", "jammu and kashmir": "जम्मू और कश्मीर", "ladakh": "लद्दाख",
+            "puducherry": "पुडुचेरी", "chandigarh": "चंडीगढ़", "andaman and nicobar islands": "अंडमान और निकोबार", "lakshadweep": "लक्षद्वीप",
+            "dadra and nagar haveli and daman and diu": "दादरा नगर हवेली और दमन दीव"}
 
 
 def state_name(s: str | None, lang: str) -> str:
@@ -186,6 +191,7 @@ T: dict[str, dict[str, str]] = {
                               "hi": "यह खास मामला है (मेला, आयात/निर्यात या रिवर्स चार्ज)"},
     "esc_previous_gstin": {"en": "this PAN had a GST number before, and only the officer or a CA can say whether to apply fresh or get the old one revoked",
                            "hi": "इस PAN पर पहले GST नंबर था, और नया आवेदन करें या पुराना वापस कराएँ, यह अधिकारी या CA ही बता सकते हैं"},
+    "esc_cooked_food": {"en": "selling cooked food has its own limit and its own composition rules, which I don't decide", "hi": "पका खाना बेचने की सीमा और कंपोजीशन के नियम अलग हैं, जिनका फ़ैसला मैं नहीं करता"},
     "esc_human_request": {"en": "you asked to speak to a person", "hi": "आपने किसी इंसान से बात करनी चाही"},
     "esc_ecommerce_unknown": {"en": "it is not known whether online orders go to other States", "hi": "यह पता नहीं कि ऑनलाइन ऑर्डर दूसरे राज्यों में जाते हैं या नहीं"},
     "esc_ambiguous": {"en": "the rule can be read two ways for your shop", "hi": "आपकी दुकान पर नियम दो तरह से पढ़ा जा सकता है"},
@@ -198,6 +204,39 @@ T: dict[str, dict[str, str]] = {
                     "hi": "मैं आपके लिए कुछ भी फाइल या सबमिट नहीं कर सकता। मैं आपका पैक तैयार करता हूँ; आवेदन आप खुद gst.gov.in पर, या GST सुविधा केंद्र या CA के ज़रिये करें।"},
     "refuse_approval": {"en": "I can't promise approval. A GST officer decides, usually within 7 working days, or 30 days if a physical check is needed. A complete, correct application is the best you can do.",
                         "hi": "मैं मंज़ूरी का वादा नहीं कर सकता। फ़ैसला GST अधिकारी करते हैं, आमतौर पर 7 कार्य दिवस में, या जाँच हो तो 30 दिन में। सही और पूरा आवेदन ही सबसे अच्छा तरीका है।"},
+    # conversation: said before or after the question, never instead of it
+    "ack_0": {"en": "Got it.", "hi": "ठीक है।"},
+    "ack_1": {"en": "Thanks.", "hi": "समझ गया।"},
+    "ack_2": {"en": "Okay, noted.", "hi": "अच्छा, लिख लिया।"},
+    "hello": {"en": "Hello! I can tell you whether your shop needs GST registration.", "hi": "नमस्ते! मैं बता सकता हूँ कि आपकी दुकान को GST रजिस्ट्रेशन चाहिए या नहीं।"},
+    "welcome": {"en": "You're welcome.", "hi": "आपका स्वागत है।"},
+    "anything_else": {"en": "Ask me anything else about GST registration, or tell me if something changes.", "hi": "GST रजिस्ट्रेशन के बारे में और कुछ पूछना हो तो पूछिए, या कोई बात बदले तो बताइए।"},
+    "who": {"en": "I'm Vaani Setu, a computer guide for GST registration. I ask a few questions, check fixed government rules and show the source. I'm not a CA and I don't file anything.",
+            "hi": "मैं वाणी सेतु हूँ, GST रजिस्ट्रेशन का एक कंप्यूटर गाइड। मैं कुछ सवाल पूछता हूँ, तय सरकारी नियम जाँचता हूँ और स्रोत दिखाता हूँ। मैं CA नहीं हूँ और कुछ फाइल नहीं करता।"},
+    "bye": {"en": "All right. Your answers stay on this screen until you close it.", "hi": "ठीक है। यह पन्ना बंद करने तक आपके जवाब यहीं रहेंगे।"},
+    "off_topic": {"en": "I can only help with GST registration for a shop. You can ask me about the limit, the papers, the fee, how long it takes, penalties, returns or composition.",
+                  "hi": "मैं सिर्फ़ दुकान के GST रजिस्ट्रेशन में मदद कर सकता हूँ। आप सीमा, कागज़, फ़ीस, कितने दिन लगेंगे, पेनल्टी, रिटर्न या कंपोजीशन के बारे में पूछ सकते हैं।"},
+    "abroad": {"en": "GST registration here is for shops in India, so I need an Indian State.", "hi": "यह GST रजिस्ट्रेशन भारत की दुकानों के लिए है, इसलिए मुझे भारत का राज्य चाहिए।"},
+    "heard_but": {"en": "I heard \"{words}\", but I couldn't use it as an answer.", "hi": "मैंने \"{words}\" सुना, पर इससे जवाब नहीं समझ पाया।"},
+    "not_clear": {"en": "I didn't quite follow that.", "hi": "यह मैं ठीक से समझ नहीं पाया।"},
+    "clarify_kind": {"en": "So you buy and sell goods. Do you also earn from paid work, like repairs, tailoring or recharges?",
+                     "hi": "यानी आप सामान खरीदकर बेचते हैं। क्या आप साथ में कोई काम करके भी कमाते हैं, जैसे रिपेयर, सिलाई या रिचार्ज?"},
+    "limit_here": {"en": "For your shop in {state}, the limit is {limit} a year.", "hi": "{state} में आपकी दुकान के लिए सीमा साल के {limit} है।"},
+    "help_state": {"en": "Tell me the State, like Bihar or Maharashtra, or just your city. You can also tap one below.",
+                   "hi": "राज्य का नाम बताइए, जैसे बिहार या महाराष्ट्र, या सिर्फ़ शहर का नाम। नीचे से चुन भी सकते हैं।"},
+    "help_supply_kind": {"en": "If you sell things like groceries or clothes, say goods. If you're paid for work like repairs or a salon, say services. If you do both, say both.",
+                         "hi": "अगर आप किराना या कपड़े जैसी चीज़ें बेचते हैं तो 'सामान' बोलिए। रिपेयर या सैलून जैसे काम का पैसा लेते हैं तो 'सेवा'। दोनों करते हैं तो 'दोनों'।"},
+    "help_service_income": {"en": "A rough yearly figure is enough. For example, ₹5,000 a month from repairs is about ₹60,000 a year. How much is it for you?",
+                            "hi": "साल का मोटा अंदाज़ा काफ़ी है। जैसे रिपेयर से महीने के ₹5,000 यानी साल के लगभग ₹60,000। आपकी कितनी है?"},
+    "help_ecommerce": {"en": "Say yes if you take orders on Amazon, Flipkart, Meesho or a similar app. Say no if customers only come to the shop or call you.",
+                       "hi": "अगर Amazon, Flipkart, Meesho या ऐसे किसी ऐप पर ऑर्डर लेते हैं तो 'हाँ' बोलिए। अगर ग्राहक सिर्फ़ दुकान पर आते हैं या फ़ोन करते हैं तो 'नहीं'।"},
+    "help_ecom_intra_only": {"en": "Open your seller dashboard and look at the delivery addresses. If every one is in your own State, say yes. If any is in another State, say no.",
+                             "hi": "अपने सेलर डैशबोर्ड में डिलीवरी के पते देखिए। सारे पते आपके राज्य के हैं तो 'हाँ' बोलिए। एक भी दूसरे राज्य का है तो 'नहीं'।"},
+    "help_notified_goods": {"en": "These items have a lower limit, so I have to ask. Do you keep ice cream, pan masala, cigarettes, gutka or other tobacco in the shop? Yes or no?",
+                            "hi": "इन चीज़ों की सीमा कम है, इसलिए पूछना ज़रूरी है। क्या दुकान में आइसक्रीम, पान मसाला, सिगरेट, गुटखा या तंबाकू रखते हैं? हाँ या नहीं?"},
+    "help_other_reg_same_state": {"en": "Look at your papers for a 15-character GST number for this State. If you never took one, say no.",
+                                  "hi": "अपने कागज़ों में इसी राज्य का 15 अक्षर वाला GST नंबर देखिए। कभी नहीं लिया तो 'नहीं' बोलिए।"},
+    "help_docs": {"en": "First tell me about the shop: is it your own, rented, or a family member's?", "hi": "पहले दुकान के बारे में बताइए: अपनी है, किराये की है, या परिवार के किसी सदस्य की?"},
     "answer": {"en": "{text} (Source: {cite})", "hi": "{text} (स्रोत: {cite})"},
     "no_answer": {"en": "I don't have an official source for that, so I won't guess. A CA or the GST help desk (1800-103-4786) can answer it.",
                   "hi": "इसका मेरे पास कोई सरकारी स्रोत नहीं है, इसलिए मैं अंदाज़ा नहीं लगाऊँगा। CA या GST हेल्पडेस्क (1800-103-4786) बता सकते हैं।"},
@@ -274,7 +313,7 @@ REASON_HI = [
 def reasons(items: list[str], lang: str) -> str:
     """The rules engine's reasons, in the person's language."""
     if lang != "en":
-        items = [next((hi for start, hi in REASON_HI if r.startswith(start)), r) for r in items]
+        items = [next((hi for start, hi in REASON_HI if r.lower().startswith(start.lower())), r) for r in items]
     return "; ".join(items)
 
 

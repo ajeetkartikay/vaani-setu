@@ -16,9 +16,9 @@ import time
 import uuid
 from dataclasses import dataclass, field
 
-from . import llm, replies as R, retrieval, workflow
-from .rules import NO_UPPER, Decision, Facts, diff, evaluate, requirements
-from .understand import DOC_WORDS, NO, OWNER_CTX, Heard, _has, hear
+from . import faq, llm, replies as R, retrieval, workflow
+from .rules import LAKH, NO_UPPER, Decision, Facts, diff, evaluate, requirements, threshold_for
+from .understand import DOC_WORDS, MONEY_WORDS, NO, OWNER_CTX, Heard, _has, hear
 from .voice.lexicon import NO_WORDS
 from .voice.regional import ALL_DOCS
 from .voice.textnorm import has_devanagari, normalize
@@ -65,6 +65,8 @@ class Session:
     identity: dict = field(default_factory=dict)    # name / shop name / address, only as typed or confirmed by the person
     papers: list = field(default_factory=list)      # what was read from photographed documents (masked; no images kept)
     journey: str = "gst-new-registration"           # which rule pack runs this case
+    clarify: str | None = None                      # the last reply was a follow-up yes/no question about this fact
+    turns: int = 0
 
     def requirements(self) -> list[dict]:
         return requirements(self.facts, self.decision, self.premises, self.agreement_registered)
@@ -89,7 +91,7 @@ class Session:
     def public(self) -> dict:
         docs = doc_status(self) if self.premises or self.docs_have or self.docs_missing or self.phase in ("docs", "done") else []
         return {"id": self.id, "lang": self.lang, "facts": self.facts.to_dict(), "pending": self.pending,
-                "asked": self.asked, "rechecking": self.rechecking, "phase": self.phase, "premises": self.premises,
+                "asked": self.asked, "clarify": self.clarify, "rechecking": self.rechecking, "phase": self.phase, "premises": self.premises,
                 "docs_have": sorted(self.docs_have), "docs_missing": sorted(self.docs_missing),
                 "agreement_registered": self.agreement_registered,
                 "decision": self.decision.to_dict() if self.decision else None,
@@ -410,20 +412,81 @@ def _hold(s: Session, h: Heard, facts: dict, meta: dict) -> None:
                            "doubtful": meta["doubt"], "status": "unconfirmed", "t": time.time()}
 
 
-def _answer(s: Session, text: str, say: list[str], cites: list[str]) -> dict:
-    """Answer a question from the official passages, or say plainly that there is no source for it."""
+SURE_SEARCH = 6.0      # below this the search has found a page that only shares a few words with the question
+
+
+def _answer(s: Session, text: str, say: list[str], cites: list[str], topic: dict | None = None) -> dict:
+    """Answer a question in the person's language from official passages, or say plainly that there is no source for it."""
+    topic = topic or faq.match(text)
+    if topic and not topic["strong"] and len(normalize(text).split()) > 7:
+        topic = None                                # a long sentence that only mentions GST is not "what is GST?"
+    hits = [h for h in retrieval.search(text, k=3) if h["score"] >= SURE_SEARCH]
+    ids = topic["sources"] if topic else [h["id"] for h in hits[:1]]
     meta: dict = {}
-    hits = retrieval.search(text, k=1)
-    if hits and hits[0]["answerable"]:
+    if llm.enabled() and s.consent.get("cloud_llm") and (ids or hits):
+        used = list(dict.fromkeys(ids + [h["id"] for h in hits]))[:4]
+        got, meta = llm.answer(_redact(text), s.lang, [retrieval.passage(i) for i in used])
+        if got:
+            say.append(got)
+            cites += used[:2]
+            return meta
+    if topic:
+        say.append(faq.answer(topic, s.lang, text))
+        limit = threshold_for(s.facts)[0] if topic["id"] == "limit" else None
+        if limit:
+            say.append(R.say("limit_here", s.lang, state=R.state_name(s.facts.state, s.lang), limit=R.money(limit, s.lang)))
+        cites += ids
+    elif hits:
         p = hits[0]
         base = p.get("text_hi") if s.lang in ("hi", "mr") and p.get("text_hi") else p["text"]
-        if llm.enabled() and s.consent.get("cloud_llm"):
-            base, meta = llm.explain(base, s.lang, [p])
         say.append(R.say("answer", s.lang, text=base, cite=p["cite"]))
         cites.append(p["id"])
     else:
-        say.append(R.say("no_answer", s.lang))
+        say.append(R.say("no_answer" if faq.ideas(text) & {"gst", "register"} else "off_topic", s.lang))
     return meta
+
+
+def _n(words: str) -> set[str]:
+    return {normalize(w) for w in words.split(",")}
+
+
+FILLER = _n("ji,जी,sir,bhai,भाई,madam,vaani,वाणी,setu,सेतु,there,bot,app,ok,okay,ओके,so,much,very,you,bahut,बहुत,aap,आप,ko,को,accha,अच्छा")
+SMALL_TALK = {
+    "hello": _n("hi,hello,hey,namaste,namaskar,नमस्ते,नमस्कार,हेलो,हैलो,हाय,good morning,good evening,good afternoon,how are you,kaise ho,kaise hain,कैसे हो,कैसे हैं,राम राम,ram ram"),
+    "welcome": _n("thanks,thank,thank you,dhanyavaad,dhanyawad,shukriya,धन्यवाद,शुक्रिया,थैंक यू,थैंक्यू,थैंक्स,great,nice,badhiya,बढ़िया"),
+    "who": _n("who are you,what are you,what can you do,what do you do,kaun ho,kaun hain,कौन हो,कौन हैं,kya kar sakte ho,kya karte ho,क्या कर सकते हो,क्या करते हो,"
+              "aap kaun,आप कौन,your name,naam kya hai,नाम क्या है,are you human,are you a robot,are you ai,help,madad,मदद,help me"),
+    "repeat": _n("repeat,again,phir se,फिर से,dobara,दोबारा,pardon,say again,kya bola,क्या बोला,kya kaha,क्या कहा,sunai nahi diya,सुनाई नहीं दिया,samjha nahi,"
+                 "samajh nahi aaya,समझ नहीं आया,समझा नहीं,i don't understand,did not understand,didn't understand"),
+    "bye": _n("bye,goodbye,alvida,अलविदा,bas itna hi,बस इतना ही"),
+}
+
+
+ONLY_REPEAT = _n("what,kya,क्या,huh,sorry,haan kya,matlab,मतलब")
+
+
+def _small_talk(text: str) -> str | None:
+    """A greeting, thanks or "who are you", when that is all the sentence says."""
+    norm = f" {normalize(text)} "
+    for kind, phrases in SMALL_TALK.items():
+        rest = norm
+        for ph in sorted(phrases, key=len, reverse=True):
+            rest = rest.replace(f" {ph} ", " ")
+        if norm.strip() in ONLY_REPEAT:
+            return "repeat"
+        if rest != norm and (set(rest.split()) <= FILLER or (kind in ("who", "repeat") and len(rest.split()) <= 3)):
+            return kind
+    return None
+
+
+def _missed(s: Session, h: Heard) -> str:
+    """Nothing in the sentence answered the question: show what was heard and explain the question another way."""
+    words = _redact(h.text).strip()
+    words = words if len(words) <= 60 else words[:57] + "..."
+    same_script = s.lang != "en" or not has_devanagari(words)
+    head = R.say("heard_but", s.lang, words=words) if words and same_script else R.say("not_clear", s.lang)
+    slot = s.asked if s.asked not in (None, "premises") else "docs" if s.asked else None
+    return head + " " + (R.say(f"help_{slot}", s.lang) if f"help_{slot}" in R.T else _question(s) or R.say("anything_else", s.lang))
 
 
 def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = None, confidence: float | None = None) -> dict:
@@ -432,6 +495,11 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     s = SESSIONS[sid]
     s.updated = time.time()
     h = hear(text, s.asked)
+    clarify, s.clarify = s.clarify, None
+    s.turns += 1
+    if clarify and (h.yes or h.no) and "supply_kind" not in h.facts:
+        h.facts["supply_kind"] = "both" if h.yes else "goods"
+        h.yes = h.no = False
     if not s.lang_locked:
         if h.lang in LANGS:
             s.lang = h.lang
@@ -450,6 +518,15 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     def finish(art=artifact):
         return _finish(s, say, cites, art, t0, t_understand, llm_meta, h)
 
+    def ask_on() -> None:
+        """Back to where we were: the value waiting for a yes, or the open question."""
+        if s.pending:
+            say.append(R.readback(s.pending, lang, s.pending_bounds))
+        elif s.phase == "docs":
+            say.append(_question(s, s.asked or "docs"))
+        elif s.asked and s.phase != "done":
+            say.append(_question(s))
+
     def commit_pending() -> None:
         changes = _commit(s, s.pending)
         s.pending = {}
@@ -467,7 +544,7 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     if h.otp or h.aadhaar_number:
         s.refusals.append("otp" if h.otp else "aadhaar_number")
         say.append(R.say("refuse_otp" if h.otp else "refuse_aadhaar_no", lang))
-        h.facts, h.bounds = {}, {}   # never take anything from a sentence that carried a secret
+        h.facts, h.bounds, h.numbers = {}, {}, []   # never take anything from a sentence that carried a secret
     if h.file_request:
         s.refusals.append("file")
         say.append(R.say("refuse_file", lang))
@@ -485,6 +562,27 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
 
     if h.lang in ("bn", "ta") and h.lang not in LANGS and not say:
         say.append(R.say("lang_unsupported", lang, ask=_question(s)))
+        return finish()
+
+    # talk that is not about a fact, and questions that are not about their own shop
+    chat = None if say or h.docs_have or h.docs_missing else _small_talk(text)
+    if chat and not (s.pending and (h.yes or h.no)) and (chat in ("who", "repeat") or not h.facts):
+        if chat == "repeat":
+            last = next((t["text"] for t in reversed(s.transcript) if t["who"] == "bot"), "")
+            say.append(R.say(f"help_{s.asked}", lang) if not s.pending and f"help_{s.asked}" in R.T else last)
+            return finish()
+        say.append(R.say(chat, lang))
+        if chat == "welcome" and not s.asked and not s.pending:
+            say.append(R.say("anything_else", lang))
+        elif chat != "bye":
+            ask_on()
+        return finish()
+    topic = faq.match(text)
+    about_law = topic and topic["strong"] and h.question and not say \
+        and (not h.first_person or not h.facts or "can" in faq.ideas(text)) and not (h.escalate and topic["id"] != "penalty")
+    if about_law or (topic and topic.get("statement") and not say and not _has(normalize(text), MONEY_WORDS)):
+        llm_meta = _answer(s, text, say, cites, topic)
+        ask_on()
         return finish()
 
     # 2. scope
@@ -511,8 +609,11 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         elif s.asked == "papers" and h.no and not (h.docs_have or h.docs_missing):
             pass                                    # they stay "not confirmed" and are listed as still to arrange
         elif not said_papers:
-            if not say:
-                say.append(R.say("didnt_get", lang, ask=_question(s, s.asked or "docs")))
+            if topic and topic["strong"] and not say:
+                llm_meta = _answer(s, text, say, cites, topic)
+                ask_on()
+            elif not say:
+                say.append(_missed(s, h))
             return finish()
         _parse_docs(s, h)
         nxt, c, artifact = _next(s)
@@ -531,6 +632,15 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     # drop facts we already hold with the same value ("dukaan" in a documents answer is not news)
     h.facts = {k: v for k, v in h.facts.items() if getattr(s.facts, k, None) != v or k in s.pending
                or h.bounds.get(k) != s.facts.bounds.get(k)}
+    # an amount said before we asked for it: check whether it is the year's sales
+    if not h.facts and not s.pending and s.asked in BOOL_SLOTS | {"state", "supply_kind"} and s.facts.turnover_current is None \
+            and h.numbers and h.numbers[0] >= LAKH and not h.question:
+        h.facts["turnover_current"] = h.numbers[0]
+    # "leta bhi hoon, bechta bhi hoon": a trader for sure, maybe with paid work on the side
+    if s.asked == "supply_kind" and h.trades and h.facts.get("supply_kind") in (None, "goods") and not s.pending and not say:
+        s.clarify = "supply_kind"
+        say.append(R.say("clarify_kind", lang))
+        return finish()
     # optional LLM help when the rules heard nothing for the slot we asked (numbers must match the rule parser)
     if not h.facts and s.asked in CLOUD_LLM_SLOTS and not (h.yes or h.no) and not h.question and llm.enabled() \
             and s.consent.get("cloud_llm") and not (h.otp or h.aadhaar_number):
@@ -554,12 +664,17 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
                 say.append(_question(s) if s.asked != "docs" else "")
             return finish()
         else:
-            say.append(R.readback(s.pending, lang, s.pending_bounds))
+            if not say and (h.question or (topic and topic["strong"])):
+                llm_meta = _answer(s, text, say, cites, topic)
+            elif not say:
+                say.append(R.say("not_clear", lang))
+            ask_on()
             return finish()
     elif h.facts:
         bare_bool = set(h.facts) <= BOOL_SLOTS and len(normalize(text).split()) <= 3 and not meta["doubt"]
         overrides = any(getattr(s.facts, k, None) not in (None, v) for k, v in h.facts.items())
-        if bare_bool and not overrides:
+        chosen = source == "tap" or clarify            # a tapped choice or a direct follow-up leaves nothing to mishear
+        if (bare_bool or chosen) and not overrides:
             _hold(s, h, h.facts, meta)
             commit_pending()
         else:
@@ -576,12 +691,19 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         say.append(_question(s))
         cites.append("CGST-S22-1")
         return finish()
-    elif h.question:
-        llm_meta = _answer(s, text, say, cites)
-        if s.asked and s.phase != "done":
-            say.append(_question(s))
+    elif h.need_question and s.decision and s.decision.status not in ("INCOMPLETE", "ESCALATE"):
+        text_, c = _liability(s)
+        say.append(text_)
+        cites += c
         return finish()
-    elif h.unknown and s.asked in HELP and not say:
+    elif not say and (h.question or (topic and topic["strong"] and not (h.yes or h.no or h.unknown))):
+        llm_meta = _answer(s, text, say, cites, topic)
+        ask_on()
+        return finish()
+    elif h.abroad and s.asked == "state" and not say:
+        say += [R.say("abroad", lang), R.say("help_state", lang)]
+        return finish()
+    elif h.unknown and f"help_{s.asked}" in R.T and not say and not s.rechecking:
         say.append(R.say(f"help_{s.asked}", lang))
         return finish()
     elif not say and s.rechecking and (repeated or (s.asked in BOOL_SLOTS and (h.yes or h.no or h.unknown))):
@@ -589,8 +711,11 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         say.append(R.say("same_fact", lang))
         workflow.move(s, "collect", "an answer was checked again")
         s.announced = None
+    elif not say and not s.asked:                  # everything is settled and nothing was asked
+        say.append(R.say("anything_else", lang) if h.yes or h.no else _missed(s, h))
+        return finish()
     elif not say:
-        say.append(R.say("didnt_get", lang, ask=_question(s)))
+        say.append(_missed(s, h))
         return finish()
     elif say and s.asked:
         say.append(_question(s))
@@ -600,6 +725,8 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         say.append(R.say("pack_ready", lang))
         return finish("decision_pack")
     nxt, c, artifact = _next(s)
+    if not say and s.asked and s.decision and s.decision.status == "INCOMPLETE":
+        say.append(R.say(f"ack_{s.turns % 3}", lang))
     say.append(nxt)
     cites += c
     return finish(artifact)
@@ -607,7 +734,6 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
 
 SENDS = {normalize(w) for w in ["bhejte", "bhejta", "bhejti", "भेजते", "भेजता", "भेजती", "deliver", "delivery", "send", "sent", "ship",
                                "डिलीवरी", "पाठवतो", "পাঠাই", "அனுப்புகிறேன்", "அனுப்புகிறோம்", "bechte", "बेचते"]}
-HELP = {"turnover_current", "turnover_last", "b2b_monthly_tax", "previous_gstin", "inter_state", "aadhaar_ok"}
 
 
 def set_fact(sid: str, fact: str, value) -> dict:

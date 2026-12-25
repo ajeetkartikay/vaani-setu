@@ -652,6 +652,257 @@
         "on": "2026-12-25",
         "note": "Read from a full copy of the circular on another site."
       }
+    },
+    {
+      "id": "CGST-S122",
+      "title": "CGST Act, section 122(1): penalty for not registering",
+      "cite": "CGST Act 2017, s.122(1)",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter19/section122_v1.00.html",
+      "text": "A person who is liable to be registered but fails to obtain registration is liable to a penalty of ten thousand rupees or an amount equal to the tax evaded, whichever is higher. The tax itself remains payable.",
+      "keywords": [
+        "penalty",
+        "fine",
+        "late",
+        "jurmana",
+        "not registered"
+      ],
+      "text_hi": "जिसे रजिस्ट्रेशन लेना ज़रूरी था और उसने नहीं लिया, उस पर ₹10,000 या बचाए गए टैक्स के बराबर, जो ज़्यादा हो, पेनल्टी लग सकती है। टैक्स अलग से देना होता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 122(1) on the CBIC tax information portal."
+      }
+    },
+    {
+      "id": "CGST-S32",
+      "title": "CGST Act, section 32: only a registered person may collect GST",
+      "cite": "CGST Act 2017, s.32(1)",
+      "url": "https://www.knowyourgst.com/gstlaw/cgst-act/32-prohibition-of-unauthorised-collection-of-tax-32/",
+      "text": "A person who is not registered shall not collect any amount as GST from a customer.",
+      "keywords": [
+        "collect tax",
+        "charge gst",
+        "customer",
+        "bill"
+      ],
+      "text_hi": "जिसके पास GST रजिस्ट्रेशन नहीं है, वह ग्राहक से GST के नाम पर कोई पैसा नहीं ले सकता।",
+      "verification": {
+        "state": "to_confirm",
+        "on": "2026-12-25",
+        "note": "Read in a public copy of section 32. The official Act is on the CBIC portal."
+      }
+    },
+    {
+      "id": "CGST-S31",
+      "title": "CGST Act, section 31: bills",
+      "cite": "CGST Act 2017, s.31(3)",
+      "url": "https://www.knowyourgst.com/gstlaw/the-central-goods-and-services-tax-act-2017/31-tax-invoice-31/",
+      "text": "A registered person issues a tax invoice for taxable sales. He may choose not to issue one when the sale is below two hundred rupees, subject to conditions. A composition taxpayer issues a bill of supply instead of a tax invoice.",
+      "keywords": [
+        "invoice",
+        "bill",
+        "200",
+        "bill of supply"
+      ],
+      "text_hi": "रजिस्टर्ड व्यापारी टैक्स वाली बिक्री पर टैक्स इनवॉइस देता है। ₹200 से कम की बिक्री पर, शर्तों के साथ, अलग बिल देना ज़रूरी नहीं। कंपोजीशन वाला व्यापारी टैक्स इनवॉइस की जगह बिल ऑफ़ सप्लाई देता है।",
+      "verification": {
+        "state": "to_confirm",
+        "on": "2026-12-25",
+        "note": "Read in a public copy of section 31. The official Act is on the CBIC portal."
+      }
+    },
+    {
+      "id": "CGST-S18",
+      "title": "CGST Act, section 18(1): input credit on stock when you register",
+      "cite": "CGST Act 2017, s.18(1)",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter5/section18_v1.00.html",
+      "text": "A person who applies for registration within thirty days of becoming liable, and is granted it, may take input tax credit on stock held just before that date. Credit is not available on an invoice more than one year old.",
+      "keywords": [
+        "input tax credit",
+        "itc",
+        "stock"
+      ],
+      "text_hi": "जो व्यापारी ज़रूरत बनने के 30 दिन के अंदर आवेदन करता है, वह उस समय दुकान में रखे माल पर दिए गए टैक्स का क्रेडिट ले सकता है। एक साल से पुराने बिल पर क्रेडिट नहीं मिलता।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 18(1) and 18(2) on the CBIC tax information portal."
+      }
+    },
+    {
+      "id": "CGST-S25-2",
+      "title": "CGST Act, section 25(2): one registration in a State",
+      "cite": "CGST Act 2017, s.25(1), (2)",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter6/section25_v1.00.html",
+      "text": "A person gets a single registration in a State or Union territory. If he has several places of business in the same State he may take a separate registration for each. A person who is liable in more than one State registers in each of them.",
+      "keywords": [
+        "two shops",
+        "branch",
+        "godown",
+        "multiple",
+        "separate registration"
+      ],
+      "text_hi": "एक राज्य में एक ही रजिस्ट्रेशन मिलता है। उसी राज्य में कई दुकानें हों तो चाहें तो हर दुकान का अलग ले सकते हैं। एक से ज़्यादा राज्यों में ज़रूरत बने तो हर राज्य में अलग रजिस्ट्रेशन लेना होता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 25 on the CBIC tax information portal."
+      }
+    },
+    {
+      "id": "RULE-61",
+      "title": "CGST Rules, rule 61: when GSTR-3B is due",
+      "cite": "CGST Rules 2017, r.61",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter8/rule61_v1.00.html",
+      "text": "A monthly filer files GSTR-3B by the twentieth of the next month. A quarterly filer files by the twenty-second or twenty-fourth of the month after the quarter, depending on the State, and pays tax for the first two months by the twenty-fifth of the following month.",
+      "keywords": [
+        "return",
+        "gstr-3b",
+        "due date",
+        "monthly",
+        "quarterly"
+      ],
+      "text_hi": "हर महीने वाला GSTR-3B अगले महीने की 20 तारीख तक भरना होता है। तिमाही वाला, तिमाही के बाद वाले महीने की 22 या 24 तारीख तक (राज्य के हिसाब से), और पहले दो महीनों का टैक्स अगले महीने की 25 तारीख तक देना होता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with rule 61 on the CBIC tax information portal."
+      }
+    },
+    {
+      "id": "GSTN-3B",
+      "title": "GST portal help: who files GSTR-3B",
+      "cite": "GST portal, FORM GSTR-3B FAQ",
+      "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm",
+      "text": "All normal taxpayers file GSTR-3B even when there was no business in the period; a nil return can be filed then.",
+      "keywords": [
+        "return",
+        "nil",
+        "gstr-3b"
+      ],
+      "text_hi": "सामान्य GST वाले हर व्यापारी को GSTR-3B भरना होता है, चाहे उस महीने कोई बिक्री न हुई हो। तब निल रिटर्न भरते हैं।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the FAQ on the GST portal."
+      }
+    },
+    {
+      "id": "GSTN-QRMP",
+      "title": "GST portal help: quarterly returns",
+      "cite": "GST portal, QRMP scheme FAQ",
+      "url": "https://tutorial.gst.gov.in/downloads/news/faq_on_qrmp_iff.pdf",
+      "text": "Taxpayers with aggregate turnover up to five crore rupees may file GSTR-1 and GSTR-3B every quarter instead of every month. Tax for the first two months is paid by challan by the twenty-fifth of the next month.",
+      "keywords": [
+        "quarterly",
+        "return",
+        "qrmp",
+        "5 crore"
+      ],
+      "text_hi": "जिनकी बिक्री ₹5 करोड़ तक है वे GSTR-1 और GSTR-3B हर महीने की जगह हर तिमाही भर सकते हैं। पहले दो महीनों का टैक्स अगले महीने की 25 तारीख तक चालान से देते हैं।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the FAQ on the GST portal."
+      }
+    },
+    {
+      "id": "NOTIF-19-2021",
+      "title": "Notification 19/2021: ceiling on the late fee",
+      "cite": "Notification No. 19/2021-Central Tax",
+      "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-19-central-tax-english-2021.pdf",
+      "text": "For GSTR-3B, the central late fee is limited to two hundred and fifty rupees for a nil return, and to one thousand rupees where last year's turnover was up to one crore fifty lakh rupees. This covers central tax only.",
+      "keywords": [
+        "late fee",
+        "return",
+        "nil"
+      ],
+      "text_hi": "GSTR-3B देर से भरने पर केंद्र की लेट फ़ीस निल रिटर्न में ज़्यादा से ज़्यादा ₹250 है, और पिछले साल की बिक्री ₹1.5 करोड़ तक हो तो ज़्यादा से ज़्यादा ₹1,000। यह सिर्फ़ केंद्र के हिस्से की बात है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the notification on the GST Council site."
+      }
+    },
+    {
+      "id": "PIB-56",
+      "title": "GST rates from 22 September 2025",
+      "cite": "PIB release, 56th GST Council, 3 September 2025",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555&reg=48&lang=2",
+      "text": "From 22 September 2025 there are two main GST rates, five per cent and eighteen per cent, with a special rate of forty per cent on a few items. Hair oil, soap, shampoo, toothpaste, butter, ghee, cheese, namkeen and biscuits are at five per cent. UHT milk, packaged paneer and roti are at nil. Cement and televisions are at eighteen per cent. Clothes up to two thousand five hundred rupees a piece are at five per cent.",
+      "keywords": [
+        "rate",
+        "percent",
+        "slab",
+        "5%",
+        "18%",
+        "40%"
+      ],
+      "text_hi": "22 सितंबर 2025 से GST की दो मुख्य दरें हैं, 5% और 18%, और कुछ चीज़ों पर 40%। तेल, साबुन, शैम्पू, टूथपेस्ट, मक्खन, घी, चीज़, नमकीन और बिस्कुट पर 5%। UHT दूध, पैकेट वाला पनीर और रोटी पर शून्य। सीमेंट और टीवी पर 18%। ₹2,500 तक के कपड़े पर 5%।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the press release. Rates of single items can change, so check yours before billing."
+      }
+    },
+    {
+      "id": "GSTC-FAQ",
+      "title": "GST Council FAQ: what GST is, and why register",
+      "cite": "GST Council, GST FAQ, chapters 1 and 3",
+      "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-02/final-gst-faq-edition.pdf",
+      "text": "GST is a destination based tax on consumption of goods and services. A registered person is legally recognised as a supplier, may collect tax from customers and may take input tax credit. A person without registration can do neither.",
+      "keywords": [
+        "what is gst",
+        "meaning",
+        "benefit",
+        "advantage"
+      ],
+      "text_hi": "GST सामान और सेवाओं की खपत पर लगने वाला टैक्स है। रजिस्टर्ड व्यापारी को कानूनी पहचान मिलती है, वह ग्राहक से टैक्स ले सकता है और खरीद पर दिए टैक्स का क्रेडिट ले सकता है। बिना रजिस्ट्रेशन ये दोनों नहीं हो सकते।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the FAQ on the GST Council site."
+      }
+    },
+    {
+      "id": "GSTC-GSTIN",
+      "title": "GST Council flyer: the GST number",
+      "cite": "GST Council, Registration under GST Law",
+      "url": "https://gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Registration_under_GST_Law_new.pdf",
+      "text": "A GST number (GSTIN) has fifteen characters: two for the State, ten for the PAN, two for the entity and one check character. Registration is based on PAN and is specific to a State.",
+      "keywords": [
+        "gstin",
+        "number",
+        "15 digit",
+        "format"
+      ],
+      "text_hi": "GST नंबर (GSTIN) 15 अक्षरों का होता है: पहले 2 राज्य के, फिर 10 आपके PAN के, फिर 2 इकाई के और आख़िरी 1 जाँच का। रजिस्ट्रेशन PAN पर और राज्य के हिसाब से होता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the flyer on the GST Council site."
+      }
+    },
+    {
+      "id": "REG-RULES",
+      "title": "CGST Rules on registration",
+      "cite": "CGST Rules 2017, registration rules (r.8 to r.26)",
+      "url": "https://cbic-gst.gov.in/gst-registration-rules.html",
+      "text": "The registration rules set out the application, checking and approval of an ordinary registration and mention no application fee for it. Casual and non-resident persons deposit tax in advance. Every registered person displays the certificate at the place of business and the GSTIN on the name board at the entry.",
+      "keywords": [
+        "fee",
+        "cost",
+        "charge",
+        "free",
+        "board",
+        "certificate"
+      ],
+      "text_hi": "रजिस्ट्रेशन के नियमों में सामान्य आवेदन के लिए कोई फ़ीस नहीं लिखी है। रजिस्ट्रेशन के बाद सर्टिफ़िकेट दुकान में लगाना और बाहर के बोर्ड पर GST नंबर लिखना होता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read on the CBIC site: no application fee appears for an ordinary registration."
+      }
     }
   ]
 }

@@ -4,7 +4,9 @@
   {
    "id": "D1_changed_fact",
    "title": "A fact changes",
+   "title_hi": "एक बात बदल गई",
    "about": "Sales rise from ₹34 lakh to ₹43 lakh after Diwali",
+   "about_hi": "दिवाली के बाद बिक्री ₹34 लाख से ₹43 लाख हुई",
    "ends": "REQUIRED",
    "turns": [
     {
@@ -84,7 +86,9 @@
   {
    "id": "D2_missing_document",
    "title": "A document is missing",
+   "title_hi": "एक कागज़ नहीं है",
    "about": "The landlord's bill isn't there, so the mock form stays blocked",
+   "about_hi": "मकान मालिक का बिल नहीं है, इसलिए नमूना फ़ॉर्म रुका रहता है",
    "ends": "REQUIRED",
    "turns": [
     {
@@ -136,7 +140,9 @@
   {
    "id": "D3_ambiguous_condition",
    "title": "The rule is unclear",
+   "title_hi": "नियम साफ़ नहीं है",
    "about": "A little Meesho selling, delivery States unknown",
+   "about_hi": "थोड़ी Meesho बिक्री, ऑर्डर किन राज्यों में जाते हैं पता नहीं",
    "ends": "AMBIGUOUS",
    "turns": [
     {
@@ -180,7 +186,9 @@
   {
    "id": "D4_fails_requirement",
    "title": "A requirement fails",
+   "title_hi": "एक शर्त पूरी नहीं होती",
    "about": "Wants the 1% scheme but ships to Bihar",
+   "about_hi": "1% वाली योजना चाहिए, पर माल बिहार भी जाता है",
    "ends": "REQUIRED",
    "turns": [
     {
@@ -244,7 +252,9 @@
   {
    "id": "D5_needs_human",
    "title": "A person must decide",
+   "title_hi": "फ़ैसला इंसान करेगा",
    "about": "An earlier GST number was cancelled in 2021",
+   "about_hi": "पुराना GST नंबर 2021 में रद्द हुआ था",
    "ends": "ESCALATE",
    "turns": [
     {

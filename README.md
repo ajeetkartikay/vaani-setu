@@ -3,7 +3,7 @@
 **A voice assistant that tells a small shopkeeper, in Hindi, Hinglish or English, whether they need GST registration, which option fits, and which papers to keep ready. It hands over a regulatory-readiness pack, and it never files anything.**
 
 EY Techathon 7.0 · Mission 3: AI for Every Business · Team Litti Chokha.
-**Live demo:** https://ajeetkartikay.github.io/vaani-setu/ (no login; five scenario buttons, English captions)
+**Live demo:** https://ajeetkartikay.github.io/vaani-setu/ (no login; five scenario buttons, Hindi or English)
 Journey: a new GST registration (FORM GST REG-01) for a small proprietor retailer.
 
 The voice layer (Indian number parsing, Hindi/Hinglish normalisation, Sarvam speech, read-back before anything is saved) is reused from the team's earlier project [khata-vaani](https://github.com/anupriya2104/khata-vaani); see [Reused code](#reused-code).
@@ -36,6 +36,7 @@ The voice layer (Indian number parsing, Hindi/Hinglish normalisation, Sarvam spe
         ▼
  rules.py ── DETERMINISTIC rules engine (no LLM); every step carries the ids of its official sources
         ▼
+ faq.py ── common questions answered in English and Hindi from those sources; matched by idea, not by word order
  retrieval.py ── BM25 over official-source passages only (CBIC, GSTN, GST Council), Hindi glossary, each with its URL
         ▼
  replies.py ── fixed templates in Hindi and English; the LLM never writes a verdict

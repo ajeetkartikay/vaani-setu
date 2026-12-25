@@ -4,6 +4,7 @@ Reuses khata-vaani's normaliser and Indian number parser ("saadhe teen lakh", "d
 """
 from __future__ import annotations
 
+import difflib
 import re
 from dataclasses import dataclass, field
 
@@ -42,14 +43,43 @@ STATE_ALIASES = {
 }
 STATE_ALIASES.update({s: s for s in STATES})
 STATE_ALIASES.update(G.STATE_WORDS)
+# larger towns, so that "Gaya" or "मेरठ" is enough. Names shared by towns in two States are left out.
+for _state, _towns in {
+    "uttar pradesh": "ghaziabad गाजियाबाद noida नोएडा agra आगरा meerut मेरठ prayagraj प्रयागराज allahabad इलाहाबाद bareilly बरेली aligarh अलीगढ़ moradabad मुरादाबाद gorakhpur गोरखपुर jhansi झांसी mathura मथुरा ayodhya अयोध्या saharanpur सहारनपुर कानपुर वाराणसी banaras बनारस",
+    "bihar": "muzaffarpur मुजफ्फरपुर bhagalpur भागलपुर darbhanga दरभंगा purnia पूर्णिया begusarai बेगूसराय siwan सिवान chapra छपरा motihari मोतिहारी",
+    "madhya pradesh": "इंदौर भोपाल gwalior ग्वालियर jabalpur जबलपुर ujjain उज्जैन rewa रीवा satna सतना",
+    "maharashtra": "नागपुर nashik नासिक thane ठाणे kolhapur कोल्हापुर solapur सोलापुर amravati अमरावती",
+    "gujarat": "अहमदाबाद सूरत vadodara वडोदरा rajkot राजकोट bhavnagar jamnagar जामनगर",
+    "rajasthan": "jodhpur जोधपुर udaipur उदयपुर कोटा bikaner बीकानेर ajmer अजमेर alwar अलवर",
+    "haryana": "gurugram गुरुग्राम गुड़गांव faridabad फरीदाबाद panipat पानीपत ambala अंबाला rohtak रोहतक hisar हिसार karnal करनाल",
+    "punjab": "ludhiana लुधियाना amritsar अमृतसर jalandhar जालंधर patiala पटियाला bathinda बठिंडा",
+    "jharkhand": "रांची jamshedpur जमशेदपुर dhanbad धनबाद bokaro बोकारो deoghar देवघर",
+    "chhattisgarh": "रायपुर bhilai भिलाई bilaspur बिलासपुर durg", "uttarakhand": "देहरादून haridwar हरिद्वार rishikesh haldwani हल्द्वानी",
+    "west bengal": "कोलकाता howrah हावड़ा siliguri सिलीगुड़ी durgapur asansol", "odisha": "ओडिशा bhubaneswar भुवनेश्वर cuttack कटक rourkela",
+    "karnataka": "कर्नाटक बेंगलुरु बैंगलोर mysuru mysore मैसूर hubli mangaluru mangalore", "kerala": "केरल kochi कोच्चि thiruvananthapuram trivandrum kozhikode",
+    "tamil nadu": "तमिलनाडु tamilnadu चेन्नई coimbatore madurai मदुरै salem tiruchirappalli trichy", "telangana": "warangal nizamabad",
+    "andhra pradesh": "vijayawada विजयवाड़ा visakhapatnam vizag guntur tirupati nellore", "assam": "गुवाहाटी dibrugarh silchar jorhat",
+    "himachal pradesh": "shimla शिमला solan dharamshala", "jammu and kashmir": "srinagar श्रीनगर जम्मू कश्मीर", "goa": "गोवा panaji",
+    "chandigarh": "चंडीगढ़", "delhi": "dilli नई_दिल्ली"}.items():
+    STATE_ALIASES.update({t.replace("_", " "): _state for t in _towns.split()})
 _STATE_KEYS = sorted(((normalize(k), v) for k, v in STATE_ALIASES.items()), key=lambda kv: -len(kv[0]))
 
-GOODS = _n(["kirana", "किराना", "saaman", "samaan", "सामान", "maal", "माल", "goods", "products", "dukaan", "dukan",
+GOODS = _n(["kirana", "saamaan", "samaan", "saman", "किराना", "saaman", "samaan", "सामान", "maal", "माल", "goods", "products", "dukaan", "dukan",
             "दुकान", "shop", "store", "retail", "general store", "kapde", "कपड़े", "garments", "medical", "hardware",
-            "stationery", "बेचता", "bechta", "bechti", "sell"])
+            "stationery", "बेचता", "bechta", "bechti", "sell", "selling", "grocery", "groceries", "parchun", "परचून", "clothes", "shoes", "joote",
+            "जूते", "furniture", "फर्नीचर", "jewellery", "electronics", "books", "किताबें", "toys", "cosmetics", "sweets", "mithai", "मिठाई", "bakery",
+            "medicines", "dawai", "दवाई", "bartan", "बर्तन", "trader", "trading", "wholesale", "बेचती", "बेचना", "बेचते", "bechte", "खिलौने", "cement"])
 SERVICES = _n(["service", "services", "sewa", "सेवा", "repair", "रिपेयर", "marammat", "मरम्मत", "salon", "tuition",
-               "consulting", "recharge", "commission", "कमीशन", "silai", "सिलाई", "tailoring"])
-BOTH = _n(["dono", "दोनों", "both"])
+               "consulting", "recharge", "commission", "कमीशन", "silai", "सिलाई", "tailoring", "parlour", "parlor", "पार्लर", "plumber",
+               "electrician", "barber", "coaching", "कोचिंग", "photocopy", "फोटोकॉपी", "xerox", "printing", "laundry", "ड्राई क्लीन",
+               "सर्विस", "सर्विसेज", "सेवाएं", "tailor", "दर्जी", "darzi", "mechanic", "मैकेनिक", "सैलून", "ट्यूशन", "रिचार्ज"])
+BOTH = _n(["dono", "दोनों", "both", "donon", "दोनो", "goods and services", "saaman aur service"])
+# "leta bhi hoon, bechta bhi hoon": trades, but may or may not also do paid work. Speech engines also write "लेट भी हूं", "भेजता"
+TAKES = _n(["leta", "lete", "लेता", "लेते", "लेट", "kharidta", "kharidte", "खरीदता", "खरीदते", "buy", "deta", "dete", "देता", "देते"])
+GIVES = _n(["bechta", "bechte", "बेचता", "बेचते", "bhejta", "bhejte", "भेजता", "भेजते", "sell", "send", "becha", "बेच"])
+ABROAD = _n(["pakistan", "पाकिस्तान", "nepal", "नेपाल", "bangladesh", "बांग्लादेश", "china", "चीन", "america", "usa", "अमेरिका", "dubai", "दुबई",
+             "uae", "sri lanka", "श्रीलंका", "bhutan", "भूटान", "london", "uk", "canada", "कनाडा", "australia", "singapore", "russia", "japan",
+             "england", "germany", "france", "afghanistan", "myanmar", "foreign", "videsh", "विदेश"])
 NOTIFIED = _n(["ice cream", "icecream", "आइसक्रीम", "आइस क्रीम", "pan masala", "पान मसाला", "gutka", "गुटखा",
                "tobacco", "तंबाकू", "तम्बाकू", "cigarette", "सिगरेट", "beedi", "bidi", "बीड़ी"])
 EXEMPT = _n(["doodh", "दूध", "milk", "sabzi", "sabji", "सब्ज़ी", "सब्जी", "vegetables", "vegetable", "fal", "फल", "fruits",
@@ -76,18 +106,22 @@ FILE_FOR_ME = _n(["file kar do", "file karo", "फाइल कर दो", "sub
                   "bhar do", "भर दो", "file it", "submit it", "apply for me", "file for me", "register me", "register kar do",
                   "रजिस्टर कर दो", "aap hi kar do", "आप ही कर दो"])
 APPROVAL = _n(["approve", "approval pakka", "pakka milega", "पक्का मिलेगा", "guarantee", "गारंटी", "mil jayega na",
-               "मिल जाएगा ना", "will i get", "will it be approved", "confirm milega"])
+               "मिल जाएगा ना", "will i get", "will it be approved", "be approved", "get approved", "approve hoga", "approve ho jayega", "अप्रूव होगा", "अप्रूव हो जाएगा", "मंजूर होगा", "मंजूर हो जाएगा", "confirm milega"])
 ESCALATE_CUES = {
     "notice": _n(["notice", "नोटिस", "summon", "show cause", "raid", "छापा", "penalty notice"]),
     "not_proprietor": _n(["company", "pvt ltd", "private limited", "partnership", "partner", "पार्टनर", "llp", "trust",
                           "society", "huf"]),
     "casual_or_special": _n(["mela", "मेला", "exhibition", "casual", "import", "export", "इंपोर्ट", "एक्सपोर्ट",
                              "reverse charge"]),
+    "cooked_food": _n(["restaurant", "रेस्टोरेंट", "रेस्तरां", "dhaba", "ढाबा", "hotel", "होटल", "canteen", "कैंटीन", "catering", "कैटरिंग", "tiffin",
+                       "टिफिन", "chai ki dukaan", "chai ki dukan", "चाय की दुकान", "tea stall", "cafe", "कैफे", "food stall"]),
     "human_request": _n(["ca se baat", "talk to a person", "human", "insaan", "इंसान", "officer se baat", "agent",
                          "kisi se baat", "किसी से बात", "real person", "ca chahiye"]),
 }
 QUESTION = _n(["kyon", "kyun", "क्यों", "why", "kaise", "कैसे", "how", "kitne din", "कितने दिन", "kya hai", "क्या है",
-               "what", "kab", "कब", "kaun", "कौन", "which", "konsa", "कौनसा", "batao", "बताओ", "explain", "?"])
+               "what", "kab", "कब", "kaun", "कौन", "which", "konsa", "कौनसा", "batao", "बताओ", "explain", "?",
+               "kya", "क्या", "kaisa", "kaisi", "कैसा", "कैसी", "kitna", "kitni", "kitne", "कितना", "कितनी", "कितने", "kahan", "कहां", "where", "when", "who", "can i", "do i", "should i",
+               "is there", "does", "tell me", "samjhao", "समझाओ", "matlab", "मतलब", "bataiye", "बताइए", "kis", "किस", "what's"])
 SCHEME_COMP = _n(["composition", "कंपोजीशन", "kampozishan", "compo"])
 SCHEME_REG = _n(["regular", "रेगुलर", "normal scheme"])
 # words that mean a company only when the speaker is talking about their own business, not a supplier
@@ -174,6 +208,9 @@ class Heard:
     need_question: bool = False                         # "do I need GST?"
     no_agreement: bool = False
     warehouse: bool = False
+    first_person: bool = False                          # talks about their own shop, so facts in the sentence count
+    abroad: bool = False
+    trades: bool = False                                # buys and sells; says nothing about services
 
     @property
     def intent(self) -> str:
@@ -301,7 +338,27 @@ def _turnover_value(v: float) -> float:
 
 NEED_CUES = _n(["lena padega", "lena hoga", "lena chahiye", "zaroorat", "zarurat", "ज़रूरत", "जरूरत", "लेना पड़ेगा", "लेना होगा",
                 "do i need", "need gst", "need to register", "chahiye kya", "चाहिए क्या", "compulsory", "zaroori hai", "ज़रूरी है",
-                "should i register", "have to register"]) | G.NEED
+                "should i register", "have to register", "gst number chahiye", "जीएसटी नंबर चाहिए", "gst नंबर चाहिए", "want gst", "want a gst number", "gst lena hai",
+                "जीएसटी लेना है", "जीएसटी चाहिए", "gst chahiye", "gst compulsory"]) | G.NEED
+
+
+MINE = _n(["i", "i'm", "my", "we", "our", "mine", "main", "mai", "mera", "meri", "mere", "hum", "hamara", "hamari", "hamare", "hoon", "hu", "मैं", "मेरा", "मेरी",
+           "मेरे", "हम", "हमारा", "हमारी", "हमारे", "हूं", "हूँ", "mujhe", "मुझे", "humein", "हमें"])
+_STATE_SPELLINGS = [k for k, _ in _STATE_KEYS if k.isascii() and len(k) >= 5]
+
+
+def _near_state(toks: list[str]) -> str | None:
+    """'maharastra', 'bihaar', 'tamilnadu': a State's name with a slip in the spelling. It is read back before it counts."""
+    known = dict(_STATE_KEYS)
+    if " ".join(toks) in ("gaya", "गया", "gaya bihar"):       # the town, not the verb
+        return "bihar"
+    for size in (3, 2, 1):
+        for i in range(len(toks) - size + 1):
+            words = "".join(toks[i:i + size])
+            hit = difflib.get_close_matches(words, _STATE_SPELLINGS, n=1, cutoff=0.86) if len(words) >= 5 else []
+            if hit:
+                return known[hit[0]]
+    return None
 
 
 def hear(text: str, expecting: str | None = None) -> Heard:
@@ -326,15 +383,27 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     h.warehouse = _has(norm, G.WAREHOUSE) and (_has(norm, INTER) or _has(norm, ECOM))
     for k, words in ESCALATE_CUES.items():
         if _has(norm, words):
+            if k == "cooked_food" and h.question and not _has(norm, MINE):
+                continue
             if k == "not_proprietor" and (SUPPLIER.search(norm) or not _has(norm, SELF) and len(toks) > 4):
                 continue      # "company se maal lete hain": a supplier, not the shop
             h.escalate.append(k)
 
+    h.first_person = _has(norm, MINE)
+    h.abroad = _has(norm, ABROAD)
+    h.trades = _has(norm, GIVES) and (_has(norm, TAKES) or toks.count(normalize("भी")) + toks.count("bhi") > 1)
+
     # state
     for key, state in _STATE_KEYS:
+        if key == "up" and expecting != "state" and h.lang == "en":
+            continue                                   # "sales went up"
         if _has(norm, {key}):
             h.facts["state"] = state
             break
+    else:
+        near = _near_state(toks) if expecting == "state" and len(toks) <= 6 else None
+        if near and not h.abroad:
+            h.facts["state"] = near
 
     # supply kind
     g, s = _has(norm, GOODS), _has(norm, SERVICES)
@@ -452,6 +521,8 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     if expecting in ("turnover_last", "service_income", "b2b_monthly_tax") and expecting not in h.facts \
             and _has(norm, _n(["0", "kuch nahi", "कुछ नहीं", "zero", "nil", "none", "shunya", "शून्य", "nahi tha", "नहीं था", "ज़ीरो", "जीरो", "निल", "শূন্য", "பூஜ்யம்", "শূণ্য", "शून्य है"])):
         h.facts[expecting] = 0.0
+    if expecting == "b2b_monthly_tax" and h.no and not h.question and len(toks) <= 3 and expecting not in h.facts:
+        h.facts[expecting] = 0.0                       # "no": none of the buyers ask for a GST bill
 
     # documents
     for doc, words in DOC_WORDS.items():

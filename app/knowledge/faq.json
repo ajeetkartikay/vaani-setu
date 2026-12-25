@@ -1,0 +1,1667 @@
+{
+ "_note": "Answers to common questions, in English and Hindi. 'when' lists the ideas that must all be in the question. Each answer rests on the passages named in 'sources' (sources.json). Written for reading aloud; the official page is the authority.",
+ "ideas": {
+  "what": [
+   "what",
+   "what's",
+   "whats",
+   "kya hai",
+   "kya hota hai",
+   "kya hota",
+   "kya hoti hai",
+   "kya hoti",
+   "kya matlab",
+   "matlab",
+   "meaning",
+   "explain",
+   "samjhao",
+   "samjhaiye",
+   "क्या है",
+   "क्या होता है",
+   "क्या होता",
+   "क्या होती है",
+   "क्या होती",
+   "क्या मतलब",
+   "मतलब",
+   "समझाओ",
+   "समझाइए",
+   "tell me about",
+   "ke bare mein",
+   "के बारे में",
+   "define"
+  ],
+  "how": [
+   "how",
+   "how to",
+   "how do",
+   "kaise",
+   "kese",
+   "kaisey",
+   "कैसे",
+   "process",
+   "tarika",
+   "तरीका",
+   "तरीक़ा",
+   "steps",
+   "step",
+   "प्रक्रिया"
+  ],
+  "how_much": [
+   "how much",
+   "how many",
+   "kitna",
+   "kitni",
+   "kitne",
+   "कितना",
+   "कितनी",
+   "कितने",
+   "rate",
+   "rates"
+  ],
+  "when": [
+   "when",
+   "kab",
+   "kab tak",
+   "कब",
+   "कब तक",
+   "last date",
+   "due date",
+   "date",
+   "tarikh",
+   "तारीख",
+   "तारीख़",
+   "deadline"
+  ],
+  "why": [
+   "why",
+   "kyun",
+   "kyon",
+   "kyu",
+   "क्यों",
+   "क्यूं"
+  ],
+  "where": [
+   "where",
+   "kahan",
+   "kahaan",
+   "कहां",
+   "कहाँ",
+   "website",
+   "portal",
+   "पोर्टल"
+  ],
+  "can": [
+   "can i",
+   "can we",
+   "may i",
+   "sakta",
+   "sakte",
+   "sakti",
+   "सकता",
+   "सकते",
+   "सकती",
+   "is it possible",
+   "ho sakta hai",
+   "allowed"
+  ],
+  "need": [
+   "need",
+   "needed",
+   "necessary",
+   "required",
+   "compulsory",
+   "mandatory",
+   "must",
+   "zaroori",
+   "jaruri",
+   "zaruri",
+   "ज़रूरी",
+   "जरूरी",
+   "chahiye",
+   "चाहिए",
+   "padega",
+   "पड़ेगा",
+   "lagega",
+   "लगेगा",
+   "lagta",
+   "लगता",
+   "hoga",
+   "होगा",
+   "अनिवार्य"
+  ],
+  "without": [
+   "without",
+   "bina",
+   "बिना",
+   "bagair",
+   "बगैर",
+   "नहीं है",
+   "nahi hai",
+   "don't have",
+   "dont have",
+   "no gst"
+  ],
+  "gst": [
+   "gst",
+   "जीएसटी",
+   "g s t",
+   "जी एस टी"
+  ],
+  "register": [
+   "register",
+   "registration",
+   "registered",
+   "रजिस्टर",
+   "रजिस्ट्रेशन",
+   "रजिस्टर्ड",
+   "panjikaran",
+   "पंजीकरण",
+   "gst number",
+   "जीएसटी नंबर",
+   "gst नंबर",
+   "gst no",
+   "gstin",
+   "apply",
+   "application",
+   "अप्लाई",
+   "आवेदन"
+  ],
+  "shop": [
+   "shop",
+   "dukaan",
+   "dukan",
+   "दुकान",
+   "store",
+   "business",
+   "बिजनेस",
+   "बिज़नेस",
+   "व्यापार",
+   "धंधा"
+  ],
+  "fee": [
+   "fee",
+   "fees",
+   "फीस",
+   "फ़ीस",
+   "charges",
+   "cost",
+   "खर्च",
+   "खर्चा",
+   "kharcha",
+   "kharch",
+   "paise lagenge",
+   "paisa lagega",
+   "पैसे लगेंगे",
+   "पैसा लगेगा",
+   "kitne paise",
+   "कितने पैसे",
+   "kitna paisa",
+   "कितना पैसा",
+   "kitna paisa lagta",
+   "free",
+   "फ्री",
+   "मुफ्त",
+   "muft",
+   "how much money",
+   "price of registration",
+   "rupaye lagenge",
+   "रुपए लगेंगे",
+   "रुपये लगेंगे"
+  ],
+  "late_fee": [
+   "late fee",
+   "late fees",
+   "लेट फीस",
+   "लेट फ़ीस",
+   "late filing"
+  ],
+  "days": [
+   "how many days",
+   "how long",
+   "kitne din",
+   "कितने दिन",
+   "kitna time",
+   "कितना टाइम",
+   "kitna samay",
+   "कितना समय",
+   "kab milega",
+   "कब मिलेगा",
+   "time lagega",
+   "टाइम लगेगा",
+   "समय लगेगा",
+   "how much time",
+   "kab tak milega",
+   "कब तक मिलेगा",
+   "processing time"
+  ],
+  "penalty": [
+   "penalty",
+   "पेनल्टी",
+   "पेनाल्टी",
+   "fine",
+   "jurmana",
+   "jurmaana",
+   "जुर्माना",
+   "saza",
+   "सज़ा",
+   "सजा",
+   "punishment",
+   "kya hoga agar",
+   "क्या होगा अगर",
+   "what happens if",
+   "what if i don't",
+   "what will happen",
+   "nahi liya toh",
+   "nahi liya to",
+   "नहीं लिया तो",
+   "नहीं लूं तो",
+   "nahi lunga",
+   "nahi loon",
+   "not register",
+   "don't register",
+   "dont register",
+   "don't want to register",
+   "dont want to register",
+   "nahi lena",
+   "नहीं लेना",
+   "nahi karana",
+   "नहीं कराना"
+  ],
+  "limit": [
+   "limit",
+   "लिमिट",
+   "seema",
+   "सीमा",
+   "threshold",
+   "40 lakh",
+   "20 lakh",
+   "10 lakh",
+   "40 लाख",
+   "20 लाख",
+   "10 लाख",
+   "chalis lakh",
+   "चालीस लाख",
+   "bees lakh",
+   "बीस लाख",
+   "kitni bikri par",
+   "कितनी बिक्री पर",
+   "kitni sale par",
+   "kitne turnover",
+   "कितने टर्नओवर"
+  ],
+  "composition": [
+   "composition",
+   "कंपोजीशन",
+   "कम्पोजीशन",
+   "कंपोज़िशन",
+   "कंपोजिशन",
+   "composite scheme",
+   "composition scheme"
+  ],
+  "regular": [
+   "regular scheme",
+   "regular gst",
+   "रेगुलर",
+   "normal scheme",
+   "regular registration",
+   "regular"
+  ],
+  "documents": [
+   "documents",
+   "document",
+   "docs",
+   "papers",
+   "kagaz",
+   "kaagaz",
+   "kagaj",
+   "kagzat",
+   "kaagzat",
+   "काग़ज़",
+   "कागज",
+   "कागज़",
+   "कागजात",
+   "कागज़ात",
+   "काग़ज़ात",
+   "दस्तावेज",
+   "दस्तावेज़",
+   "dastavez",
+   "डॉक्यूमेंट",
+   "डॉक्यूमेंट्स"
+  ],
+  "return": [
+   "return",
+   "returns",
+   "रिटर्न",
+   "gstr",
+   "gstr 1",
+   "gstr 3b",
+   "gstr1",
+   "gstr3b",
+   "filing",
+   "file every month",
+   "har mahine kya",
+   "हर महीने क्या"
+  ],
+  "nil": [
+   "nil",
+   "no sale",
+   "no sales",
+   "bikri nahi",
+   "बिक्री नहीं",
+   "sale nahi",
+   "सेल नहीं",
+   "zero sale",
+   "koi bikri nahi"
+  ],
+  "itc": [
+   "input tax credit",
+   "input credit",
+   "tax credit",
+   "itc",
+   "आईटीसी",
+   "इनपुट टैक्स",
+   "इनपुट क्रेडिट",
+   "क्रेडिट",
+   "credit",
+   "tax wapas",
+   "टैक्स वापस",
+   "refund",
+   "रिफंड"
+  ],
+  "collect": [
+   "collect gst",
+   "charge gst",
+   "collect tax",
+   "charge tax",
+   "customer se gst",
+   "ग्राहक से gst",
+   "ग्राहक से जीएसटी",
+   "ग्राहक से टैक्स",
+   "grahak se tax",
+   "grahak se gst",
+   "customer se tax",
+   "gst le sakta",
+   "gst le sakte",
+   "gst lena customer",
+   "add gst"
+  ],
+  "bill": [
+   "bill",
+   "bills",
+   "बिल",
+   "invoice",
+   "इनवॉइस",
+   "इनवॉयस",
+   "receipt",
+   "रसीद"
+  ],
+  "loan": [
+   "loan",
+   "loans",
+   "लोन",
+   "karz",
+   "karza",
+   "कर्ज",
+   "कर्ज़",
+   "udhaar liya",
+   "उधार लिया",
+   "borrowed",
+   "took clone",
+   "clone of",
+   "mudra",
+   "मुद्रा",
+   "emi"
+  ],
+  "turnover": [
+   "turnover",
+   "टर्नओवर",
+   "टर्न ओवर",
+   "aggregate turnover",
+   "kul bikri",
+   "कुल बिक्री"
+  ],
+  "profit": [
+   "profit",
+   "munafa",
+   "मुनाफा",
+   "मुनाफ़ा",
+   "margin",
+   "मार्जिन",
+   "kamai",
+   "कमाई",
+   "फायदा कितना"
+  ],
+  "upi": [
+   "upi",
+   "यूपीआई",
+   "phonepe",
+   "phone pe",
+   "फोनपे",
+   "google pay",
+   "gpay",
+   "paytm",
+   "पेटीएम",
+   "online payment",
+   "qr code",
+   "क्यूआर"
+  ],
+  "cash": [
+   "cash",
+   "नकद",
+   "नगद",
+   "कैश",
+   "nakad",
+   "nagad"
+  ],
+  "benefit": [
+   "benefit",
+   "benefits",
+   "advantage",
+   "advantages",
+   "fayda",
+   "faayda",
+   "fayde",
+   "फायदा",
+   "फ़ायदा",
+   "फायदे",
+   "फ़ायदे",
+   "laabh",
+   "लाभ",
+   "why should i"
+  ],
+  "gstin_word": [
+   "gstin",
+   "gst number",
+   "gst no",
+   "जीएसटी नंबर",
+   "gst नंबर",
+   "जीएसटीआईएन"
+  ],
+  "digits": [
+   "digit",
+   "digits",
+   "अंक",
+   "format",
+   "structure",
+   "kitne ank",
+   "कितने अंक",
+   "looks like"
+  ],
+  "multiple": [
+   "two shops",
+   "2 shops",
+   "second shop",
+   "another shop",
+   "do dukan",
+   "do dukaan",
+   "दो दुकान",
+   "दो दुकानें",
+   "दूसरी दुकान",
+   "dusri dukan",
+   "dusri dukaan",
+   "more than one shop",
+   "multiple shops",
+   "many shops",
+   "branch",
+   "branches",
+   "ब्रांच",
+   "godown",
+   "गोदाम"
+  ],
+  "cancel": [
+   "cancel",
+   "cancellation",
+   "band kare",
+   "band karun",
+   "band karu",
+   "बंद करूं",
+   "बंद करें",
+   "बंद करे",
+   "band kar",
+   "बंद कर",
+   "कैंसिल",
+   "कैंसल",
+   "surrender",
+   "band karna",
+   "बंद करना",
+   "band karwana",
+   "बंद करवाना",
+   "band kaise",
+   "बंद कैसे",
+   "close my gst",
+   "shop closed",
+   "रद्द"
+  ],
+  "after": [
+   "after registration",
+   "after getting",
+   "after i register",
+   "registration ke baad",
+   "रजिस्ट्रेशन के बाद",
+   "number milne ke baad",
+   "नंबर मिलने के बाद",
+   "milne ke baad",
+   "मिलने के बाद",
+   "uske baad",
+   "उसके बाद",
+   "baad mein kya",
+   "बाद में क्या",
+   "next step"
+  ],
+  "certificate": [
+   "certificate",
+   "सर्टिफिकेट",
+   "सर्टिफ़िकेट",
+   "board",
+   "बोर्ड"
+  ],
+  "where_apply": [
+   "kahan se",
+   "कहां से",
+   "कहाँ से",
+   "kahan kare",
+   "where do i",
+   "where can i",
+   "where to",
+   "kahan apply",
+   "कहां आवेदन",
+   "कहाँ आवेदन",
+   "kaun sa portal"
+  ],
+  "rate": [
+   "gst rate",
+   "gst rates",
+   "tax rate",
+   "tax rates",
+   "rate of gst",
+   "gst ka rate",
+   "जीएसटी रेट",
+   "जीएसटी दर",
+   "दर",
+   "slab",
+   "slabs",
+   "स्लैब",
+   "percent",
+   "percentage",
+   "परसेंट",
+   "प्रतिशत",
+   "kitna percent",
+   "kitna gst",
+   "कितना gst",
+   "कितना जीएसटी",
+   "kitna tax",
+   "कितना टैक्स",
+   "how much gst",
+   "how much tax",
+   "gst on",
+   "gst kitna",
+   "जीएसटी कितना",
+   "tax lagta hai",
+   "टैक्स लगता है"
+  ],
+  "ca": [
+   "ca",
+   "सीए",
+   "chartered accountant",
+   "accountant",
+   "consultant",
+   "वकील",
+   "एजेंट",
+   "agent"
+  ],
+  "helpline": [
+   "helpline",
+   "हेल्पलाइन",
+   "helpdesk",
+   "help desk",
+   "हेल्पडेस्क",
+   "customer care",
+   "phone number",
+   "toll free",
+   "complaint",
+   "शिकायत"
+  ],
+  "wholesaler": [
+   "wholesaler",
+   "wholesale",
+   "होलसेलर",
+   "थोक",
+   "supplier",
+   "सप्लायर",
+   "distributor",
+   "डिस्ट्रीब्यूटर",
+   "company maang"
+  ],
+  "aadhaar": [
+   "aadhaar",
+   "aadhar",
+   "आधार"
+  ],
+  "pan": [
+   "pan",
+   "pan card",
+   "पैन",
+   "पैन कार्ड"
+  ],
+  "online": [
+   "online",
+   "ऑनलाइन",
+   "amazon",
+   "अमेज़न",
+   "अमेजन",
+   "flipkart",
+   "फ्लिपकार्ट",
+   "meesho",
+   "मीशो",
+   "ecommerce",
+   "e commerce"
+  ],
+  "other_state": [
+   "other state",
+   "another state",
+   "other states",
+   "dusre rajya",
+   "doosre rajya",
+   "दूसरे राज्य",
+   "dusre state",
+   "doosre state",
+   "दूसरे स्टेट",
+   "interstate",
+   "inter state"
+  ],
+  "exempt": [
+   "tax free",
+   "exempt",
+   "टैक्स फ्री",
+   "टैक्स मुक्त",
+   "milk",
+   "doodh",
+   "दूध",
+   "vegetables",
+   "vegetable",
+   "sabzi",
+   "sabji",
+   "सब्जी",
+   "सब्ज़ी",
+   "fruits",
+   "फल"
+  ],
+  "voluntary": [
+   "voluntary",
+   "voluntarily",
+   "apni marzi",
+   "अपनी मर्जी",
+   "अपनी मर्ज़ी",
+   "phir bhi",
+   "फिर भी",
+   "still register",
+   "even if not required",
+   "below limit",
+   "limit se kam",
+   "सीमा से कम"
+  ],
+  "rented": [
+   "rented",
+   "rent",
+   "kiraya",
+   "kiraye",
+   "किराया",
+   "किराये",
+   "किराए",
+   "landlord",
+   "makaan maalik",
+   "मकान मालिक",
+   "agreement",
+   "एग्रीमेंट"
+  ],
+  "home": [
+   "from home",
+   "ghar se",
+   "घर से",
+   "home based",
+   "at home",
+   "ghar par",
+   "घर पर"
+  ],
+  "bank": [
+   "bank",
+   "बैंक",
+   "bank account",
+   "खाता",
+   "passbook",
+   "cheque"
+  ],
+  "fast": [
+   "fast",
+   "quick",
+   "quickly",
+   "jaldi",
+   "जल्दी",
+   "3 days",
+   "3 din",
+   "3 दिन",
+   "teen din",
+   "तीन दिन",
+   "14a",
+   "rule 14a",
+   "easy route"
+  ],
+  "approve": [
+   "reject",
+   "rejected",
+   "rejection",
+   "रिजेक्ट",
+   "query",
+   "clarification",
+   "reg 03"
+  ],
+  "types": [
+   "cgst",
+   "sgst",
+   "igst",
+   "सीजीएसटी",
+   "एसजीएसटी",
+   "आईजीएसटी",
+   "types of gst",
+   "kitne prakar",
+   "कितने प्रकार"
+  ],
+  "other_law": [
+   "fssai",
+   "एफएसएसएआई",
+   "food licence",
+   "food license",
+   "फूड लाइसेंस",
+   "udyam",
+   "उद्यम",
+   "msme",
+   "trade licence",
+   "trade license",
+   "ट्रेड लाइसेंस",
+   "shop act",
+   "gumasta",
+   "गुमास्ता",
+   "income tax",
+   "इनकम टैक्स",
+   "itr",
+   "आयकर",
+   "esic",
+   "trademark"
+  ],
+  "safe": [
+   "data",
+   "डेटा",
+   "safe",
+   "सुरक्षित",
+   "privacy",
+   "private",
+   "surakshit"
+  ],
+  "beyond": [
+   "save tax",
+   "tax bachana",
+   "tax kaise bachaye",
+   "टैक्स बचाना",
+   "टैक्स कैसे बचाएं",
+   "टैक्स बचाऊं",
+   "hsn",
+   "एचएसएन",
+   "sac code",
+   "e way",
+   "eway",
+   "ई वे",
+   "e invoice",
+   "einvoice",
+   "ई इनवॉइस",
+   "tds",
+   "टीडीएस",
+   "tcs",
+   "rcm",
+   "reverse charge",
+   "audit",
+   "ऑडिट",
+   "lut",
+   "gstr 9",
+   "gstr 2b"
+  ],
+  "voice_app": [
+   "this app",
+   "yeh app",
+   "ye app",
+   "यह ऐप",
+   "ये ऐप",
+   "vaani",
+   "वाणी"
+  ],
+  "item": [
+   "bhujia",
+   "biscuit",
+   "biscuits",
+   "butter",
+   "cake",
+   "cakes",
+   "cement",
+   "chapati",
+   "chappal",
+   "cheese",
+   "chocolate",
+   "chocolates",
+   "clothes",
+   "dawai",
+   "doodh",
+   "footwear",
+   "garment",
+   "garments",
+   "ghee",
+   "hair oil",
+   "joote",
+   "juice",
+   "kapda",
+   "kapde",
+   "maggi",
+   "makkhan",
+   "medicine",
+   "medicines",
+   "milk",
+   "namkeen",
+   "noodles",
+   "paneer",
+   "pasta",
+   "roti",
+   "sabji",
+   "sabun",
+   "sabzi",
+   "saree",
+   "shampoo",
+   "shirt",
+   "shoes",
+   "soap",
+   "television",
+   "toothpaste",
+   "tv",
+   "vegetable",
+   "vegetables",
+   "कपड़ा",
+   "कपड़े",
+   "केक",
+   "घी",
+   "चपाती",
+   "चप्पल",
+   "चीज़",
+   "चॉकलेट",
+   "जूते",
+   "जूस",
+   "टीवी",
+   "टूथपेस्ट",
+   "दवा",
+   "दवाई",
+   "दूध",
+   "नमकीन",
+   "नूडल्स",
+   "पनीर",
+   "बिस्किट",
+   "बिस्कुट",
+   "भुजिया",
+   "मक्खन",
+   "मैगी",
+   "रोटी",
+   "शैम्पू",
+   "सब्ज़ी",
+   "सब्जी",
+   "साड़ी",
+   "साबुन",
+   "सीमेंट"
+  ]
+ },
+ "topics": [
+  {
+   "id": "other_law",
+   "when": [
+    "other_law",
+    "other_law need",
+    "other_law what",
+    "other_law how",
+    "other_law how_much",
+    "other_law gst",
+    "other_law register"
+   ],
+   "en": "I only know GST registration, so I won't guess about other licences. For a food licence see foscos.fssai.gov.in, for Udyam see udyamregistration.gov.in, and for income tax see incometax.gov.in.",
+   "hi": "मुझे सिर्फ़ GST रजिस्ट्रेशन की जानकारी है, इसलिए दूसरे लाइसेंस पर अंदाज़ा नहीं लगाऊँगा। खाने के लाइसेंस के लिए foscos.fssai.gov.in, उद्यम के लिए udyamregistration.gov.in और इनकम टैक्स के लिए incometax.gov.in देखिए।",
+   "sources": []
+  },
+  {
+   "id": "beyond",
+   "when": [
+    "beyond",
+    "beyond what",
+    "beyond how",
+    "beyond bill",
+    "beyond need",
+    "beyond bill what",
+    "beyond bill need",
+    "beyond bill how",
+    "beyond gst",
+    "beyond rate"
+   ],
+   "en": "That belongs to the work after registration, and I don't have a checked official source for it, so I won't guess. The GST help desk, 1800-103-4786, or a CA can tell you. I can help with whether you need registration, which scheme fits and which papers to keep ready.",
+   "hi": "यह रजिस्ट्रेशन के बाद का काम है और इसका जाँचा हुआ सरकारी स्रोत मेरे पास नहीं है, इसलिए अंदाज़ा नहीं लगाऊँगा। GST हेल्पडेस्क 1800-103-4786 या CA बता सकते हैं। मैं यह बता सकता हूँ कि रजिस्ट्रेशन चाहिए या नहीं, कौन सी योजना ठीक है और कौन से कागज़ रखने हैं।",
+   "sources": []
+  },
+  {
+   "id": "what_is_gst",
+   "when": [
+    "what gst",
+    "why gst",
+    "types"
+   ],
+   "en": "GST is a tax on the goods and services people buy. The customer pays it inside the price, and a GST-registered shop passes it on to the government. CGST and SGST are the central and State halves on a sale inside your State; IGST is charged on a sale to another State.",
+   "hi": "GST सामान और सेवाओं पर लगने वाला टैक्स है। ग्राहक इसे कीमत के साथ देता है, और GST वाली दुकान उसे सरकार को जमा करती है। अपने राज्य की बिक्री पर CGST और SGST लगता है, दूसरे राज्य की बिक्री पर IGST।",
+   "sources": [
+    "GSTC-FAQ"
+   ]
+  },
+  {
+   "id": "gstin",
+   "when": [
+    "gstin_word digits",
+    "gstin_word what",
+    "pan gstin_word"
+   ],
+   "en": "A GST number, or GSTIN, has 15 characters: 2 for your State, 10 that are your PAN, 2 for the entity and 1 check character. You get it when your registration is approved.",
+   "hi": "GST नंबर, यानी GSTIN, 15 अक्षरों का होता है: पहले 2 राज्य के, फिर 10 आपके PAN के, फिर 2 इकाई के और आख़िरी 1 जाँच का। रजिस्ट्रेशन मंज़ूर होने पर यह मिलता है।",
+   "sources": [
+    "GSTC-GSTIN"
+   ]
+  },
+  {
+   "id": "fee",
+   "when": [
+    "fee",
+    "fee register",
+    "fee gst",
+    "register how_much need"
+   ],
+   "en": "The registration rules mention no application fee for an ordinary shop, and you can apply yourself on gst.gov.in. If a CA or a centre fills it in for you, they may charge for their work.",
+   "hi": "सामान्य दुकान के रजिस्ट्रेशन के नियमों में कोई आवेदन फ़ीस नहीं लिखी है, और आप खुद gst.gov.in पर आवेदन कर सकते हैं। अगर CA या कोई केंद्र भरकर दे, तो वे अपने काम का पैसा ले सकते हैं।",
+   "sources": [
+    "REG-RULES"
+   ]
+  },
+  {
+   "id": "late_fee",
+   "when": [
+    "late_fee",
+    "return fee",
+    "return penalty",
+    "return late_fee"
+   ],
+   "en": "Filing a return late costs a late fee, and interest is added on tax paid late. For GSTR-3B the central late fee is capped at ₹250 for a nil return, and at ₹1,000 if last year's sales were up to ₹1.5 crore. The State part is separate.",
+   "hi": "रिटर्न देर से भरने पर लेट फ़ीस लगती है, और देर से दिए टैक्स पर ब्याज भी। GSTR-3B में केंद्र की लेट फ़ीस निल रिटर्न पर ज़्यादा से ज़्यादा ₹250 है, और पिछले साल की बिक्री ₹1.5 करोड़ तक हो तो ₹1,000। राज्य का हिस्सा अलग होता है।",
+   "sources": [
+    "NOTIF-19-2021"
+   ]
+  },
+  {
+   "id": "days",
+   "when": [
+    "days",
+    "days register",
+    "register when",
+    "fast",
+    "approve"
+   ],
+   "en": "Usually up to 7 working days if your Aadhaar authentication succeeds, and up to 30 days if the officer has to check the shop. The simplified route takes 3 working days if you qualify. If papers are unclear you get a notice and 7 working days to reply.",
+   "hi": "आधार ऑथेंटिकेशन हो जाए तो आमतौर पर 7 कार्य दिवस, और दुकान की जाँच हो तो 30 दिन तक लगते हैं। अगर आप आसान रास्ते के योग्य हैं तो 3 कार्य दिवस। कागज़ साफ़ न हों तो नोटिस आता है, और जवाब के लिए 7 कार्य दिवस मिलते हैं।",
+   "sources": [
+    "CIRC-257-2026-QUERIES",
+    "RULE-9",
+    "RULE-14A"
+   ]
+  },
+  {
+   "id": "penalty",
+   "when": [
+    "penalty",
+    "penalty register",
+    "penalty without"
+   ],
+   "en": "If registration was required and you did not take it, the penalty is ₹10,000 or the tax not paid, whichever is higher, and the tax is still due. Apply within 30 days of crossing the limit and this does not arise.",
+   "hi": "अगर रजिस्ट्रेशन ज़रूरी था और नहीं लिया, तो ₹10,000 या जितना टैक्स नहीं दिया, जो ज़्यादा हो, उतनी पेनल्टी लग सकती है, और टैक्स भी देना होगा। सीमा पार होने के 30 दिन के अंदर आवेदन कर दें तो यह परेशानी नहीं आती।",
+   "sources": [
+    "CGST-S122",
+    "CGST-S25-1"
+   ]
+  },
+  {
+   "id": "limit",
+   "when": [
+    "limit",
+    "limit what",
+    "limit register",
+    "limit gst",
+    "turnover need register",
+    "when need register",
+    "when need gst",
+    "when register need shop",
+    "without gst can",
+    "without register can",
+    "without gst need",
+    "without shop can"
+   ],
+   "en": "If you sell only goods inside your State, registration is needed when yearly sales cross ₹40 lakh in most States. With services too, it is ₹20 lakh. Some States have ₹20 lakh or ₹10 lakh. Selling to another State needs registration at any amount.",
+   "hi": "अगर आप अपने राज्य में सिर्फ़ सामान बेचते हैं, तो ज़्यादातर राज्यों में साल की बिक्री ₹40 लाख पार होने पर रजिस्ट्रेशन चाहिए। साथ में सेवा भी देते हैं तो ₹20 लाख। कुछ राज्यों में सीमा ₹20 लाख या ₹10 लाख है। दूसरे राज्य में बेचने पर कितनी भी बिक्री हो, रजिस्ट्रेशन चाहिए।",
+   "sources": [
+    "NOTIF-10-2019",
+    "CGST-S22-1",
+    "CGST-S24"
+   ]
+  },
+  {
+   "id": "composition",
+   "when": [
+    "composition",
+    "composition what",
+    "composition benefit",
+    "composition how_much",
+    "composition can",
+    "composition limit",
+    "composition rate"
+   ],
+   "en": "Composition is a simpler scheme for small sellers. A trader pays 1% of sales, pays every quarter and files one yearly return. In exchange you can't add GST to bills, can't claim input credit and can't sell to other States. Last year's sales must be within ₹1.5 crore, or ₹75 lakh in some States.",
+   "hi": "कंपोजीशन छोटे व्यापारियों की आसान योजना है। व्यापारी बिक्री का 1% टैक्स देता है, हर तिमाही भुगतान करता है और साल में एक रिटर्न भरता है। बदले में बिल पर GST नहीं जोड़ सकते, इनपुट क्रेडिट नहीं मिलता और दूसरे राज्य में नहीं बेच सकते। पिछले साल की बिक्री ₹1.5 करोड़ तक हो (कुछ राज्यों में ₹75 लाख)।",
+   "sources": [
+    "CGST-S10",
+    "NOTIF-14-2019",
+    "RULE-3-COMP"
+   ]
+  },
+  {
+   "id": "regular_or_composition",
+   "when": [
+    "composition regular",
+    "regular what"
+   ],
+   "en": "Regular suits you if your buyers want GST bills, you sell to other States, or you want credit for the GST you pay on purchases. Composition suits a small shop selling to ordinary customers inside the State: 1% of sales and less paperwork, but no GST on bills and no credit.",
+   "hi": "रेगुलर तब ठीक है जब ग्राहक GST बिल माँगते हों, आप दूसरे राज्य में बेचते हों, या खरीद पर दिए GST का क्रेडिट चाहिए। कंपोजीशन उस छोटी दुकान के लिए है जो राज्य के अंदर आम ग्राहकों को बेचती है: बिक्री का 1% टैक्स और कम कागज़ी काम, पर बिल पर GST नहीं और क्रेडिट नहीं।",
+   "sources": [
+    "CGST-S10",
+    "NOTIF-14-2019",
+    "CGST-S18"
+   ]
+  },
+  {
+   "id": "documents",
+   "when": [
+    "documents",
+    "documents need",
+    "documents what",
+    "documents register",
+    "pan need",
+    "aadhaar need",
+    "pan register"
+   ],
+   "en": "You need your PAN, Aadhaar, a photograph and proof of the shop's address. For your own shop, one bill or tax receipt in your name is enough. For a rented shop, the rent agreement, and if it isn't registered, one ownership paper of the landlord too. Bank details can follow after registration.",
+   "hi": "PAN, आधार, एक फोटो और दुकान के पते का सबूत चाहिए। अपनी दुकान हो तो आपके नाम का एक बिल या टैक्स रसीद काफ़ी है। किराये की हो तो रेंट एग्रीमेंट, और वह रजिस्टर्ड न हो तो मकान मालिक का एक कागज़ भी। बैंक का विवरण रजिस्ट्रेशन के बाद भी दे सकते हैं।",
+   "sources": [
+    "REG01-2026-DOCS",
+    "CIRC-257-2026-RENT",
+    "RULE-10A"
+   ]
+  },
+  {
+   "id": "rented",
+   "when": [
+    "rented what",
+    "rented can",
+    "rented need",
+    "rented documents",
+    "rented how",
+    "rented without"
+   ],
+   "en": "For a rented shop, a registered rent agreement is enough by itself. If it isn't registered, add one ownership paper in the landlord's name. If you have no agreement at all, you give an undertaking and an electricity or water bill in your own name.",
+   "hi": "किराये की दुकान में रजिस्टर्ड रेंट एग्रीमेंट अकेला काफ़ी है। रजिस्टर्ड न हो तो मकान मालिक के नाम का एक कागज़ भी लगाइए। कोई एग्रीमेंट ही न हो तो एक घोषणा पत्र और आपके नाम का बिजली या पानी का बिल देना होता है।",
+   "sources": [
+    "CIRC-257-2026-RENT",
+    "REG01-2026-DOCS"
+   ]
+  },
+  {
+   "id": "home",
+   "when": [
+    "home can",
+    "home need",
+    "home register",
+    "home shop",
+    "home what"
+   ],
+   "en": "The rules ask for proof of your place of business; they don't say it must be a market shop. If the house is yours, one bill or tax receipt in your name works. If it belongs to a family member, you need their consent letter and one ownership paper.",
+   "hi": "नियम कारोबार की जगह का सबूत माँगते हैं; यह नहीं लिखा कि वह बाज़ार की दुकान ही हो। घर आपका है तो आपके नाम का एक बिल या टैक्स रसीद चलेगी। परिवार के किसी सदस्य का है तो उनका सहमति पत्र और मालिकाना कागज़ चाहिए।",
+   "sources": [
+    "REG01-2026-DOCS",
+    "CIRC-257-2026-CONSENT"
+   ]
+  },
+  {
+   "id": "return",
+   "when": [
+    "return",
+    "return what",
+    "return how_much",
+    "return when",
+    "return need",
+    "return how"
+   ],
+   "en": "A regular taxpayer files GSTR-1 for sales and GSTR-3B for tax. Monthly GSTR-3B is due by the 20th of the next month. With sales up to ₹5 crore you can choose to file every three months. In composition you pay quarterly and file one return a year.",
+   "hi": "रेगुलर व्यापारी बिक्री के लिए GSTR-1 और टैक्स के लिए GSTR-3B भरता है। हर महीने वाला GSTR-3B अगले महीने की 20 तारीख तक भरना होता है। बिक्री ₹5 करोड़ तक हो तो तीन महीने में एक बार भरना चुन सकते हैं। कंपोजीशन में हर तिमाही भुगतान और साल में एक रिटर्न।",
+   "sources": [
+    "RULE-61",
+    "GSTN-QRMP",
+    "RULE-3-COMP"
+   ]
+  },
+  {
+   "id": "nil_return",
+   "when": [
+    "return nil",
+    "nil need"
+   ],
+   "en": "Yes. A registered regular taxpayer files GSTR-3B even for a month with no sales. It is then a nil return.",
+   "hi": "हाँ। रेगुलर रजिस्ट्रेशन वाले को बिना बिक्री वाले महीने में भी GSTR-3B भरना होता है। उसे निल रिटर्न कहते हैं।",
+   "sources": [
+    "GSTN-3B"
+   ]
+  },
+  {
+   "id": "itc",
+   "when": [
+    "itc",
+    "itc what",
+    "itc how",
+    "itc can"
+   ],
+   "en": "Input credit means the GST you paid on your purchases is taken off the GST you owe on your sales. Only a regular registered taxpayer gets it, not a composition one. If you apply within 30 days of becoming liable, you can also claim it on the stock you already hold.",
+   "hi": "इनपुट क्रेडिट का मतलब है कि खरीद पर दिया GST, बिक्री पर बनने वाले GST में से घट जाता है। यह रेगुलर रजिस्ट्रेशन वाले को मिलता है, कंपोजीशन वाले को नहीं। ज़रूरत बनने के 30 दिन के अंदर आवेदन करें तो दुकान में रखे माल पर भी मिल सकता है।",
+   "sources": [
+    "CGST-S18",
+    "CGST-S10",
+    "GSTC-FAQ"
+   ]
+  },
+  {
+   "id": "collect",
+   "when": [
+    "collect",
+    "collect without",
+    "collect can",
+    "bill gst without"
+   ],
+   "en": "Without a GST registration you cannot take GST from a customer or show it on a bill. A composition dealer also cannot add GST to the bill. Only a regular registered shop can.",
+   "hi": "GST रजिस्ट्रेशन के बिना आप ग्राहक से GST नहीं ले सकते और न बिल पर दिखा सकते हैं। कंपोजीशन वाला भी बिल पर GST नहीं जोड़ सकता। यह सिर्फ़ रेगुलर रजिस्ट्रेशन वाली दुकान कर सकती है।",
+   "sources": [
+    "CGST-S32",
+    "CGST-S10"
+   ]
+  },
+  {
+   "id": "bill",
+   "when": [
+    "bill need",
+    "bill what",
+    "bill how",
+    "bill can",
+    "bill composition"
+   ],
+   "en": "A regular registered shop gives a tax invoice on taxable sales. For a sale under ₹200 it may skip a separate bill, subject to conditions. A composition shop gives a bill of supply with no GST on it.",
+   "hi": "रेगुलर रजिस्ट्रेशन वाली दुकान टैक्स वाली बिक्री पर टैक्स इनवॉइस देती है। ₹200 से कम की बिक्री पर, शर्तों के साथ, अलग बिल ज़रूरी नहीं। कंपोजीशन वाली दुकान बिल ऑफ़ सप्लाई देती है, जिस पर GST नहीं होता।",
+   "sources": [
+    "CGST-S31",
+    "RULE-3-COMP"
+   ]
+  },
+  {
+   "id": "loan",
+   "when": [
+    "loan",
+    "loan turnover",
+    "loan gst",
+    "loan need"
+   ],
+   "en": "A loan is not a sale, so it does not count towards the GST limit. Only what you sell counts. If you meant that your yearly sales are that much, say \"my sales are\" and the amount.",
+   "hi": "लोन बिक्री नहीं है, इसलिए GST की सीमा में नहीं गिना जाता। सिर्फ़ आपकी बिक्री गिनी जाती है। अगर आपका मतलब साल की बिक्री से था, तो \"मेरी बिक्री\" बोलकर रकम बताइए।",
+   "sources": [
+    "CGST-S2-6"
+   ],
+   "statement": true
+  },
+  {
+   "id": "turnover",
+   "when": [
+    "turnover what",
+    "turnover how",
+    "profit what",
+    "profit limit",
+    "profit turnover",
+    "profit gst",
+    "turnover profit",
+    "profit need"
+   ],
+   "en": "The limit looks at your total sales in the year, not your profit. Add up everything sold on your PAN across India, including tax-free items like milk and vegetables, but leave out the GST itself.",
+   "hi": "सीमा आपकी साल की कुल बिक्री पर देखी जाती है, मुनाफ़े पर नहीं। पूरे भारत में आपके PAN पर हुई सारी बिक्री जोड़िए, दूध-सब्ज़ी जैसी टैक्स-मुक्त चीज़ें भी, पर GST की रकम छोड़ दीजिए।",
+   "sources": [
+    "CGST-S2-6"
+   ]
+  },
+  {
+   "id": "upi",
+   "when": [
+    "upi",
+    "upi limit",
+    "upi gst",
+    "cash",
+    "cash gst",
+    "cash need",
+    "cash limit",
+    "upi what"
+   ],
+   "en": "What counts is your sales, whether customers pay by UPI, card or cash. Money that is not from a sale, such as a loan or a transfer from family, is not turnover. Keep a simple record so you can show which is which.",
+   "hi": "गिनी जाती है आपकी बिक्री, चाहे ग्राहक UPI से दे, कार्ड से या नकद। जो पैसा बिक्री का नहीं है, जैसे लोन या घरवालों का भेजा पैसा, वह बिक्री में नहीं आता। हिसाब लिखकर रखिए ताकि दिखा सकें कि कौन सा पैसा किसका है।",
+   "sources": [
+    "CGST-S2-6"
+   ]
+  },
+  {
+   "id": "benefit",
+   "when": [
+    "benefit",
+    "benefit register",
+    "benefit gst",
+    "why register",
+    "voluntary",
+    "voluntary can",
+    "voluntary register"
+   ],
+   "en": "Registration gives your shop legal recognition, lets you give GST bills to business buyers and claim credit for GST paid on purchases. You may take it even below the limit, but then you must file returns regularly.",
+   "hi": "रजिस्ट्रेशन से दुकान को कानूनी पहचान मिलती है, आप व्यापारी ग्राहकों को GST बिल दे सकते हैं और खरीद पर दिए GST का क्रेडिट ले सकते हैं। सीमा से कम बिक्री पर भी ले सकते हैं, पर फिर रिटर्न नियम से भरने होंगे।",
+   "sources": [
+    "GSTC-FAQ",
+    "CGST-S25-1",
+    "CIRC-257-2026-FAQ"
+   ]
+  },
+  {
+   "id": "multiple",
+   "when": [
+    "multiple",
+    "multiple register",
+    "multiple need",
+    "multiple gst"
+   ],
+   "en": "Shops in the same State can share one registration, though you may take one for each. A shop in a second State where you are liable needs its own registration. The sales of all shops on your PAN are added together for the limit.",
+   "hi": "एक ही राज्य की दुकानें एक रजिस्ट्रेशन में आ सकती हैं, चाहें तो अलग-अलग भी ले सकते हैं। दूसरे राज्य में ज़रूरत बने तो वहाँ का रजिस्ट्रेशन अलग होगा। सीमा के लिए आपके PAN की सारी दुकानों की बिक्री जुड़ती है।",
+   "sources": [
+    "CGST-S25-2",
+    "CGST-S2-6"
+   ]
+  },
+  {
+   "id": "cancel",
+   "when": [
+    "cancel",
+    "cancel how",
+    "cancel can",
+    "cancel register"
+   ],
+   "en": "You can apply on the GST portal to cancel, for example if the shop closes or you no longer need to be registered. Dues and returns up to that day must be cleared. An officer can also cancel it if returns are not filed.",
+   "hi": "दुकान बंद हो जाए या रजिस्ट्रेशन की ज़रूरत न रहे तो GST पोर्टल पर रद्द करने का आवेदन कर सकते हैं। उस दिन तक का टैक्स और रिटर्न पूरा करना होता है। रिटर्न न भरने पर अधिकारी भी रद्द कर सकता है।",
+   "sources": [
+    "CGST-S29-30",
+    "CIRC-257-2026-CANCELLED"
+   ]
+  },
+  {
+   "id": "after",
+   "when": [
+    "after",
+    "after what",
+    "certificate",
+    "certificate where",
+    "certificate how"
+   ],
+   "en": "Once you are registered, print the certificate and put it up in the shop, write the GST number on the board at the entrance, add your bank details within 30 days, give proper bills and file your returns on time.",
+   "hi": "रजिस्ट्रेशन मिलने के बाद सर्टिफ़िकेट प्रिंट करके दुकान में लगाइए, बाहर के बोर्ड पर GST नंबर लिखिए, 30 दिन में बैंक का विवरण जोड़िए, सही बिल दीजिए और रिटर्न समय पर भरिए।",
+   "sources": [
+    "REG-RULES",
+    "WELCOME-KIT",
+    "RULE-10A"
+   ]
+  },
+  {
+   "id": "apply",
+   "when": [
+    "how register",
+    "how gst register",
+    "where register",
+    "where_apply",
+    "where_apply register",
+    "how need register",
+    "how gst"
+   ],
+   "en": "Go to gst.gov.in and choose New Registration. Enter PAN, mobile and email, and confirm the OTPs yourself. Then fill in the shop details, upload the papers and complete Aadhaar authentication. I prepare the answers for you; you submit the form.",
+   "hi": "gst.gov.in पर New Registration चुनिए। PAN, मोबाइल और ईमेल भरिए और OTP खुद डालिए। फिर दुकान का विवरण भरकर कागज़ अपलोड कीजिए और आधार ऑथेंटिकेशन पूरा कीजिए। मैं जवाब तैयार करता हूँ, फ़ॉर्म आप खुद जमा करते हैं।",
+   "sources": [
+    "RULE-8"
+   ]
+  },
+  {
+   "id": "rates",
+   "when": [
+    "rate",
+    "rate what",
+    "rate gst",
+    "item gst how_much",
+    "item gst",
+    "item rate"
+   ],
+   "en": "Most goods are now at 5% or 18%, some daily items are at zero, and a few luxury or harmful items are at 40%. Soap, hair oil, biscuits, namkeen, ghee and butter are at 5%. Tell me the item and I'll check whether I have its rate.",
+   "hi": "अब ज़्यादातर सामान पर 5% या 18% GST है, रोज़ की कुछ चीज़ों पर शून्य, और कुछ महँगी या नुकसानदेह चीज़ों पर 40%। साबुन, तेल, बिस्कुट, नमकीन, घी और मक्खन पर 5% है। आप सामान का नाम बताइए, मेरे पास उसकी दर होगी तो बता दूँगा।",
+   "sources": [
+    "PIB-56"
+   ],
+   "item_en": "Rates can change, so check the item once more before you bill.",
+   "item_hi": "दरें बदल सकती हैं, इसलिए बिल बनाने से पहले एक बार जाँच लीजिए।"
+  },
+  {
+   "id": "ca",
+   "when": [
+    "ca need",
+    "ca can",
+    "without ca",
+    "ca register"
+   ],
+   "en": "A CA is not compulsory. You can apply yourself on gst.gov.in. A CA helps when the case is unclear, such as an old cancelled number, a notice or a doubt about which limit applies.",
+   "hi": "CA ज़रूरी नहीं है। आप खुद gst.gov.in पर आवेदन कर सकते हैं। CA तब काम आता है जब मामला उलझा हो, जैसे पुराना रद्द नंबर, नोटिस, या यह साफ़ न हो कि कौन सी सीमा लगेगी।",
+   "sources": [
+    "RULE-8"
+   ]
+  },
+  {
+   "id": "helpline",
+   "when": [
+    "helpline",
+    "helpline gst",
+    "helpline what"
+   ],
+   "en": "The GST help desk number is 1800-103-4786, and the portal is gst.gov.in. Never tell anyone your OTP or password, even if they say they are calling from GST.",
+   "hi": "GST हेल्पडेस्क का नंबर 1800-103-4786 है और पोर्टल gst.gov.in है। कोई खुद को GST से बताए तब भी OTP या पासवर्ड मत बताइए।",
+   "sources": [
+    "WELCOME-KIT"
+   ]
+  },
+  {
+   "id": "wholesaler",
+   "when": [
+    "wholesaler need gst",
+    "wholesaler without",
+    "wholesaler can",
+    "wholesaler why",
+    "wholesaler what"
+   ],
+   "en": "A supplier asking for a GST number does not by itself mean you must register. It depends on your yearly sales, what you sell and whether you sell to other States. If you do register, you can claim credit for the GST on those purchases.",
+   "hi": "थोक वाले के GST नंबर माँगने भर से रजिस्ट्रेशन ज़रूरी नहीं हो जाता। यह आपकी साल की बिक्री, आप क्या बेचते हैं और दूसरे राज्य में बेचते हैं या नहीं, इस पर निर्भर है। रजिस्ट्रेशन लेने पर उस खरीद के GST का क्रेडिट मिल सकता है।",
+   "sources": [
+    "CGST-S22-1",
+    "CGST-S24",
+    "GSTC-FAQ"
+   ]
+  },
+  {
+   "id": "online",
+   "when": [
+    "online need",
+    "online gst",
+    "online register",
+    "online can",
+    "online what"
+   ],
+   "en": "If you sell goods through Amazon, Flipkart or Meesho, registration is normally compulsory at any amount. A small seller is exempt only if every order stays inside one State, sales are under the limit and an enrolment number is taken on the GST portal first.",
+   "hi": "Amazon, Flipkart या Meesho से सामान बेचने पर आमतौर पर कितनी भी बिक्री हो, रजिस्ट्रेशन ज़रूरी है। छोटे विक्रेता को छूट तभी है जब सारे ऑर्डर एक ही राज्य के अंदर हों, बिक्री सीमा से कम हो और पहले GST पोर्टल से एनरोलमेंट नंबर लिया हो।",
+   "sources": [
+    "CGST-S24",
+    "NOTIF-34-2023"
+   ]
+  },
+  {
+   "id": "other_state",
+   "when": [
+    "other_state need",
+    "other_state gst",
+    "other_state can",
+    "other_state register",
+    "other_state what"
+   ],
+   "en": "Yes, selling taxable goods to a buyer in another State needs registration whatever your sales are. Buying stock from another State does not by itself.",
+   "hi": "हाँ, दूसरे राज्य के ग्राहक को टैक्स वाला सामान बेचने पर कितनी भी बिक्री हो, रजिस्ट्रेशन चाहिए। दूसरे राज्य से सिर्फ़ माल खरीदने पर, इसी वजह से, ज़रूरी नहीं होता।",
+   "sources": [
+    "CGST-S24"
+   ]
+  },
+  {
+   "id": "exempt",
+   "when": [
+    "exempt need",
+    "exempt gst",
+    "exempt register",
+    "exempt what",
+    "exempt limit"
+   ],
+   "en": "If you sell only tax-free goods, like fresh milk and vegetables, you don't need GST registration. If you sell taxable goods too, the tax-free sales still count in your yearly total for the limit.",
+   "hi": "अगर आप सिर्फ़ टैक्स-मुक्त सामान बेचते हैं, जैसे ताज़ा दूध और सब्ज़ी, तो GST रजिस्ट्रेशन नहीं चाहिए। साथ में टैक्स वाला सामान भी बेचते हैं तो टैक्स-मुक्त बिक्री भी साल की कुल बिक्री में गिनी जाती है।",
+   "sources": [
+    "CGST-S23",
+    "CGST-S2-6"
+   ]
+  },
+  {
+   "id": "bank",
+   "when": [
+    "bank need",
+    "bank what",
+    "bank when",
+    "bank can",
+    "bank register"
+   ],
+   "en": "Bank details are not needed on the day you apply. Add them within 30 days of getting the registration, or before your first GSTR-1, whichever is earlier. A cancelled cheque or a passbook page works.",
+   "hi": "आवेदन के दिन बैंक का विवरण ज़रूरी नहीं है। रजिस्ट्रेशन मिलने के 30 दिन के अंदर, या पहला GSTR-1 भरने से पहले, जो पहले हो, जोड़ दीजिए। कैंसल चेक या पासबुक का पन्ना चलेगा।",
+   "sources": [
+    "RULE-10A",
+    "REG-MANUAL-DOCS"
+   ]
+  },
+  {
+   "id": "safe",
+   "when": [
+    "safe",
+    "safe voice_app",
+    "safe what"
+   ],
+   "en": "What you type is used only for this conversation. I never need an OTP, a password or your Aadhaar number. If you speak, your browser turns the sound into text, and Chrome uses Google for that.",
+   "hi": "आप जो लिखते हैं वह सिर्फ़ इसी बातचीत में काम आता है। मुझे OTP, पासवर्ड या आधार नंबर कभी नहीं चाहिए। बोलने पर आपका ब्राउज़र आवाज़ को शब्दों में बदलता है, और Chrome इसके लिए Google का इस्तेमाल करता है।",
+   "sources": []
+  }
+ ],
+ "items": [
+  {
+   "words": [
+    "milk",
+    "doodh",
+    "दूध"
+   ],
+   "en": "Fresh milk is tax-free, and UHT packet milk is also at zero.",
+   "hi": "ताज़ा दूध टैक्स-मुक्त है, और UHT पैकेट दूध पर भी शून्य है।"
+  },
+  {
+   "words": [
+    "vegetables",
+    "vegetable",
+    "sabzi",
+    "sabji",
+    "सब्जी",
+    "सब्ज़ी"
+   ],
+   "en": "Fresh vegetables are tax-free.",
+   "hi": "ताज़ी सब्ज़ी टैक्स-मुक्त है।"
+  },
+  {
+   "words": [
+    "paneer",
+    "पनीर"
+   ],
+   "en": "Paneer is at zero, packaged or loose.",
+   "hi": "पनीर पर शून्य है, पैकेट वाला हो या खुला।"
+  },
+  {
+   "words": [
+    "roti",
+    "chapati",
+    "रोटी",
+    "चपाती"
+   ],
+   "en": "Roti is at zero.",
+   "hi": "रोटी पर शून्य है।"
+  },
+  {
+   "words": [
+    "biscuit",
+    "biscuits",
+    "बिस्कुट",
+    "बिस्किट",
+    "cake",
+    "cakes",
+    "केक"
+   ],
+   "en": "Biscuits and cakes are at 5%.",
+   "hi": "बिस्कुट और केक पर 5% है।"
+  },
+  {
+   "words": [
+    "namkeen",
+    "नमकीन",
+    "bhujia",
+    "भुजिया"
+   ],
+   "en": "Namkeen is at 5%.",
+   "hi": "नमकीन पर 5% है।"
+  },
+  {
+   "words": [
+    "noodles",
+    "maggi",
+    "नूडल्स",
+    "मैगी",
+    "pasta"
+   ],
+   "en": "Noodles and pasta are at 5%.",
+   "hi": "नूडल्स और पास्ता पर 5% है।"
+  },
+  {
+   "words": [
+    "chocolate",
+    "chocolates",
+    "चॉकलेट"
+   ],
+   "en": "Chocolate is at 5%.",
+   "hi": "चॉकलेट पर 5% है।"
+  },
+  {
+   "words": [
+    "juice",
+    "जूस"
+   ],
+   "en": "Fruit juice is at 5%.",
+   "hi": "फलों के जूस पर 5% है।"
+  },
+  {
+   "words": [
+    "ghee",
+    "घी",
+    "butter",
+    "मक्खन",
+    "makkhan",
+    "cheese",
+    "चीज़"
+   ],
+   "en": "Ghee, butter and cheese are at 5%.",
+   "hi": "घी, मक्खन और चीज़ पर 5% है।"
+  },
+  {
+   "words": [
+    "soap",
+    "sabun",
+    "साबुन",
+    "shampoo",
+    "शैम्पू",
+    "toothpaste",
+    "टूथपेस्ट",
+    "hair oil"
+   ],
+   "en": "Soap bars, shampoo, toothpaste and hair oil are at 5%.",
+   "hi": "साबुन, शैम्पू, टूथपेस्ट और बालों के तेल पर 5% है।"
+  },
+  {
+   "words": [
+    "medicine",
+    "medicines",
+    "dawai",
+    "दवाई",
+    "दवा"
+   ],
+   "en": "Most medicines are at 5%, and some life-saving ones are at zero.",
+   "hi": "ज़्यादातर दवाओं पर 5% है, और कुछ जीवनरक्षक दवाओं पर शून्य।"
+  },
+  {
+   "words": [
+    "cement",
+    "सीमेंट"
+   ],
+   "en": "Cement is at 18%.",
+   "hi": "सीमेंट पर 18% है।"
+  },
+  {
+   "words": [
+    "tv",
+    "television",
+    "टीवी"
+   ],
+   "en": "Televisions are at 18%.",
+   "hi": "टीवी पर 18% है।"
+  },
+  {
+   "words": [
+    "clothes",
+    "kapde",
+    "kapda",
+    "कपड़े",
+    "कपड़ा",
+    "garment",
+    "garments",
+    "shirt",
+    "saree",
+    "साड़ी"
+   ],
+   "en": "Ready-made clothes up to ₹2,500 a piece are at 5%, and above that at 18%.",
+   "hi": "₹2,500 तक के रेडीमेड कपड़े पर 5% है, उससे ऊपर 18%।"
+  },
+  {
+   "words": [
+    "shoes",
+    "joote",
+    "जूते",
+    "chappal",
+    "चप्पल",
+    "footwear"
+   ],
+   "en": "Footwear up to ₹2,500 a pair is at 5%, and above that at 18%.",
+   "hi": "₹2,500 तक के जूते-चप्पल पर 5% है, उससे ऊपर 18%।"
+  }
+ ]
+}

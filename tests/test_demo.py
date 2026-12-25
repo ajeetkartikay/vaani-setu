@@ -37,8 +37,8 @@ def test_every_button_ends_where_its_label_says_with_captions_all_the_way():
         rs = play(d)
         assert rs[-1]["session"]["decision"]["status"] == d["ends"]
         for r in rs:
-            assert r["session"]["lang"] == "hi" and r["say_en"]
-            assert not any("\u0900" <= c <= "\u097f" for c in r["say_en"]), r["say_en"]
+            assert r["session"]["lang"] == "hi" and r["say_by"]["en"]
+            assert not any("\u0900" <= c <= "\u097f" for c in r["say_by"]["en"]), r["say_by"]["en"]
 
 
 def test_the_flip_shows_before_and_after():
@@ -106,7 +106,7 @@ def test_every_situation_and_paper_has_a_picture_and_the_offline_list_is_complet
 
 def test_composition_is_worded_as_a_possibility_in_every_language():
     said = play(webapi.demos()[0])
-    en, hi = " ".join(r["say_en"] or "" for r in said), " ".join(r["say"] for r in said)
+    en, hi = " ".join(r["say_by"]["en"] or "" for r in said), " ".join(r["say"] for r in said)
     assert "You may be eligible for composition" in en and "looks right" not in en
     assert "कंपोजीशन के योग्य हो सकते हैं" in hi and "ठीक लगता है" not in hi
 
@@ -117,7 +117,7 @@ def test_an_unresolved_case_can_change_an_answer():
     assert s["phase"] == "done" and not s["rechecking"]
     assert "ecom_intra_only" in [r["fact"] for r in s["fact_rows"] if r["can_change"]]
     r = webapi.ask_again(s["id"], "ecommerce")
-    assert r["session"]["rechecking"] and r["say_en"].startswith("Do you sell through")
+    assert r["session"]["rechecking"] and r["say_by"]["en"].startswith("Do you sell through")
     r = webapi.turn(s["id"], "nahi")
     assert r["session"]["pending"] == {"ecommerce": False}
     r = webapi.turn(s["id"], "haan")
@@ -132,7 +132,7 @@ def test_the_same_answer_again_repeats_the_unresolved_result():
         webapi.ask_again(sid, fact)
         for x in lines:
             r = webapi.turn(sid, x)
-        assert r["say_en"].startswith(first) and "I can't decide this yet" in r["say_en"], (fact, r["say_en"])
+        assert r["say_by"]["en"].startswith(first) and "I can't decide this yet" in r["say_by"]["en"], (fact, r["say_by"]["en"])
         assert r["session"]["decision"]["status"] == "AMBIGUOUS" and r["session"]["phase"] == "done" and not r["session"]["rechecking"]
 
 
