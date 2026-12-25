@@ -45,6 +45,13 @@ def set_lang(sid: str, lang: str) -> dict:
     return _finish({"say": "", "session": s.public(), "citations": [], "artifact": None}, None)
 
 
+def ask_again(sid: str, fact: str) -> dict:
+    s = dialog.SESSIONS[sid]
+    if getattr(s.facts, fact, None) is None or not dialog.can_ask(fact):
+        raise ValueError("unknown answer")
+    return _finish(dialog.ask_again(sid, fact), R.say(f"ask_{fact}", "en") if s.lang != "en" else None)
+
+
 def set_doc(sid: str, doc: str, status: str) -> dict:
     if doc not in R.DOC_LABEL or status not in ("have", "missing", "unconfirmed"):
         raise ValueError("unknown document or status")
@@ -84,7 +91,8 @@ def _finish(r: dict, caption: str | None) -> dict:
     s = r["session"]
     r["say_en"] = caption
     names = R.SLOT_NAME
-    s["fact_rows"] = [{"fact": k, "name": names[k], "value": R.slot_value(k, v, "en"), "value_hi": R.slot_value(k, v, "hi")}
+    s["fact_rows"] = [{"fact": k, "name": names[k], "value": R.slot_value(k, v, "en"), "value_hi": R.slot_value(k, v, "hi"),
+                       "can_change": dialog.can_ask(k)}
                       for k, v in s["facts"].items() if v not in (None, []) and k in names]
     s["pending_rows"] = [{"fact": k, "name": names[k], "value": R.slot_value(k, v, "en")} for k, v in s["pending"].items() if k in names]
     for d in s["documents"]:
@@ -103,6 +111,6 @@ def _finish(r: dict, caption: str | None) -> dict:
 
 def call(name: str, args: str) -> str:
     """Entry point for the browser build: only the functions listed here can be reached."""
-    fn = {"start": start, "turn": turn, "set_lang": set_lang, "set_doc": set_doc, "dossier": dossier, "dossier_text": dossier_text,
+    fn = {"start": start, "turn": turn, "set_lang": set_lang, "set_doc": set_doc, "ask_again": ask_again, "dossier": dossier, "dossier_text": dossier_text,
           "source": source, "about": about}[name]
     return json.dumps(fn(**json.loads(args)), ensure_ascii=False)

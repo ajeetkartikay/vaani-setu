@@ -13,6 +13,7 @@ const T = {
   casesSub: ["Five situations, with English captions. The shopkeeper's lines are scripted; the answers are worked out live.", "दुकानदार की बातें पहले से लिखी हैं; जवाब उसी समय निकाले जाते हैं।"],
   p1: ["Fixed rules decide, never a chatbot", "फ़ैसला तय नियम करते हैं, चैटबॉट नहीं"], p2: ["Nothing is filed for you", "आपकी तरफ़ से कुछ फाइल नहीं होता"], p3: ["Never asks for an OTP or password", "OTP या पासवर्ड कभी नहीं माँगता"],
   tTalk: ["Talk", "बातचीत"], tRules: ["Rules", "नियम"], tPapers: ["Papers", "कागज़"], tForm: ["Mock form", "नमूना फ़ॉर्म"], tNote: ["Note for a CA", "CA के लिए नोट"], tFormS: ["Form", "फ़ॉर्म"], tNoteS: ["CA note", "CA नोट"],
+  seeNote: ["See the CA note", "CA का नोट देखें"], change: ["Change an answer", "जवाब बदलें"], changeSub: ["Tap the answer you want to change. I'll ask that question again.", "जो जवाब बदलना है उस पर दबाइए। मैं वही सवाल फिर पूछूँगा।"], watch: ["Watch a 1-minute example", "1 मिनट का उदाहरण देखिए"],
   skip: ["Skip to the end", "आख़िर तक जाएँ"], install: ["Add to home screen", "होम स्क्रीन पर जोड़ें"], ready: ["ready", "तैयार"], of: ["of", "में से"], limit: ["Limit", "सीमा"], seeWhy: ["Continue", "आगे बढ़ें"], hello: ["Let's find out", "चलिए पता करते हैं"],
   q: ["GST registration", "GST रजिस्ट्रेशन"], working: ["Working it out", "जानकारी ले रहा हूँ"], left: ["more questions", "सवाल और"], left1: ["more question", "सवाल और"],
   yes: ["Yes", "हाँ"], no: ["No", "नहीं"], dunno: ["I don't know", "पता नहीं"],
@@ -240,10 +241,26 @@ async function share(btn, sid) {
 const YESNO = ["inter_state", "ecommerce", "ecom_intra_only", "notified_goods", "previous_gstin", "other_reg_same_state", "aadhaar_ok", "agreement", "papers"];
 /** Yes/no questions get big buttons; open questions get the text box. The keyboard button switches. */
 function drawQuick(s) {
-  const pending = Object.keys(s.pending).length, yn = !play && (pending || YESNO.includes(s.asked)), hi = s.lang === "hi";
+  const pending = Object.keys(s.pending).length, settled = !play && !pending && !s.rechecking && s.phase === "done" && s.decision && s.decision.status === "AMBIGUOUS";
+  if (settled && !typing) {   // nothing was asked, so there is nothing to say yes or no to
+    $("#typebar").hidden = true;
+    $("#quick").replaceChildren(el("button", { class: "note", onclick: () => openTab("form") }, t("seeNote")), el("button", { class: "change", onclick: pickAnswer }, t("change")));
+    return;
+  }
+  const yn = !play && !settled && (pending || YESNO.includes(s.asked)), hi = s.lang === "hi";
   $("#quick").replaceChildren(...(yn ? [...[["haan", "yes"], ["nahi", "no"], ...(pending ? [] : [["pata nahi", "dunno"]])].map(([h, k]) =>
-    el("button", { class: k, onclick: () => send(hi ? h : T[k][0], "typed", null, T[k][hi ? 1 : 0]) }, T[k][hi ? 1 : 0])), el("button", { class: "keys", id: "keys", "aria-label": t("useType"), "aria-expanded": String(typing), onclick: () => { if (typing) { typing = false; drawQuick(last.session); } else showType(); } }, icon("keys"))] : []));
+    el("button", { class: k, onclick: () => send(hi ? h : T[k][0], "typed", null, t(k)) }, t(k))), el("button", { class: "keys", id: "keys", "aria-label": t("useType"), "aria-expanded": String(typing), onclick: () => { if (typing) { typing = false; drawQuick(last.session); } else showType(); } }, icon("keys"))] : []));
   $("#typebar").hidden = !!play || !(typing || !yn);
+}
+/** "Change an answer": the confirmed answers, the undecided one first. The engine then asks that question again. */
+function pickAnswer() {
+  const s = last.session, rows = s.fact_rows.filter((r) => r.can_change).sort((a, b) => (b.fact === s.asked) - (a.fact === s.asked));
+  openSheet(el("h3", {}, t("change")), el("p", { class: "muted" }, t("changeSub")), el("div", { class: "answers" }, rows.map((r) => el("button", { onclick: () => reask(r.fact) }, el("span", {}, r.name), el("b", {}, cap(ui === "hi" ? r.value_hi : r.value)), icon("arrow")))));
+}
+async function reask(fact) {
+  shut($("#sheet")); const me = run; if (tab !== "talk" && !wide.matches) openTab("talk");
+  const r = await engine.call("ask_again", { sid: last.session.id, fact }); if (me !== run) return;
+  $("#chat").append(el("div", { class: "turn" })); draw(r); bubble("bot", r.say, r.say_en); talkFor(r.say); if (sound) speak(r.say);
 }
 function draw(r) {
   last = r; const s = r.session;
@@ -260,7 +277,7 @@ const undot = () => document.querySelectorAll(".dots").forEach((n) => n.remove()
 function bubble(who, text, en, cites) {
   const chat = $("#chat"), lang = /[\u0900-\u097f]/.test(text) ? "hi" : null; if (who === "me" || !chat.lastElementChild) chat.append(el("div", { class: "turn" }));
   undot();
-  chat.lastElementChild.append(el("div", { class: `msg ${who}` }, who === "bot" ? spoken(text, { lang }) : el("p", { lang }, text), en && en !== text ? el("p", { class: "en", lang: "en" }, en) : null,
+  chat.lastElementChild.append(el("div", { class: `msg ${who}${Math.max(text.length, (en || "").length) > 220 ? " long" : ""}` }, who === "bot" ? spoken(text, { lang, class: "orig" }) : el("p", { lang }, text), en && en !== text ? (who === "bot" ? spoken(en, { class: "en", lang: "en" }) : el("p", { class: "en", lang: "en" }, en)) : null,
     who === "bot" ? el("div", { class: "after" }, cites ? clauses(cites) : null, "speechSynthesis" in window ? el("button", { class: "say-again", onclick: () => speak(text) }, icon("sound"), t("again")) : null) : null));
   follow();
 }
@@ -361,6 +378,7 @@ $("#picture").append(art(shop())); $("#guide").append(art(munim())); $("#crossin
 document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => { ui = b.dataset.ui; store.set("ui", ui); words(); }; });
 $("#heroMic").onclick = async () => { play = null; buzz(12); if (await begin(ui)) listen(); };
 $("#heroType").onclick = async () => { play = null; if (await begin(ui)) showType(); };
+$("#watch").onclick = async () => { try { await engine.ready; if (!about) about = await engine.call("about"); playDemo(about.demos[0]); } catch { $("#engineLine").textContent = t("failed"); } };
 $("#mic").onclick = listen;
 $("#sound").onclick = () => { sound = !sound; $("#sound use").setAttribute("href", sound ? "#i-sound" : "#i-mute"); if (!sound) quiet(); $("#sound").setAttribute("aria-label", sound ? "Turn spoken replies off" : "Turn spoken replies on"); };
 $("#typebar").onsubmit = (e) => { e.preventDefault(); const v = $("#text").value; $("#text").value = ""; live(""); send(v); };

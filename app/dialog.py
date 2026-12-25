@@ -60,6 +60,7 @@ class Session:
     consent: dict = field(default_factory=dict)
     escalation: dict = field(default_factory=dict)  # review status and history
     sample: bool = False
+    rechecking: bool = False                        # the person chose "Change an answer" and has not answered yet
     papers_asked: bool = False                      # the "do you have these?" question is asked once
     identity: dict = field(default_factory=dict)    # name / shop name / address, only as typed or confirmed by the person
     papers: list = field(default_factory=list)      # what was read from photographed documents (masked; no images kept)
@@ -88,7 +89,7 @@ class Session:
     def public(self) -> dict:
         docs = doc_status(self) if self.premises or self.docs_have or self.docs_missing or self.phase in ("docs", "done") else []
         return {"id": self.id, "lang": self.lang, "facts": self.facts.to_dict(), "pending": self.pending,
-                "asked": self.asked, "phase": self.phase, "premises": self.premises,
+                "asked": self.asked, "rechecking": self.rechecking, "phase": self.phase, "premises": self.premises,
                 "docs_have": sorted(self.docs_have), "docs_missing": sorted(self.docs_missing),
                 "agreement_registered": self.agreement_registered,
                 "decision": self.decision.to_dict() if self.decision else None,
@@ -456,6 +457,11 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
             say.append(R.say("changed", lang, what=_describe_change(changes, s.decision, lang)))
             workflow.move(s, "collect", "a fact changed")
             s.announced = None
+        elif s.rechecking:
+            say.append(R.say("changed_same", lang))
+            workflow.move(s, "collect", "a fact changed, same answer")
+            s.announced = None
+        s.rechecking = False
 
     # 1. safety
     if h.otp or h.aadhaar_number:
@@ -521,6 +527,7 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         if "inter_state" not in h.facts and (s.asked == "inter_state" or _has(normalize(text), SENDS)):
             h.facts["inter_state"] = True
         s.events.append({"event": "place_mentioned", "place": other, "t": time.time()})
+    repeated = s.rechecking and bool(h.facts)
     # drop facts we already hold with the same value ("dukaan" in a documents answer is not news)
     h.facts = {k: v for k, v in h.facts.items() if getattr(s.facts, k, None) != v or k in s.pending
                or h.bounds.get(k) != s.facts.bounds.get(k)}
@@ -577,6 +584,11 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     elif h.unknown and s.asked in HELP and not say:
         say.append(R.say(f"help_{s.asked}", lang))
         return finish()
+    elif not say and s.rechecking and (repeated or (s.asked in BOOL_SLOTS and (h.yes or h.no or h.unknown))):
+        s.rechecking = False                    # the answer they gave is the one already held: say the outcome again
+        say.append(R.say("same_fact", lang))
+        workflow.move(s, "collect", "an answer was checked again")
+        s.announced = None
     elif not say:
         say.append(R.say("didnt_get", lang, ask=_question(s)))
         return finish()
@@ -622,6 +634,21 @@ def set_fact(sid: str, fact: str, value) -> dict:
         workflow.move(s, "docs", f"{fact} changed")
     nxt, cites, art = _next(s) if s.phase == "docs" else ("", [], None)
     return _finish(s, [nxt], cites, art, t0, time.perf_counter(), {}, None)
+
+
+def can_ask(slot: str) -> bool:
+    return f"ask_{slot}" in R.T
+
+
+def ask_again(sid: str, slot: str) -> dict:
+    """The person picked one of their answers to change. Ask that question again; the new answer is read back as usual."""
+    s = SESSIONS[sid]
+    s.pending, s.pending_bounds, s.rechecking = {}, {}, True
+    s.events.append({"event": "answer_reopened", "fact": slot, "t": time.time()})
+    s.updated = time.time()
+    text = _ask(s, slot)
+    s.transcript.append({"who": "bot", "text": text})
+    return {"say": text, "session": s.public(), "citations": [], "artifact": None}
 
 
 def set_doc(sid: str, doc: str, status: str) -> dict:

@@ -135,6 +135,7 @@ T: dict[str, dict[str, str]] = {
     "esc_rule14b_warehouse": {"en": "you keep stock in a marketplace warehouse in another State, which falls under the new rule 14B",
                               "hi": "आप दूसरे राज्य के ऑनलाइन गोदाम में सामान रखते हैं, जो नए नियम 14B में आता है"},
     "changed_same": {"en": "Updated. My answer stays the same.", "hi": "बदल दिया। मेरा जवाब वही है।"},
+    "same_fact": {"en": "That's what I already had, so my answer stays the same.", "hi": "यही बात मेरे पास पहले से थी, इसलिए मेरा जवाब वही है।"},
 
     "v_required": {"en": "You need GST registration. {why} Apply within 30 days of becoming liable.",
                    "hi": "आपको GST रजिस्ट्रेशन लेना ज़रूरी है। {why} ज़रूरत बनने के 30 दिन के अंदर आवेदन करें।"},
@@ -156,8 +157,8 @@ T: dict[str, dict[str, str]] = {
                           "hi": "अभी मैं यह तय नहीं कर सकता। ऑनलाइन बेचने पर रजिस्ट्रेशन ज़रूरी है, जब तक छोटे विक्रेता वाली छूट की सारी शर्तें पूरी न हों, और पहली शर्त है कि ऑर्डर सिर्फ़ आपके राज्य में जाएँ। अपने सेलर डैशबोर्ड में देखिए कि ऑर्डर किन राज्यों में गए, और क्या आपके पास एनरोलमेंट नंबर है। फिर मुझे बताइए, या यह नोट CA को दिखाइए।"},
     "why_ecom_exempt": {"en": "Selling online only inside your State while under the limit is allowed without registration, but you need an enrolment number on the GST portal first.",
                         "hi": "सीमा के अंदर रहकर सिर्फ़ अपने राज्य में ऑनलाइन बेचने के लिए रजिस्ट्रेशन ज़रूरी नहीं, पर पहले GST पोर्टल पर एनरोलमेंट नंबर लेना होगा।"},
-    "s_composition": {"en": "Composition looks right for you: you pay 1% on sales, file less often, but you can't charge GST on bills or claim input credit.",
-                      "hi": "आपके लिए कंपोजीशन ठीक लगता है: बिक्री पर 1% टैक्स, कम रिटर्न, पर आप बिल पर GST नहीं ले सकते और इनपुट क्रेडिट नहीं मिलेगा।"},
+    "s_composition": {"en": "You may be eligible for composition: you'd pay 1% on sales and file less often, but you couldn't charge GST on bills or claim input credit.",
+                      "hi": "आप कंपोजीशन के योग्य हो सकते हैं: इसमें बिक्री पर 1% टैक्स और कम रिटर्न होते हैं, पर बिल पर GST नहीं ले सकते और इनपुट क्रेडिट नहीं मिलता।"},
     "s_regular": {"en": "Regular registration fits you better.", "hi": "आपके लिए रेगुलर रजिस्ट्रेशन बेहतर है।"},
     "s_comp_fails": {"en": "You asked about composition, but you don't qualify: {reasons}. So it has to be regular registration.",
                      "hi": "आपने कंपोजीशन के बारे में पूछा, पर आप इसके योग्य नहीं हैं: {reasons}। इसलिए रेगुलर रजिस्ट्रेशन लेना होगा।"},

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import zipfile
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app import webapi
@@ -101,3 +102,42 @@ def test_every_situation_and_paper_has_a_picture_and_the_offline_list_is_complet
         assert (tmp_path / "site" / f).exists(), f
     for icon in json.loads((tmp_path / "site/manifest.webmanifest").read_text(encoding="utf-8"))["icons"]:
         assert (tmp_path / "site" / icon["src"]).exists()
+
+
+def test_composition_is_worded_as_a_possibility_in_every_language():
+    said = play(webapi.demos()[0])
+    en, hi = " ".join(r["say_en"] or "" for r in said), " ".join(r["say"] for r in said)
+    assert "You may be eligible for composition" in en and "looks right" not in en
+    assert "कंपोजीशन के योग्य हो सकते हैं" in hi and "ठीक लगता है" not in hi
+
+
+def test_an_unresolved_case_can_change_an_answer():
+    unclear = next(d for d in webapi.demos() if d["ends"] == "AMBIGUOUS")
+    s = play(unclear)[-1]["session"]
+    assert s["phase"] == "done" and not s["rechecking"]
+    assert "ecom_intra_only" in [r["fact"] for r in s["fact_rows"] if r["can_change"]]
+    r = webapi.ask_again(s["id"], "ecommerce")
+    assert r["session"]["rechecking"] and r["say_en"].startswith("Do you sell through")
+    r = webapi.turn(s["id"], "nahi")
+    assert r["session"]["pending"] == {"ecommerce": False}
+    r = webapi.turn(s["id"], "haan")
+    assert r["session"]["decision"]["status"] == "NOT_REQUIRED" and not r["session"]["rechecking"]
+
+
+def test_the_same_answer_again_repeats_the_unresolved_result():
+    unclear = next(d for d in webapi.demos() if d["ends"] == "AMBIGUOUS")
+    for fact, lines, first in (("ecommerce", ["haan"], "That's what I already had"), ("ecom_intra_only", ["pata nahi"], "That's what I already had"),
+                               ("turnover_current", ["34 lakh"], "That's what I already had"), ("turnover_current", ["36 lakh", "haan"], "Updated. My answer stays the same")):
+        sid = play(unclear)[-1]["session"]["id"]
+        webapi.ask_again(sid, fact)
+        for x in lines:
+            r = webapi.turn(sid, x)
+        assert r["say_en"].startswith(first) and "I can't decide this yet" in r["say_en"], (fact, r["say_en"])
+        assert r["session"]["decision"]["status"] == "AMBIGUOUS" and r["session"]["phase"] == "done" and not r["session"]["rechecking"]
+
+
+def test_ask_again_rejects_what_was_never_answered():
+    sid = webapi.start("hi")["session"]["id"]
+    for fact in ("turnover_current", "escalate_flags", "id"):
+        with pytest.raises(ValueError):
+            webapi.ask_again(sid, fact)

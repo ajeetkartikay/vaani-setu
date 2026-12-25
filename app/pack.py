@@ -24,7 +24,7 @@ STATUS_TEXT = {"REQUIRED": "MANDATORY: registration required", "NOT_REQUIRED": "
                "AMBIGUOUS": "UNRESOLVED: needs a check or a professional's review", "ESCALATE": "NEEDS A HUMAN: not decided here",
                "INCOMPLETE": "Incomplete: more facts needed"}
 REC_TEXT = {"check_ecommerce_dashboard": "Check your seller dashboard for delivery States, then decide",
-            "composition": "Composition scheme (1% on turnover, bill of supply, no input tax credit)",
+            "composition": "Consider the composition scheme; you may be eligible (1% on turnover, bill of supply, no input tax credit)",
             "regular": "Regular registration", "voluntary_optional": "No registration needed now; voluntary is allowed",
             "regular_or_composition_after_review": "Decide after the professional's review"}
 
