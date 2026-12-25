@@ -18,6 +18,6 @@ for p in json.load(open(PATH, encoding="utf-8"))["passages"]:
         ok, r = False, e
     bad += not ok
     print(("OK  " if ok else "FAIL"), p["id"], p["url"], "" if ok else r)
-    if p.get("verify"):
-        print("     verify:", p["verify"])
+    if p["verification"]["state"] != "confirmed":
+        print("     to confirm:", p["verification"]["note"])
 sys.exit(1 if bad else 0)

@@ -37,10 +37,10 @@ def _docs(text, premises_first=None):
     return s
 
 
-def test_docs_unregistered_agreement_needs_landlord_id():
+def test_docs_unregistered_agreement_needs_landlord_paper_not_id():
     s = _docs("Kiraye ki hai. Agreement hai par registered nahi hai. Makaan maalik ka bijli bill nahi hai. PAN aadhaar photo sab hai")
     assert s.premises == "rented" and s.agreement_registered is False
-    assert dialog.blocking_docs(s) == ["lessor_ownership", "lessor_id"]
+    assert dialog.blocking_docs(s) == ["lessor_ownership"]
 
 
 def test_docs_tenant_bill_in_own_name_is_enough():

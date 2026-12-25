@@ -5,17 +5,15 @@ import os
 import time
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import dialog, llm, pack, retrieval
+from . import dialog, llm, pack, retrieval, webapi
 from .voice import speech
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 app = FastAPI(title="Vaani Setu", version="0.1.0")
-app.mount("/static", StaticFiles(directory=os.path.join(ROOT, "static")), name="static")
-
 
 class NewSession(BaseModel):
     lang: str = "hi"
@@ -31,9 +29,22 @@ class TTS(BaseModel):
     lang: str = "hi"
 
 
-@app.get("/")
-def index():
-    return FileResponse(os.path.join(ROOT, "static", "index.html"))
+CALLS = {"start", "turn", "set_lang", "set_doc", "dossier", "dossier_text", "source", "about"}
+
+
+@app.post("/api/call/{name}")
+def call(name: str, args: dict):
+    """The screens use only this. The same functions run inside the browser in the public demo."""
+    if name not in CALLS:
+        raise HTTPException(404, "unknown call")
+    if "sid" in args:
+        _get(str(args["sid"]))
+    try:
+        return getattr(webapi, name)(**args)
+    except KeyError:
+        raise HTTPException(404, "not found") from None
+    except (TypeError, ValueError) as e:
+        raise HTTPException(422, "wrong input") from e
 
 
 @app.get("/api/health")
@@ -112,3 +123,7 @@ def tts(body: TTS):
         return Response(speech.synthesize(body.text, body.lang), media_type="audio/wav")
     except Exception:  # noqa: BLE001
         return Response(status_code=204)
+
+
+# last, so that it never hides an API route
+app.mount("/", StaticFiles(directory=os.path.join(ROOT, "static"), html=True), name="screens")

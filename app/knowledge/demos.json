@@ -1,0 +1,281 @@
+{
+ "_note": "The shopkeeper's lines for the five demo buttons. The lines are scripted; every answer is worked out live by the rules engine. A test keeps these equal to eval/scenarios.json.",
+ "demos": [
+  {
+   "id": "D1_changed_fact",
+   "title": "A fact changes",
+   "about": "Sales rise from ₹34 lakh to ₹43 lakh after Diwali",
+   "ends": "REQUIRED",
+   "turns": [
+    {
+     "say": "Wholesaler GST number maang raha hai. Mujhe lena padega kya?",
+     "en": "The wholesaler is asking for a GST number. Do I have to get one?"
+    },
+    {
+     "say": "Lucknow mein Sharma General Store hai, kirana ka saaman bechte hain, doodh sabzi bhi",
+     "en": "Sharma General Store in Lucknow, we sell groceries, milk and vegetables too"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "Chautees lakh ke aas paas",
+     "en": "Around 34 lakh"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "pichle saal tees lakh",
+     "en": "30 lakh last year"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "Ruko, Diwali mein sale badhi thi, ab taintaalis lakh ho gaya",
+     "en": "Wait, sales went up at Diwali, now it's 43 lakh"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "shunya",
+     "en": "Zero"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "dukaan kiraye ki hai, agreement registered hai, makaan maalik ka bijli bill hai, PAN aadhaar photo sab hai",
+     "en": "The shop is rented, the agreement is registered, I have the landlord's electricity bill, and PAN, Aadhaar and photo"
+    }
+   ]
+  },
+  {
+   "id": "D2_missing_document",
+   "title": "A document is missing",
+   "about": "The landlord's bill isn't there, so the mock form stays blocked",
+   "ends": "REQUIRED",
+   "turns": [
+    {
+     "say": "Lucknow mein Sharma General Store hai, kirana bechte hain, is saal taintaalis lakh, pichle saal tees lakh",
+     "en": "Sharma General Store in Lucknow, groceries, 43 lakh this year, 30 lakh last year"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "shunya",
+     "en": "Zero"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "Kiraye ki hai. Agreement hai par registered nahi hai. Makaan maalik ka bijli bill nahi hai. PAN aadhaar photo sab hai",
+     "en": "It's rented. There is an agreement but it isn't registered. I don't have the landlord's electricity bill. PAN, Aadhaar and photo are all there"
+    }
+   ]
+  },
+  {
+   "id": "D3_ambiguous_condition",
+   "title": "The rule is unclear",
+   "about": "A little Meesho selling, delivery States unknown",
+   "ends": "AMBIGUOUS",
+   "turns": [
+    {
+     "say": "Lucknow mein kirana store hai, is saal chautees lakh, pichle saal tees lakh",
+     "en": "Grocery store in Lucknow, 34 lakh this year, 30 lakh last year"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "Thoda Meesho pe bhi bechte hain",
+     "en": "I also sell a little on Meesho"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "Pata nahi, Meesho bhejta hai",
+     "en": "I don't know, Meesho ships it"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    }
+   ]
+  },
+  {
+   "id": "D4_fails_requirement",
+   "title": "A requirement fails",
+   "about": "Wants the 1% scheme but ships to Bihar",
+   "ends": "REQUIRED",
+   "turns": [
+    {
+     "say": "Lucknow mein kirana dukaan hai, composition wala 1% lena hai",
+     "en": "Grocery shop in Lucknow, I want the 1% composition scheme"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "is saal taintaalis lakh, pichle saal tees lakh",
+     "en": "43 lakh this year, 30 lakh last year"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "haan, Patna bhi maal bhejte hain",
+     "en": "Yes, we send goods to Patna too"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "bees hazaar",
+     "en": "20 thousand"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "apni dukaan hai, PAN aadhaar photo sab hai, bijli bill bhi hai",
+     "en": "It's my own shop, PAN, Aadhaar and photo are all there, and the electricity bill too"
+    }
+   ]
+  },
+  {
+   "id": "D5_needs_human",
+   "title": "A person must decide",
+   "about": "An earlier GST number was cancelled in 2021",
+   "ends": "ESCALATE",
+   "turns": [
+    {
+     "say": "Lucknow mein kirana dukaan hai, is saal taintaalis lakh, pichle saal tees lakh",
+     "en": "Grocery shop in Lucknow, 43 lakh this year, 30 lakh last year"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "nahi",
+     "en": "No"
+    },
+    {
+     "say": "2021 mein liya tha, returns nahi bhare, band ho gaya",
+     "en": "I took one in 2021, didn't file returns, it was closed"
+    },
+    {
+     "say": "haan",
+     "en": "Yes"
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
-  "_note": "Curated passages from official sources only (CBIC, GSTN, GST Council, a State GST department). Passages are short paraphrases written for retrieval, not the legal text: the url is the authority. 'verify' marks a value the team must re-check against the official text before a live demo. Run scripts/check_sources.py to confirm every url still answers.",
-  "as_of": "2026-12-21",
+  "_note": "Curated passages from official sources only. Passages are short paraphrases written for retrieval and for reading aloud, not the legal text: the url is the authority. 'verification' says whether the paraphrase was compared with the official text and when: confirmed = compared; to_confirm = not yet compared, or a point is still open.",
+  "as_of": "2026-12-25",
   "passages": [
     {
       "id": "CGST-S22-1",
@@ -19,7 +19,12 @@
         "seema",
         "panjikaran"
       ],
-      "text_hi": "जिस व्यापारी की एक वित्त वर्ष में कुल बिक्री ₹20 लाख से ज़्यादा हो, उसे उस राज्य में GST रजिस्ट्रेशन लेना होता है। कुछ विशेष श्रेणी राज्यों में यह सीमा ₹10 लाख है, और जो सिर्फ़ सामान बेचते हैं उनके लिए राज्य के अनुरोध पर यह ₹40 लाख तक बढ़ाई जा सकती है।"
+      "text_hi": "जिस व्यापारी की एक वित्त वर्ष में कुल बिक्री ₹20 लाख से ज़्यादा हो, उसे उस राज्य में GST रजिस्ट्रेशन लेना होता है। कुछ विशेष श्रेणी राज्यों में यह सीमा ₹10 लाख है, और जो सिर्फ़ सामान बेचते हैं उनके लिए राज्य के अनुरोध पर यह ₹40 लाख तक बढ़ाई जा सकती है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 22 on the CBIC tax information portal."
+      }
     },
     {
       "id": "CGST-S22-EXPL",
@@ -35,7 +40,12 @@
         "repair",
         "commission"
       ],
-      "text_hi": "कुल बिक्री में आपकी सारी बिक्री गिनी जाती है। सिर्फ़ ब्याज वाली सेवाएँ (जैसे उधार पर ब्याज) होने पर भी आप 'सिर्फ़ सामान बेचने वाले' माने जाते हैं; बाकी सेवाएँ होने पर नहीं।"
+      "text_hi": "कुल बिक्री में आपकी सारी बिक्री गिनी जाती है। सिर्फ़ ब्याज वाली सेवाएँ (जैसे उधार पर ब्याज) होने पर भी आप 'सिर्फ़ सामान बेचने वाले' माने जाते हैं; बाकी सेवाएँ होने पर नहीं।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 22 on the CBIC tax information portal. The article 279A list itself is in the Constitution."
+      }
     },
     {
       "id": "NOTIF-10-2019",
@@ -53,14 +63,18 @@
         "telangana",
         "puducherry"
       ],
-      "verify": "State list and excluded goods: re-check the current version of the notification and any later amendment.",
-      "text_hi": "जो व्यापारी सिर्फ़ अपने राज्य में सामान बेचता है और साल की बिक्री ₹40 लाख तक है, उसे रजिस्ट्रेशन की ज़रूरत नहीं। यह छूट आइसक्रीम, पान मसाला या तंबाकू बेचने वालों को नहीं मिलती, और अरुणाचल, मणिपुर, मेघालय, मिज़ोरम, नागालैंड, पुडुचेरी, सिक्किम, तेलंगाना, त्रिपुरा और उत्तराखंड में लागू नहीं है।"
+      "text_hi": "जो व्यापारी सिर्फ़ अपने राज्य में सामान बेचता है और साल की बिक्री ₹40 लाख तक है, उसे रजिस्ट्रेशन की ज़रूरत नहीं। यह छूट आइसक्रीम, पान मसाला या तंबाकू बेचने वालों को नहीं मिलती, और अरुणाचल, मणिपुर, मेघालय, मिज़ोरम, नागालैंड, पुडुचेरी, सिक्किम, तेलंगाना, त्रिपुरा और उत्तराखंड में लागू नहीं है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "State list and excluded goods compared with the notification on gstcouncil.gov.in."
+      }
     },
     {
       "id": "CGST-S24",
       "title": "CGST Act, section 24: compulsory registration whatever the turnover",
       "cite": "CGST Act 2017, s.24",
-      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/documents/Central_Goods_and_Services_Tax_Act__2017_28-September-2022.html",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter6/section24_v1.00.html",
       "text": "Notwithstanding section 22, these persons must register whatever their turnover: persons making any inter-State taxable supply, casual taxable persons, persons liable to pay tax under reverse charge, persons supplying through an electronic commerce operator who must collect tax at source (except as notified), non-resident taxable persons, persons required to deduct or collect tax at source, input service distributors, and certain others.",
       "keywords": [
         "compulsory",
@@ -75,7 +89,12 @@
         "casual",
         "reverse charge"
       ],
-      "text_hi": "कुछ लोगों को बिक्री कितनी भी हो, रजिस्ट्रेशन लेना ही पड़ता है: जैसे दूसरे राज्य में सामान बेचने वाले, मेले जैसे अस्थायी व्यापारी, रिवर्स चार्ज वाले, और ऑनलाइन प्लेटफ़ॉर्म से बेचने वाले (कुछ छूट के साथ)।"
+      "text_hi": "कुछ लोगों को बिक्री कितनी भी हो, रजिस्ट्रेशन लेना ही पड़ता है: जैसे दूसरे राज्य में सामान बेचने वाले, मेले जैसे अस्थायी व्यापारी, रिवर्स चार्ज वाले, और ऑनलाइन प्लेटफ़ॉर्म से बेचने वाले (कुछ छूट के साथ)।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 24 on the CBIC tax information portal."
+      }
     },
     {
       "id": "NOTIF-34-2023",
@@ -92,8 +111,12 @@
         "flipkart",
         "small seller"
       ],
-      "verify": "Re-check all conditions in the notification text before relying on it.",
-      "text_hi": "जो छोटा विक्रेता सिर्फ़ अपने राज्य में ऑनलाइन प्लेटफ़ॉर्म से सामान बेचता है और बिक्री सीमा के अंदर है, उसे रजिस्ट्रेशन नहीं चाहिए, पर बेचने से पहले GST पोर्टल पर PAN देकर एनरोलमेंट नंबर लेना होता है।"
+      "text_hi": "जो छोटा विक्रेता सिर्फ़ अपने राज्य में ऑनलाइन प्लेटफ़ॉर्म से सामान बेचता है और बिक्री सीमा के अंदर है, उसे रजिस्ट्रेशन नहीं चाहिए, पर बेचने से पहले GST पोर्टल पर PAN देकर एनरोलमेंट नंबर लेना होता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "All eight conditions compared with the notification on gstcouncil.gov.in."
+      }
     },
     {
       "id": "CGST-S25-1",
@@ -108,7 +131,12 @@
         "apply",
         "kab tak"
       ],
-      "text_hi": "रजिस्ट्रेशन की ज़रूरत बनने के 30 दिन के अंदर आवेदन करना होता है। ज़रूरत न हो तो भी आप अपनी मर्ज़ी से रजिस्ट्रेशन ले सकते हैं।"
+      "text_hi": "रजिस्ट्रेशन की ज़रूरत बनने के 30 दिन के अंदर आवेदन करना होता है। ज़रूरत न हो तो भी आप अपनी मर्ज़ी से रजिस्ट्रेशन ले सकते हैं।",
+      "verification": {
+        "state": "to_confirm",
+        "on": null,
+        "note": "Written from the official page in December 2026; not compared line by line."
+      }
     },
     {
       "id": "CGST-S10",
@@ -125,13 +153,18 @@
         "itc",
         "bill of supply"
       ],
-      "text_hi": "कंपोजीशन योजना में छोटे व्यापारी बिक्री पर एक तय दर से टैक्स देते हैं। दूसरे राज्य में बिक्री करने वाले इसे नहीं ले सकते। इसमें ग्राहक से GST नहीं ले सकते और इनपुट टैक्स क्रेडिट नहीं मिलता।"
+      "text_hi": "कंपोजीशन योजना में छोटे व्यापारी बिक्री पर एक तय दर से टैक्स देते हैं। दूसरे राज्य में बिक्री करने वाले इसे नहीं ले सकते। इसमें ग्राहक से GST नहीं ले सकते और इनपुट टैक्स क्रेडिट नहीं मिलता।",
+      "verification": {
+        "state": "to_confirm",
+        "on": null,
+        "note": "Written from the official page in December 2026; not compared line by line."
+      }
     },
     {
       "id": "NOTIF-14-2019",
       "title": "Notification 14/2019-Central Tax: composition limit Rs 1.5 crore, Rs 75 lakh in some States",
       "cite": "Notification No. 14/2019-Central Tax, 7 March 2019",
-      "url": "https://cbic-gst.gov.in/pdf/faq-manual/faqs-registration.pdf",
+      "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-14-central-tax-english-2019.pdf",
       "text": "The composition turnover limit is one crore fifty lakh rupees of aggregate turnover in the preceding financial year, and seventy five lakh rupees in Arunachal Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Sikkim, Tripura and Uttarakhand. Manufacturers of ice cream and edible ice, pan masala, tobacco and manufactured tobacco substitutes, aerated waters, fly ash bricks and building bricks, and roofing and earthen tiles cannot opt. A trader pays one per cent (half central tax, half State tax) on turnover of taxable goods in the State.",
       "keywords": [
         "composition",
@@ -141,8 +174,12 @@
         "1 percent",
         "rate"
       ],
-      "verify": "Linked url is the CBIC registration FAQ. Re-check the 75 lakh State list (Uttarakhand) against the notification text.",
-      "text_hi": "कंपोजीशन के लिए पिछले साल की बिक्री ₹1.5 करोड़ तक होनी चाहिए (कुछ पूर्वोत्तर और पहाड़ी राज्यों में ₹75 लाख)। व्यापारी अपनी बिक्री पर 1% टैक्स देता है।"
+      "text_hi": "कंपोजीशन के लिए पिछले साल की बिक्री ₹1.5 करोड़ तक होनी चाहिए (कुछ पूर्वोत्तर और पहाड़ी राज्यों में ₹75 लाख)। व्यापारी अपनी बिक्री पर 1% टैक्स देता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "The limit and the 75 lakh State list were compared with the notification. Aerated waters and bricks were added to the excluded manufacturers by later notifications, which were not compared."
+      }
     },
     {
       "id": "RULE-3-COMP",
@@ -159,8 +196,12 @@
         "bill of supply",
         "how to choose composition"
       ],
-      "verify": "Linked url is the CBIC rules index page; check rules 3 to 7 there.",
-      "text_hi": "नए रजिस्ट्रेशन में REG-01 के भाग B में ही कंपोजीशन चुन सकते हैं। कंपोजीशन वाले को 'बिल ऑफ़ सप्लाई' देना होता है, दुकान पर 'composition taxable person' लिखना होता है, हर तिमाही CMP-08 और साल में GSTR-4 भरना होता है।"
+      "text_hi": "नए रजिस्ट्रेशन में REG-01 के भाग B में ही कंपोजीशन चुन सकते हैं। कंपोजीशन वाले को 'बिल ऑफ़ सप्लाई' देना होता है, दुकान पर 'composition taxable person' लिखना होता है, हर तिमाही CMP-08 और साल में GSTR-4 भरना होता है।",
+      "verification": {
+        "state": "to_confirm",
+        "on": null,
+        "note": "Linked url is the CBIC rules index page; check rules 3 to 7 there."
+      }
     },
     {
       "id": "RULE-8",
@@ -178,7 +219,12 @@
         "how to apply",
         "process"
       ],
-      "text_hi": "आवेदन GST पोर्टल पर REG-01 फ़ॉर्म में होता है: भाग A में PAN, मोबाइल और ईमेल, जिनकी पुष्टि आपके अपने फ़ोन/ईमेल पर आए OTP से होती है; फिर भाग B में बाकी जानकारी और कागज़। आधार ऑथेंटिकेशन भी करना होता है।"
+      "text_hi": "आवेदन GST पोर्टल पर REG-01 फ़ॉर्म में होता है: भाग A में PAN, मोबाइल और ईमेल, जिनकी पुष्टि आपके अपने फ़ोन/ईमेल पर आए OTP से होती है; फिर भाग B में बाकी जानकारी और कागज़। आधार ऑथेंटिकेशन भी करना होता है।",
+      "verification": {
+        "state": "to_confirm",
+        "on": null,
+        "note": "Written from the official page in December 2026; not compared line by line."
+      }
     },
     {
       "id": "RULE-9",
@@ -197,7 +243,12 @@
         "reject",
         "physical verification"
       ],
-      "text_hi": "आवेदन सही हो तो अधिकारी 7 कार्य दिवस में मंज़ूरी देता है। आधार ऑथेंटिकेशन न हो या जाँच ज़रूरी लगे तो दुकान की जाँच के बाद 30 दिन तक लग सकते हैं। कमी हो तो REG-03 नोटिस आता है, जिसका जवाब REG-04 में 7 कार्य दिवस में देना होता है।"
+      "text_hi": "आवेदन सही हो तो अधिकारी 7 कार्य दिवस में मंज़ूरी देता है। आधार ऑथेंटिकेशन न हो या जाँच ज़रूरी लगे तो दुकान की जाँच के बाद 30 दिन तक लग सकते हैं। कमी हो तो REG-03 नोटिस आता है, जिसका जवाब REG-04 में 7 कार्य दिवस में देना होता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with rule 9 on the CBIC tax information portal."
+      }
     },
     {
       "id": "RULE-14A",
@@ -215,36 +266,41 @@
         "b2b",
         "registered customers"
       ],
-      "verify": "Re-check the rule text and the GSTN advisory for the exact withdrawal conditions and whether it can be combined with composition.",
-      "text_hi": "अगर GST वाले व्यापारियों को बिक्री पर आपका टैक्स महीने में ₹2.5 लाख से ज़्यादा नहीं होगा, तो आप REG-01 में आसान रजिस्ट्रेशन (नियम 14A) चुन सकते हैं। इसमें आधार ऑथेंटिकेशन ज़रूरी है और 3 कार्य दिवस में रजिस्ट्रेशन मिल जाता है। एक PAN पर एक राज्य में ऐसा एक ही रजिस्ट्रेशन हो सकता है।"
+      "text_hi": "अगर GST वाले व्यापारियों को बिक्री पर आपका टैक्स महीने में ₹2.5 लाख से ज़्यादा नहीं होगा, तो आप REG-01 में आसान रजिस्ट्रेशन (नियम 14A) चुन सकते हैं। इसमें आधार ऑथेंटिकेशन ज़रूरी है और 3 कार्य दिवस में रजिस्ट्रेशन मिल जाता है। एक PAN पर एक राज्य में ऐसा एक ही रजिस्ट्रेशन हो सकता है।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with a copy of Notification 18/2025-Central Tax. It does not say whether this route can be combined with composition."
+      }
     },
     {
       "id": "REG-MANUAL-DOCS",
-      "title": "GST portal user manual: documents for a proprietor's REG-01",
+      "title": "GST portal: a proprietor's own papers for REG-01",
       "cite": "GST portal user manual, Apply for Registration (Normal Taxpayer)",
       "url": "https://tutorial.gst.gov.in/userguide/registration/Apply_for_Registration_Normal_Taxpayer.htm",
-      "text": "A proprietor uploads a photograph and gives PAN and Aadhaar details. For the principal place of business he uploads proof of address: for own premises, the latest property tax receipt, municipal khata copy or electricity bill; for rented or leased premises, a valid rent or lease agreement with a document of the lessor's ownership such as the latest property tax receipt, municipal khata copy or electricity bill; for premises used with consent, a consent letter with the owner's proof of ownership. Bank account details with a copy of the passbook, statement or cancelled cheque can be added at application or after registration. CBIC Instruction 03/2025-GST sets out which premises documents officers may ask for.",
+      "text": "A proprietor uploads a photograph and gives PAN and Aadhaar details, with proof of the principal place of business. Bank account details with the first page of the passbook, a statement or a cancelled cheque can be added at application or after registration.",
       "keywords": [
         "documents",
         "kagaz",
-        "rent agreement",
-        "electricity bill",
         "photo",
         "pan",
         "aadhaar",
         "bank",
-        "cancelled cheque",
-        "consent letter",
-        "address proof"
+        "cancelled cheque"
       ],
-      "text_hi": "दुकानदार को फोटो, PAN और आधार चाहिए। दुकान के पते के लिए: अपनी दुकान हो तो बिजली बिल, प्रॉपर्टी टैक्स रसीद या नगर निगम खाता; किराये की हो तो रेंट एग्रीमेंट और मालिक का बिजली बिल या टैक्स रसीद; परिवार की हो तो मालिक का सहमति पत्र और मालिकाना सबूत। बैंक पासबुक या कैंसल चेक बाद में भी दे सकते हैं।"
+      "text_hi": "दुकानदार को फोटो, PAN और आधार की जानकारी, और दुकान के पते का सबूत चाहिए। बैंक पासबुक, स्टेटमेंट या कैंसल चेक बाद में भी दे सकते हैं।",
+      "verification": {
+        "state": "to_confirm",
+        "on": null,
+        "note": "Written from the official page in December 2026; not compared line by line."
+      }
     },
     {
       "id": "RULE-10A",
       "title": "CGST Rules, rule 10A: bank account after registration",
       "cite": "CGST Rules 2017, rule 10A",
       "url": "https://cbic-gst.gov.in/gst-registration-rules.html",
-      "text": "After registration is granted, the registered person furnishes bank account details on the common portal within thirty days, or before filing the first outward supplies statement, whichever is earlier.",
+      "text": "After registration is granted, the registered person furnishes bank account details on the common portal within thirty days, or before filing the first outward supplies statement, whichever is earlier. From 1 November 2026, not furnishing bank details is a ground for cancelling the registration.",
       "keywords": [
         "bank",
         "account",
@@ -252,14 +308,19 @@
         "after registration",
         "cheque"
       ],
-      "text_hi": "रजिस्ट्रेशन मिलने के 30 दिन के अंदर (या पहला GSTR-1 भरने से पहले) बैंक खाते की जानकारी पोर्टल पर देनी होती है।"
+      "text_hi": "रजिस्ट्रेशन मिलने के 30 दिन के अंदर (या पहला GSTR-1 भरने से पहले) बैंक खाते की जानकारी पोर्टल पर देनी होती है। 1 नवंबर 2026 से यह न देने पर रजिस्ट्रेशन रद्द हो सकता है।",
+      "verification": {
+        "state": "to_confirm",
+        "on": null,
+        "note": "Written from the official page in December 2026; not compared line by line."
+      }
     },
     {
       "id": "WELCOME-KIT",
       "title": "GSTN welcome kit for new taxpayers",
       "cite": "GSTN, Welcome kit for new taxpayers",
       "url": "https://tutorial.gst.gov.in/downloads/news/welcome_kit_for_new_taxpyers.pdf",
-      "text": "After registration a taxpayer must display the registration certificate and GSTIN at the place of business, issue invoices or bills of supply as applicable, and file returns on time. Officials of the department will never ask a taxpayer to share an OTP or password.",
+      "text": "The first page of the registration certificate should be printed and displayed prominently at the place of business. The government does not issue a physical certificate. A taxpayer is strongly advised not to share the GST portal username and password with anyone.",
       "keywords": [
         "after registration",
         "returns",
@@ -268,8 +329,12 @@
         "otp",
         "password"
       ],
-      "verify": "Check the OTP sentence in the current welcome kit before quoting it.",
-      "text_hi": "रजिस्ट्रेशन के बाद GSTIN और सर्टिफ़िकेट दुकान पर लगाना, सही बिल देना और समय पर रिटर्न भरना होता है। विभाग का कोई अधिकारी कभी OTP या पासवर्ड नहीं माँगता।"
+      "text_hi": "रजिस्ट्रेशन सर्टिफ़िकेट का पहला पन्ना प्रिंट करके दुकान पर साफ़ दिखने वाली जगह लगाइए। सरकार कागज़ी सर्टिफ़िकेट नहीं भेजती। GST पोर्टल का यूज़रनेम और पासवर्ड किसी को मत बताइए।",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the welcome kit, pages 4 and 11."
+      }
     },
     {
       "id": "CGST-S2-6",
@@ -287,7 +352,12 @@
         "exempt",
         "count",
         "include"
-      ]
+      ],
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 2(6) in the Act on the CBIC tax information portal. Purchases taxed under reverse charge are left out of the total."
+      }
     },
     {
       "id": "CGST-S23",
@@ -302,11 +372,16 @@
         "only milk",
         "only vegetables",
         "sirf"
-      ]
+      ],
+      "verification": {
+        "state": "to_confirm",
+        "on": null,
+        "note": "Written from the official page in December 2026; not compared line by line."
+      }
     },
     {
       "id": "CBIC-INS-03-2025",
-      "title": "CBIC Instruction 03/2025-GST: proof of place of business",
+      "title": "CBIC Instruction 03/2025-GST: guidance to officers on proof of place of business",
       "cite": "CBIC Instruction No. 03/2025-GST, 17 April 2025",
       "url": "https://cbic-gst.gov.in/pdf/ins-gst-no-03-2025.pdf",
       "text": "Owned premises: one document such as the latest property tax receipt, municipal khata copy or the owner's electricity or water bill. Rented with a registered agreement: the agreement and one ownership document of the lessor. Rented with an unregistered agreement: the agreement, one ownership document of the lessor and the lessor's identity proof. If the electricity or water bill is in the applicant's own name, that bill with the rent agreement is enough. With no agreement: an affidavit on stamp paper before a magistrate or notary, with a document showing possession such as an electricity bill in the applicant's name. Premises of a spouse or relative: a plain-paper consent letter, the owner's identity proof and one ownership document of the owner. Officers should not ask for documents beyond the REG-01 list without senior approval.",
@@ -323,6 +398,16 @@
         "electricity bill",
         "id proof",
         "kagaz"
+      ],
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the instruction on cbic-gst.gov.in. It guides officers and has not been withdrawn; Circular 257 speaks to applicants. Where the two differ on papers, the app follows the REG-01 in force from 1 November 2026."
+      },
+      "read_with": [
+        "REG01-2026-DOCS",
+        "CIRC-257-2026-RENT",
+        "CIRC-257-2026-CONSENT"
       ]
     },
     {
@@ -339,7 +424,234 @@
         "revocation",
         "band ho gaya",
         "purana"
-      ]
+      ],
+      "verification": {
+        "state": "to_confirm",
+        "on": null,
+        "note": "Written from the official page in December 2026; not compared line by line."
+      }
+    },
+    {
+      "id": "REG01-2026-DOCS",
+      "title": "FORM GST REG-01 (from 1 November 2026): proof of principal place of business",
+      "cite": "FORM GST REG-01 as substituted by Notification No. 05/2026-Central Tax, 26 October 2026, list of documents",
+      "url": "https://tutorial.gst.gov.in/einvoice/files/Notification_No._05_2026.pdf",
+      "text": "Owned premises: any one of the property tax receipt, municipal khata copy, property identification document, electricity bill or water bill in the applicant's name. Rented on a registered agreement: the registered rent or lease agreement. Rented on an unregistered agreement: the notarised agreement on non-judicial stamp paper and any one ownership document of the lessor. No agreement: an undertaking in the prescribed format and an electricity or water bill in the applicant's name. Used with consent: the owner's consent letter and any one ownership document of the owner. A lessor's identity proof is not in the list.",
+      "text_hi": "अपनी दुकान: आपके नाम का कोई एक कागज़ (प्रॉपर्टी टैक्स रसीद, नगर निगम खाता, बिजली या पानी का बिल)। रजिस्टर्ड एग्रीमेंट वाली किराये की दुकान: वही रजिस्टर्ड एग्रीमेंट। अनरजिस्टर्ड एग्रीमेंट: नोटरी किया हुआ एग्रीमेंट और मालिक का एक मालिकाना कागज़। एग्रीमेंट नहीं: तय फ़ॉर्मेट में वचन पत्र और आपके नाम का बिजली या पानी का बिल। परिवार की दुकान: मालिक का सहमति पत्र और उनका एक मालिकाना कागज़। अब मकान मालिक का पहचान पत्र सूची में नहीं है।",
+      "keywords": [
+        "documents",
+        "rent agreement",
+        "registered",
+        "unregistered",
+        "notarised",
+        "landlord",
+        "lessor",
+        "undertaking",
+        "consent letter",
+        "electricity bill",
+        "own shop",
+        "kagaz",
+        "malik",
+        "address proof"
+      ],
+      "effective_from": "2026-11-01",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the notification on the GST portal. The form says the unregistered agreement should be notarised; Circular 257 does not mention this."
+      }
+    },
+    {
+      "id": "CIRC-257-2026-RENT",
+      "title": "Circular 257/03/2026-GST, para 3.8.3: rented or leased premises",
+      "cite": "Circular No. 257/03/2026-GST, 26 October 2026, para 3.8.3",
+      "url": "https://uncomplycate.com/wp-content/uploads/2026/10/CBIC-applications-for-GST-registration.pdf",
+      "text": "With a registered agreement, the applicant uploads a clear copy of the valid registered rent or lease agreement. Registration of the agreement is needed only where State law makes it compulsory. With an unregistered agreement, the applicant uploads the agreement with any one ownership document in the lessor's name. If the electricity or water connection is in the tenant's name, that bill with a valid agreement is accepted in place of the lessor's document. With no agreement, an undertaking in Annexure V and a bill in the tenant's name showing the full address are needed.",
+      "text_hi": "रजिस्टर्ड एग्रीमेंट हो तो उसकी साफ़ कॉपी काफ़ी है। अनरजिस्टर्ड हो तो एग्रीमेंट के साथ मालिक के नाम का एक मालिकाना कागज़। बिजली या पानी का कनेक्शन आपके नाम हो तो एग्रीमेंट के साथ वही बिल चलेगा, मालिक का कागज़ नहीं चाहिए। एग्रीमेंट न हो तो Annexure V वाला वचन पत्र और आपके नाम का बिल।",
+      "keywords": [
+        "rent",
+        "tenant",
+        "own bill",
+        "unregistered",
+        "undertaking",
+        "annexure v",
+        "landlord",
+        "kiraya"
+      ],
+      "effective_from": "2026-10-26",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read from a full copy of the circular on another site; compare once more with the copy on cbic-gst.gov.in."
+      }
+    },
+    {
+      "id": "CIRC-257-2026-CONSENT",
+      "title": "Circular 257/03/2026-GST, para 3.8.4: premises used with consent",
+      "cite": "Circular No. 257/03/2026-GST, 26 October 2026, para 3.8.4",
+      "url": "https://uncomplycate.com/wp-content/uploads/2026/10/CBIC-applications-for-GST-registration.pdf",
+      "text": "Premises belonging to a family member or another person are not own premises. The applicant uploads a consent letter in the Annexure VI format, on plain paper and signed by the owner, with one ownership document in the owner's name. The letter states both parties' details, the property and their relationship. Where the property has several owners, all of them must consent.",
+      "text_hi": "परिवार के किसी सदस्य की दुकान 'अपनी' नहीं मानी जाती। मालिक का सादे कागज़ पर सहमति पत्र (Annexure VI) और उनके नाम का एक मालिकाना कागज़ चाहिए। कई मालिक हों तो सबकी सहमति चाहिए।",
+      "keywords": [
+        "consent",
+        "father",
+        "family",
+        "wife",
+        "relative",
+        "noc",
+        "annexure vi",
+        "sahmati",
+        "papa"
+      ],
+      "effective_from": "2026-10-26",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read from a full copy of the circular on another site. An FAQ in the same circular treats a co-owner who applies differently."
+      }
+    },
+    {
+      "id": "CIRC-257-2026-QUERIES",
+      "title": "Circular 257/03/2026-GST, para 5: time limits and what an officer may not ask",
+      "cite": "Circular No. 257/03/2026-GST, 26 October 2026, paras 5.1 to 5.7",
+      "url": "https://uncomplycate.com/wp-content/uploads/2026/10/CBIC-applications-for-GST-registration.pdf",
+      "text": "An application with successful Aadhaar authentication is processed within seven working days; otherwise within thirty days after physical verification. A REG-03 notice may be issued only for incomplete or illegible documents, an address mismatch or a vague address. The applicant replies in REG-04 within seven working days and the officer decides within seven working days of the reply. Officers should not ask for unlisted papers such as an Udyam certificate, or object that the applicant lives in another city. If no action is taken in time, the application is deemed approved.",
+      "text_hi": "आधार ऑथेंटिकेशन हो जाए तो 7 कार्य दिवस में, वरना जाँच के बाद 30 दिन में फ़ैसला होता है। अधिकारी सिर्फ़ अधूरे या न पढ़े जाने वाले कागज़, पते के फ़र्क या अधूरे पते पर ही सवाल भेज सकते हैं। जवाब 7 कार्य दिवस में देना होता है। Udyam सर्टिफ़िकेट जैसे कागज़ नहीं माँगे जाने चाहिए।",
+      "keywords": [
+        "query",
+        "officer",
+        "reg-03",
+        "time",
+        "how long",
+        "days",
+        "udyam",
+        "rejected",
+        "rejection",
+        "kitne din",
+        "illegible",
+        "mismatch"
+      ],
+      "effective_from": "2026-10-26",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read from a full copy of the circular on another site."
+      }
+    },
+    {
+      "id": "CIRC-257-2026-FAQ",
+      "title": "Circular 257/03/2026-GST, FAQ 1 and 2: turnover limits and voluntary registration",
+      "cite": "Circular No. 257/03/2026-GST, 26 October 2026, FAQ Q1 and Q2",
+      "url": "https://uncomplycate.com/wp-content/uploads/2026/10/CBIC-applications-for-GST-registration.pdf",
+      "text": "The annual aggregate turnover threshold is 40 lakh rupees for suppliers of goods only, and 20 lakh rupees for suppliers of services or of goods and services. Special category States may have lower limits. Suppliers below the threshold may also register voluntarily.",
+      "text_hi": "सिर्फ़ सामान बेचने वालों के लिए सीमा ₹40 लाख है, और सेवा या सामान-सेवा दोनों के लिए ₹20 लाख। कुछ विशेष राज्यों में सीमा कम है। सीमा से नीचे वाले भी अपनी मर्ज़ी से रजिस्ट्रेशन ले सकते हैं।",
+      "keywords": [
+        "40 lakh",
+        "20 lakh",
+        "threshold",
+        "limit",
+        "voluntary",
+        "seema"
+      ],
+      "effective_from": "2026-10-26",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read from a full copy of the circular on another site."
+      }
+    },
+    {
+      "id": "CIRC-257-2026-CANCELLED",
+      "title": "Circular 257/03/2026-GST, para 4: an earlier registration that was cancelled or suspended",
+      "cite": "Circular No. 257/03/2026-GST, 26 October 2026, para 4",
+      "url": "https://uncomplycate.com/wp-content/uploads/2026/10/CBIC-applications-for-GST-registration.pdf",
+      "text": "Where an earlier registration on the same PAN was cancelled or suspended, the applicant must make sure that all returns due under it are filed, including the final return in GSTR-10 where it applies, and that no dues are pending.",
+      "text_hi": "अगर इसी PAN पर पुराना रजिस्ट्रेशन रद्द या निलंबित हुआ था, तो उसके सारे रिटर्न (ज़रूरत हो तो आख़िरी रिटर्न GSTR-10 भी) भरे होने चाहिए और कोई बकाया नहीं होना चाहिए।",
+      "keywords": [
+        "cancelled",
+        "suspended",
+        "old gstin",
+        "gstr-10",
+        "returns",
+        "purana",
+        "band ho gaya"
+      ],
+      "effective_from": "2026-10-26",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read from a full copy of the circular on another site."
+      }
+    },
+    {
+      "id": "RULE-14B",
+      "title": "CGST Rules, rule 14B: marketplace warehouse in another State (from 1 November 2026)",
+      "cite": "CGST Rules 2017, rule 14B, inserted by Notification No. 05/2026-Central Tax",
+      "url": "https://tutorial.gst.gov.in/einvoice/files/Notification_No._05_2026.pdf",
+      "text": "A person who is registered in a home State and supplies goods through an e-commerce operator that collects tax at source may register in another State with the operator's warehouse as the principal place of business. Output tax on supplies to registered persons must not exceed two lakh fifty thousand rupees a month, the operator must consent, Aadhaar authentication is required, and only one such registration is allowed per PAN in a State.",
+      "text_hi": "जो विक्रेता अपने राज्य में रजिस्टर्ड है और ऑनलाइन प्लेटफ़ॉर्म से बेचता है, वह दूसरे राज्य में प्लेटफ़ॉर्म के गोदाम को अपना व्यापार स्थल बताकर रजिस्ट्रेशन ले सकता है। इसके लिए प्लेटफ़ॉर्म की सहमति और आधार ऑथेंटिकेशन ज़रूरी है।",
+      "keywords": [
+        "warehouse",
+        "godown",
+        "fulfilment",
+        "amazon",
+        "flipkart",
+        "other state",
+        "14b",
+        "e-commerce"
+      ],
+      "effective_from": "2026-11-01",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the notification on the GST portal."
+      }
+    },
+    {
+      "id": "CIRC-257-2026-ANNEX3",
+      "title": "Circular 257/03/2026-GST, Annexure III: proof of premises, row by row",
+      "cite": "Circular No. 257/03/2026-GST, 26 October 2026, Annexure III",
+      "url": "https://uncomplycate.com/wp-content/uploads/2026/10/CBIC-applications-for-GST-registration.pdf",
+      "text": "Owned: one ownership document in the applicant's name. Inherited from a deceased ancestor: death certificate, an affidavit in Annexure IV and one ownership document. Rented with a registered agreement: that agreement. Rented with an unregistered agreement: the agreement and one ownership document in the lessor's name. No agreement: an undertaking in Annexure V and one document. Used with consent: a consent letter in Annexure VI and one ownership document in the owner's name. No row asks for the landlord's PAN or Aadhaar.",
+      "text_hi": "अपनी दुकान: आपके नाम का एक मालिकाना कागज़। विरासत में मिली दुकान: मृत्यु प्रमाण पत्र, Annexure IV का शपथ पत्र और एक मालिकाना कागज़। रजिस्टर्ड एग्रीमेंट: वही एग्रीमेंट। अनरजिस्टर्ड एग्रीमेंट: एग्रीमेंट और मालिक के नाम का एक कागज़। एग्रीमेंट नहीं: Annexure V का वचन पत्र और एक कागज़। सहमति वाली दुकान: Annexure VI का सहमति पत्र और मालिक के नाम का एक कागज़। मकान मालिक का PAN या आधार कहीं नहीं माँगा गया।",
+      "keywords": [
+        "premises",
+        "annexure iii",
+        "inherited",
+        "death certificate",
+        "affidavit",
+        "landlord id",
+        "pan of landlord"
+      ],
+      "effective_from": "2026-10-26",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read from a full copy of the circular on another site."
+      }
+    },
+    {
+      "id": "CIRC-257-2026-PPOB",
+      "title": "Circular 257/03/2026-GST, para 3.7: why applications are queried or rejected",
+      "cite": "Circular No. 257/03/2026-GST, 26 October 2026, paras 3.7.1 and 3.7.2",
+      "url": "https://uncomplycate.com/wp-content/uploads/2026/10/CBIC-applications-for-GST-registration.pdf",
+      "text": "Wrong, insufficient or inadequate details or documents about the principal place of business are one of the major reasons for queries or rejection. The full, specific address of the shop should be given, and it should match the document uploaded.",
+      "text_hi": "दुकान के पते की ग़लत या अधूरी जानकारी या कागज़, आवेदन पर सवाल आने या रद्द होने की बड़ी वजहों में से एक है। पूरा और सही पता दीजिए, जो अपलोड किए गए कागज़ से मेल खाए।",
+      "keywords": [
+        "rejected",
+        "rejection",
+        "why rejected",
+        "reason",
+        "address",
+        "query",
+        "reject kyon"
+      ],
+      "effective_from": "2026-10-26",
+      "verification": {
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Read from a full copy of the circular on another site."
+      }
     }
   ]
 }
