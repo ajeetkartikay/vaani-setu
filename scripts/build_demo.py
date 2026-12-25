@@ -7,6 +7,7 @@ The package is the npm module `pyodide` (npm pack pyodide@<version>). Nothing in
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import shutil
 import zipfile
@@ -35,7 +36,28 @@ def build(pyodide: str, out: str) -> None:
                 if f.endswith((".py", ".json")) and f not in SERVER_ONLY:
                     p = os.path.join(folder, f)
                     z.write(p, os.path.relpath(p, ROOT))
+    stamp_worker(out)
     open(os.path.join(out, ".nojekyll"), "w").close()
+
+
+def stamp_worker(out: str) -> None:
+    """Name the offline cache after the content, so a new build replaces the old copy on every phone."""
+    seen = hashlib.sha256()
+    for folder, dirs, files in os.walk(out):
+        dirs.sort()
+        for f in sorted(files):
+            if f != "engine.zip":   # its bytes carry file times; the app folder is hashed below instead
+                with open(os.path.join(folder, f), "rb") as fh:
+                    seen.update(f.encode() + fh.read())
+    with zipfile.ZipFile(os.path.join(out, "engine.zip")) as z:
+        for name in sorted(z.namelist()):
+            seen.update(name.encode() + z.read(name))
+    path = os.path.join(out, "sw.js")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    assert "__BUILD__" in text, "build marker not found in sw.js"
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text.replace("__BUILD__", seen.hexdigest()[:12]))
 
 
 if __name__ == "__main__":

@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c3b37">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#a9dfe0">
 <meta name="description" content="Ask in Hindi, Hinglish or English whether your shop needs GST registration. Fixed rules decide, and every answer shows its official clause.">
 <meta name="engine" content="server">
 <title>Vaani Setu: does my shop need GST?</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-view="home">
@@ -25,12 +27,17 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
     <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 5.5v13L15 12zM18 6v12" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-talk" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 8.8h7M8.5 11.8h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-rules" viewBox="0 0 24 24"><path d="M12 4v16M7.5 20h9M5 7.5 12 6l7 1.5M5 7.5 2.5 14h5zM19 7.5 16.5 14h5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-papers" viewBox="0 0 24 24"><path d="M8 4h7l4 4v9H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 8v12.5h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-form" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3.5h6v3H9z" fill="currentColor"/><path d="m8.8 13.5 2.2 2.2 4.2-4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.3 4.3 8.7-9.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
-
 <header class="top">
-  <button class="icon-btn" id="back" aria-label="Back to start"><svg><use href="#i-back"/></svg></button>
-  <a class="brand" href="./" id="brand"><img src="icon.svg" alt="" width="34" height="34"><span><b>Vaani Setu</b><i lang="hi">वाणी सेतु</i></span></a>
+  <button class="round" id="back" aria-label="Back to start"><svg><use href="#i-back"/></svg></button>
+  <a class="brand" href="./" id="brand"><img src="icon.svg" alt="" width="38" height="38"><span><b>Vaani Setu</b><i lang="hi">वाणी सेतु</i></span></a>
+  <button class="round" id="sound"><svg><use href="#i-mute"/></svg></button>
   <div class="seg" role="group" aria-label="Screen language">
     <button data-ui="hi" lang="hi">हिंदी</button><button data-ui="en">English</button>
   </div>
@@ -38,11 +45,14 @@
 
 <main id="home" class="home">
   <section class="hero">
-    <h1 data-t="h1"></h1>
-    <p class="lead" data-t="lead"></p>
-    <button class="mic hero-mic" id="heroMic"><svg><use href="#i-mic"/></svg></button>
-    <p class="mic-label" id="heroMicLabel" data-t="speak"></p>
-    <button class="link" id="heroType" data-t="orType"></button>
+    <div class="copy"><h1 data-t="h1"></h1><p class="lead" data-t="lead"></p></div>
+    <div class="picture" id="picture"></div>
+    <div class="ask">
+      <button class="mic hero-mic" id="heroMic"><svg><use href="#i-mic"/></svg></button>
+      <p class="mic-label" data-t="speak"></p>
+      <p class="say" id="say"></p>
+      <button class="ghost" id="heroType"><svg><use href="#i-keys"/></svg><span data-t="orType"></span></button>
+    </div>
   </section>
   <section class="cases" aria-labelledby="casesHead">
     <h2 id="casesHead" data-t="casesHead"></h2>
@@ -50,40 +60,43 @@
     <ol id="demoList"></ol>
   </section>
   <section class="promise">
-    <ul><li data-t="p1"></li><li data-t="p2"></li><li data-t="p3"></li></ul>
+    <ul><li><svg><use href="#i-rules"/></svg><span data-t="p1"></span></li><li><svg><use href="#i-form"/></svg><span data-t="p2"></span></li><li><svg><use href="#i-check"/></svg><span data-t="p3"></span></li></ul>
+    <button class="btn alt" id="install" data-t="install" hidden></button>
     <p class="muted" id="engineLine" role="status"></p>
   </section>
 </main>
 
 <main id="case" class="case" hidden>
-  <div class="pin" id="pin">
-    <section id="verdict" class="verdict" aria-live="polite"></section>
-    <nav class="tabs" role="tablist" id="tabs"></nav>
+  <section class="stage" id="stage" data-s="INCOMPLETE" data-mood="idle">
+    <div class="crossing" id="crossing"></div>
+    <div id="verdict" class="verdict" aria-live="polite"></div>
+    <div class="guide" id="guide"></div>
+  </section>
+  <div class="panels" id="panels">
+    <section id="p-talk" class="panel talk"><div id="chat" class="chat"></div></section>
+    <section id="p-rules" class="panel" hidden></section>
+    <section id="p-papers" class="panel" hidden></section>
+    <section id="p-form" class="panel" hidden></section>
   </div>
-  <section id="p-talk" class="panel talk"><div id="chat" class="chat"></div></section>
-  <section id="p-rules" class="panel" hidden></section>
-  <section id="p-papers" class="panel" hidden></section>
-  <section id="p-form" class="panel" hidden></section>
-  <footer class="dock" id="dock">
+  <div class="dock" id="dock">
     <div class="live" id="live" role="status" hidden></div>
     <div class="quick" id="quick"></div>
     <form class="typebar" id="typebar" hidden>
       <input id="text" autocomplete="off" maxlength="400" enterkeyhint="send"><button class="send" aria-label="Send"><svg><use href="#i-send"/></svg></button>
     </form>
-    <div class="controls" id="talkControls">
-      <button class="icon-btn" id="keys"><svg><use href="#i-keys"/></svg></button>
-      <button class="mic" id="mic"><svg><use href="#i-mic"/></svg></button>
-      <button class="icon-btn" id="sound"><svg><use href="#i-mute"/></svg></button>
+    <div class="player" id="playControls" hidden>
+      <span id="playTitle"></span><button id="playSkip"><span data-t="skip"></span><svg><use href="#i-skip"/></svg></button>
+      <i class="track"><b id="playBar"></b></i>
+      <button class="mic pause" id="playPause"><svg><use href="#i-pause"/></svg></button>
     </div>
-    <div class="controls player" id="playControls" hidden>
-      <span class="player-title" id="playTitle"></span>
-      <button class="icon-btn" id="playPause"><svg><use href="#i-pause"/></svg></button>
-      <button class="icon-btn" id="playSkip"><svg><use href="#i-skip"/></svg></button>
-    </div>
-  </footer>
+    <div class="controls" id="talkControls"><button class="mic" id="mic"><svg><use href="#i-mic"/></svg></button></div>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="hearing" id="hearing" hidden><p id="heard" role="status"></p><div class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 </main>
 
-<dialog id="sheet" class="sheet"><button class="icon-btn close" id="sheetClose"><svg><use href="#i-close"/></svg></button><div id="sheetBody"></div></dialog>
+<dialog id="reveal" class="reveal"><div id="revealBody"></div></dialog>
+<dialog id="sheet" class="sheet"><i class="grip"></i><button class="round close" id="sheetClose"><svg><use href="#i-close"/></svg></button><div id="sheetBody"></div></dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 """The public demo: same engine, five scenario buttons, English captions, and a build that needs no server."""
+import re
 import json
 import os
 import subprocess
@@ -77,3 +78,26 @@ def test_browser_bundle_runs_without_server_packages(tmp_path):
             "from app import webapi; r=webapi.start('hi'); webapi.turn(r['session']['id'],'Lucknow mein kirana hai'); print(len(webapi.about()['demos']))")
     out = subprocess.run([sys.executable, "-c", code], cwd=tmp_path / "engine", capture_output=True, text=True)
     assert out.stdout.strip() == "5", out.stderr
+
+
+def test_every_situation_and_paper_has_a_picture_and_the_offline_list_is_complete(tmp_path):
+    art = open(os.path.join(ROOT, "static", "art.js"), encoding="utf-8").read()
+    for d in webapi.demos():
+        assert f"{d['id']}: () =>" in art
+    from app.replies import DOC_LABEL
+    for doc in DOC_LABEL:
+        assert re.search(rf"\b{doc}: (\(\) =>|bill)", art), doc
+    fake = tmp_path / "py"
+    fake.mkdir()
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import build_demo
+    for f in build_demo.RUNTIME:
+        (fake / f).write_bytes(b"x")
+    build_demo.build(str(fake), str(tmp_path / "site"))
+    worker = (tmp_path / "site/sw.js").read_text(encoding="utf-8")
+    assert "__BUILD__" not in worker
+    shell = re.search(r"const SHELL = \[(.*?)\];", worker, re.S).group(1)
+    for f in re.findall(r'"([^"]+)"', shell):
+        assert (tmp_path / "site" / f).exists(), f
+    for icon in json.loads((tmp_path / "site/manifest.webmanifest").read_text(encoding="utf-8"))["icons"]:
+        assert (tmp_path / "site" / icon["src"]).exists()

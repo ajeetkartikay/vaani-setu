@@ -1,4 +1,6 @@
 // Vaani Setu screens. All wording about the law comes from the engine; this file only draws it.
+import { munim, shop, VERDICT, CASE, DOC, papersArt, bridge } from "./art.js";
+
 const $ = (s) => document.querySelector(s);
 const browserEngine = $("meta[name=engine]").content === "browser";
 
@@ -7,10 +9,11 @@ const T = {
   h1: ["Does my shop need GST? Just ask.", "मेरी दुकान को GST चाहिए क्या? बोलकर पूछिए।"],
   lead: ["A few short questions in Hindi, Hinglish or English. You get a clear answer and the official clause behind it.", "हिंदी, हिंग्लिश या अंग्रेज़ी में कुछ छोटे सवाल। फिर साफ़ जवाब, और उसके पीछे का सरकारी नियम।"],
   speak: ["Tap and speak", "दबाइए और बोलिए"], orType: ["or type instead", "या लिखकर पूछिए"],
-  casesHead: ["Try one of five real situations", "पाँच हालात आज़माकर देखिए"],
-  casesSub: ["No Hindi needed. The shopkeeper's lines are scripted; the answers are worked out live.", "दुकानदार की बातें पहले से लिखी हैं; जवाब उसी समय निकाले जाते हैं।"],
+  casesHead: ["Watch a shopkeeper ask", "देखिए, दुकानदार कैसे पूछते हैं"],
+  casesSub: ["Five situations, with English captions. The shopkeeper's lines are scripted; the answers are worked out live.", "दुकानदार की बातें पहले से लिखी हैं; जवाब उसी समय निकाले जाते हैं।"],
   p1: ["Fixed rules decide, never a chatbot", "फ़ैसला तय नियम करते हैं, चैटबॉट नहीं"], p2: ["Nothing is filed for you", "आपकी तरफ़ से कुछ फाइल नहीं होता"], p3: ["Never asks for an OTP or password", "OTP या पासवर्ड कभी नहीं माँगता"],
-  tTalk: ["Talk", "बातचीत"], tRules: ["Rules", "नियम"], tPapers: ["Papers", "कागज़"], tForm: ["Mock form", "नमूना फ़ॉर्म"], tNote: ["Note for a CA", "CA के लिए नोट"],
+  tTalk: ["Talk", "बातचीत"], tRules: ["Rules", "नियम"], tPapers: ["Papers", "कागज़"], tForm: ["Mock form", "नमूना फ़ॉर्म"], tNote: ["Note for a CA", "CA के लिए नोट"], tFormS: ["Form", "फ़ॉर्म"], tNoteS: ["CA note", "CA नोट"],
+  skip: ["Skip to the end", "आख़िर तक जाएँ"], install: ["Add to home screen", "होम स्क्रीन पर जोड़ें"], ready: ["ready", "तैयार"], of: ["of", "में से"], limit: ["Limit", "सीमा"], seeWhy: ["Continue", "आगे बढ़ें"], hello: ["Let's find out", "चलिए पता करते हैं"],
   q: ["GST registration", "GST रजिस्ट्रेशन"], working: ["Working it out", "जानकारी ले रहा हूँ"], left: ["more questions", "सवाल और"], left1: ["more question", "सवाल और"],
   yes: ["Yes", "हाँ"], no: ["No", "नहीं"], dunno: ["I don't know", "पता नहीं"],
   type: ["Type in Hindi, Hinglish or English", "यहाँ लिखिए"], listening: ["Listening. Speak now.", "सुन रहा हूँ। बोलिए।"],
@@ -33,8 +36,15 @@ const LABEL = { APPLICABLE: "APPLICABLE", CONDITIONAL: "CONDITIONAL", NOT_APPLIC
 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 let ui = store.get("ui") || (navigator.language.startsWith("hi") ? "hi" : "en");
-let last = null, sound = false, tab = "talk", play = null, about = null, shownFlip = 0, askTotal = 0;
+let last = null, sound = false, tab = "talk", play = null, about = null, askTotal = 0, crossed = 0, before = {}, typing = false;
+const SAY = [["“Sales are ₹34 lakh. Do I need GST?”", "“34 लाख की बिक्री है, GST लगेगा?”"], ["“I sell a little on Meesho too”", "“थोड़ा Meesho पर भी बेचता हूँ”"], ["“The shop is rented. Which papers?”", "“दुकान किराये की है, कौन से कागज़?”"]];
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 980px)");
 const t = (k) => T[k][ui === "hi" ? 1 : 0];
+
+/** A drawing from art.js. Only those fixed strings may be passed here. */
+function art(markup) { const n = document.createElement("template"); n.innerHTML = markup; return n.content.firstElementChild; }
+const buzz = (p) => { if (navigator.vibrate && !calm.matches) navigator.vibrate(p); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Build an element. Text always goes in as text, never as markup. */
 function el(tag, attrs = {}, ...kids) {
@@ -71,14 +81,17 @@ function words() {
   document.documentElement.lang = ui;
   document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t(n.dataset.t); });
   document.querySelectorAll("[data-ui]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ui === ui)));
-  $("#text").placeholder = t("type"); $("#text").setAttribute("aria-label", t("type")); $("#keys").setAttribute("aria-label", t("useType")); $("#heroMic").setAttribute("aria-label", t("speak")); $("#mic").setAttribute("aria-label", t("speak"));
+  $("#text").placeholder = t("type"); $("#text").setAttribute("aria-label", t("type")); $("#heroMic").setAttribute("aria-label", t("speak")); $("#mic").setAttribute("aria-label", t("speak"));
   $("#sound").setAttribute("aria-label", sound ? "Turn spoken replies off" : "Turn spoken replies on"); $("#sheetClose").setAttribute("aria-label", "Close");
+  $("#playPause").setAttribute("aria-label", "Pause or continue"); example();
   if (about) drawDemos(); if (last) draw(last);
 }
+let sayAt = 0;
+function example() { $("#say").replaceChildren(el("span", {}, SAY[sayAt % SAY.length][ui === "hi" ? 1 : 0])); }
 
 function drawDemos() {
-  $("#demoList").replaceChildren(...about.demos.map((d) => el("li", {}, el("button", { class: "demo", onclick: () => playDemo(d) },
-    el("b", {}, d.title), el("span", {}, d.about), el("em", { class: `tag ${d.ends}` }, V[d.ends][0])))));
+  $("#demoList").replaceChildren(...about.demos.map((d, i) => el("li", { style: `--i:${i}` }, el("button", { class: "demo", onclick: () => playDemo(d) },
+    el("span", { class: "pic" }, art(CASE[d.id]()), el("i", { class: "go" }, icon("play"))), el("b", {}, d.title), el("span", { class: "about" }, d.about), el("em", { class: `tag ${d.ends}` }, V[d.ends][0])))));
   $("#engineLine").textContent = `${about.rules} rules, version ${about.ruleset}, in force from ${date(about.effective_from)}. Sources last checked on ${date(about.sources_as_of)}.`;
 }
 const date = (iso) => new Date(`${iso}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
@@ -97,27 +110,40 @@ async function openClause(id) {
     el("p", { class: "muted" }, "This is a short summary, not the full legal text. ", p.verification.state === "confirmed" ? `Checked on ${date(p.verification.on)}. ` : "Not yet compared line by line with the official text. ", p.verification.note),
     el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, copy ? "Open the copy we read" : t("open")));
 }
-function openSheet(...kids) { $("#sheetBody").replaceChildren(...kids.filter(Boolean)); if (!$("#sheet").open) $("#sheet").showModal(); }
+function openSheet(...kids) { $("#sheetBody").replaceChildren(...kids.filter(Boolean)); if (!$("#sheet").open) $("#sheet").showModal(); $("#sheet").scrollTop = 0; }
+/** Let a dialog play its closing movement first. */
+function shut(d) {
+  if (!d.open || d.classList.contains("bye")) return; if (calm.matches) { d.close(); return; }
+  d.classList.add("bye"); setTimeout(() => { d.classList.remove("bye"); if (d.open) d.close(); }, 200);
+}
 
+const mood = (m) => { $("#stage").dataset.mood = m; };
+/** Move the shopkeeper along the bridge; the far end is the answer. */
+let stepping = 0;
+function cross(to) {
+  const from = crossed, t0 = performance.now(), me = ++stepping, walker = $("#walker"), done = $("#bridgeDone"); crossed = to;
+  const put = (u) => { const x = 34 + 292 * u, y = 46 - 60 * u * (1 - u); walker.setAttribute("transform", `translate(${x.toFixed(1)} ${(y - 15).toFixed(1)})`); done.setAttribute("stroke-dasharray", `${(u * 100).toFixed(1)} 200`); };
+  if (calm.matches) return put(to);
+  const step = (now) => { if (me !== stepping) return; const k = Math.min(1, (now - t0) / 700), e = 1 - (1 - k) ** 3; put(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+const flipped = (s) => { const m = s.impact; return m && (m.status_from !== m.status_to || m.moved.length) && m.status_from !== "INCOMPLETE" ? m : null; };
+function flipBox(m) {
+  const c = m.changes[0], pair = (a, b) => el("div", { class: "v" }, el("span", { class: "old" }, a), icon("arrow"), el("span", { class: "new" }, b));
+  return el("div", { class: "flip" }, el("span", { class: "k" }, c.name), pair(c.from, c.to),
+    m.status_from !== m.status_to ? pair(FLIP[m.status_from], FLIP[m.status_to]) : m.moved.slice(0, 2).map((x) => [el("span", { class: "k" }, x.title), pair(LABEL[x.from], LABEL[x.to])]));
+}
 function drawVerdict(s) {
-  const d = s.decision, st = d ? d.status : "INCOMPLETE", box = $("#verdict"), out = [];
-  box.dataset.s = st;
+  const d = s.decision, st = d ? d.status : "INCOMPLETE", box = $("#verdict"); $("#stage").dataset.s = box.dataset.s = st;
   if (st === "INCOMPLETE") {
     const left = s.progress.questions_left; askTotal = Math.max(askTotal, left, 1);
-    const done = Math.max(4, Math.round(100 * (1 - left / askTotal)));
-    out.push(el("h2", {}, t("working")), el("p", { class: "q" }, d ? `${left} ${t(left === 1 ? "left1" : "left")}` : t("q")), el("div", { class: "bar" }, el("i", { style: `width:${d ? done : 4}%` })));
+    cross(d ? Math.max(.06, Math.min(.94, 1 - left / (askTotal + 1))) : 0);
+    box.replaceChildren(el("p", { class: "left" }, d ? `${left} ${t(left === 1 ? "left1" : "left")}` : t("hello")));
   } else {
-    out.push(el("p", { class: "q" }, t("q")), el("div", { class: "word" }, el("h2", {}, V[st][0]), el("span", { class: "hi", lang: "hi" }, V[st][1])));
-    const m = s.impact, flipped = m && (m.status_from !== m.status_to || m.moved.length) && m.status_from !== "INCOMPLETE";
-    if (flipped) {
-      const c = m.changes[0], statusMoved = m.status_from !== m.status_to;
-      const pair = (a, b) => el("div", { class: "v" }, el("span", { class: "old" }, a), icon("arrow"), el("span", { class: "new" }, b));
-      out.push(el("div", { class: "flip" }, el("span", { class: "k" }, c.name), pair(c.from, c.to),
-        statusMoved ? pair(FLIP[m.status_from], FLIP[m.status_to]) : m.moved.slice(0, 2).map((x) => [el("span", { class: "k" }, x.title), pair(LABEL[x.from], LABEL[x.to])])));
-      if (m.t !== shownFlip) { shownFlip = m.t; box.classList.remove("flipped"); void box.offsetWidth; box.classList.add("flipped"); }
-    } else out.push(el("p", { class: "why" }, why(s)));
+    const m = flipped(s);
+    box.replaceChildren(el("p", { class: "q" }, t("q")), el("div", { class: "word" }, el("h2", {}, V[st][0]), el("span", { class: "hi", lang: "hi" }, V[st][1])), m ? flipBox(m) : el("p", { class: "why" }, why(s)));
   }
-  box.replaceChildren(...out);
 }
 function why(s) {
   const d = s.decision, by = Object.fromEntries(s.requirements.map((r) => [r.id, r]));
@@ -127,31 +153,64 @@ function why(s) {
   return hit ? hit.explanation : "";
 }
 
+
+/** The answer, once, as a full screen: the picture, the word, and what moved it. */
+function showReveal(s) {
+  const st = s.decision.status, m = flipped(s), box = $("#reveal"); box.dataset.s = st;
+  $("#revealBody").replaceChildren(...[art(VERDICT[st]()), el("p", { class: "q" }, t("q")), el("h2", {}, V[st][0]), el("p", { class: "hi", lang: "hi" }, V[st][1]),
+    m ? meter(m, s.decision.threshold) || flipBox(m) : el("p", { class: "why" }, why(s)), el("button", { class: "btn", onclick: () => shut(box) }, t("seeWhy"))].filter(Boolean));
+  if (!box.open) box.showModal(); buzz([18, 60, 30]);
+}
+/** Sales against the limit, drawn to scale. Only when the changed fact is this year's sales and both amounts are exact. */
+function meter(m, limit) {
+  const lakh = (x) => { const hit = /^₹([\d.]+) lakh$/.exec(x); return hit ? Number(hit[1]) : null; }, f = m.facts && m.facts[0], c = m.changes[0];
+  if (!f || f.fact !== "turnover_current" || !limit || m.status_from === m.status_to) return null;
+  const a = lakh(c.from), b = lakh(c.to), top = limit / 1e5; if (a === null || b === null) return null;
+  const full = Math.max(a, b, top) * 1.18, pc = (x) => `${(100 * x / full).toFixed(1)}%`, n = el("b", {}, c.to);
+  const box = el("div", { class: "meter" }, el("p", {}, el("span", {}, c.name), n), el("div", { class: "rail" }, el("i", { class: "fill", style: `--a:${pc(a)};--b:${pc(b)}` }), el("i", { class: "mark", style: `left:${pc(top)}` }, el("span", {}, `${t("limit")} ₹${top} lakh`))),
+    el("div", { class: "v" }, el("span", { class: "old" }, FLIP[m.status_from]), icon("arrow"), el("span", { class: "new" }, FLIP[m.status_to])));
+  if (!calm.matches) {
+    const t0 = performance.now() + 700, step = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / 1100)), e = 1 - (1 - k) ** 3; n.textContent = k < 1 ? `₹${Math.round(a + (b - a) * e)} lakh` : c.to; if (k < 1 && n.isConnected) requestAnimationFrame(step); };
+    n.textContent = c.from; requestAnimationFrame(step);
+  }
+  return box;
+}
+
+const ICON = { talk: "talk", rules: "rules", papers: "papers", form: "form" };
 function drawTabs(s) {
   const note = s.decision && ["ESCALATE", "AMBIGUOUS"].includes(s.decision.status), gaps = s.documents.filter((x) => x.status === "missing" && !x.optional_now).length;
-  const items = [["talk", t("tTalk")], ["rules", t("tRules")], ["papers", t("tPapers"), gaps], ["form", note ? t("tNote") : t("tForm")]];
-  if (tab === "talk" && matchMedia("(min-width: 980px)").matches) tab = "rules";
-  $("#tabs").replaceChildren(...items.map(([k, name, n]) => el("button", { role: "tab", "data-tab": k, "aria-selected": String(tab === k), onclick: () => { tab = k; drawTabs(last.session); scrollTo({ top: 0 }); } }, name, n ? el("sup", {}, n) : null)));
-  for (const [k] of items) $(`#p-${k}`).hidden = tab !== k;
-  $("#dock").hidden = tab !== "talk" && !matchMedia("(min-width: 980px)").matches;
+  const items = [["talk", t("tTalk")], ["rules", t("tRules")], ["papers", t("tPapers"), gaps], ["form", t(note ? "tNoteS" : "tFormS")]];
+  if (tab === "talk" && wide.matches) tab = "rules";
+  $("#tabs").replaceChildren(...items.map(([k, name, n]) => el("button", { role: "tab", "data-tab": k, "aria-selected": String(tab === k), onclick: () => openTab(k) }, el("span", { class: "ic" }, icon(ICON[k])), name, n ? el("sup", {}, n) : null)));
+  for (const [k] of items) $(`#p-${k}`).hidden = tab !== k && !(k === "talk" && wide.matches);
+  $("#case").dataset.tab = tab;
+}
+function openTab(k) {
+  if (!last || tab === k) return; tab = k; drawTabs(last.session); const p = $(`#p-${k}`);
+  p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); if (k === "talk") follow(true); else p.scrollTop = 0;
 }
 
 const ORDER = ["APPLICABLE", "UNRESOLVED", "CONDITIONAL"];
 function drawRules(s) {
-  const row = (r) => el("article", { class: "rule" }, el("header", {}, el("b", {}, r.title), el("span", { class: `tag ${r.label}` }, LABEL[r.label])),
+  const row = (r) => el("article", { class: `rule ${r.label}` }, el("header", {}, el("b", {}, r.title), el("span", { class: `tag ${r.label}` }, LABEL[r.label])),
     el("p", {}, r.explanation), r.needs.length ? el("p", { class: "muted" }, `${t("needs")} ${r.needs.join(", ")}`) : null, clauses(r.sources));
   const live = s.requirements.filter((r) => r.label !== "NOT_APPLICABLE").sort((a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label)), out = s.requirements.filter((r) => r.label === "NOT_APPLICABLE");
   $("#p-rules").replaceChildren(el("h3", {}, t("tRules")), el("p", { class: "muted" }, t("rulesSub")), ...live.map(row),
     ...(out.length ? [el("details", {}, el("summary", {}, `${out.length} ${t("ruledOut")}`), out.map(row))] : []));
 }
 
+
 function drawPapers(s) {
-  const docs = s.premises ? s.documents : [];
-  $("#p-papers").replaceChildren(el("h3", {}, t("tPapers")), el("p", { class: "muted" }, t(docs.length ? "papersSub" : "papersEmpty")),
-    ...docs.map((d) => el("div", { class: "paper" }, el("b", {}, cap(ui === "hi" ? d.label_hi : d.label_en)),
-      el("div", { class: "pick", role: "group" }, ["have", "missing", "unconfirmed"].map((k) => el("button", { class: k, "aria-pressed": String(d.status === k), onclick: () => act("set_doc", { doc: d.doc, status: k }) }, t(k)))),
-      d.optional_now ? el("p", {}, t("later")) : null, d.note_en ? el("p", {}, d.note_en) : null, d.status === "missing" && d.fix_en ? el("p", {}, d.fix_en) : null)),
-    el("p", { class: "muted", style: "margin-top:16px" }, t("roundTwo")));
+  const docs = s.premises ? s.documents : [], have = docs.filter((d) => d.status === "have").length, p = $("#p-papers");
+  const head = el("div", { class: "panel-head" }, el("div", {}, el("h3", {}, t("tPapers")), el("p", { class: "muted" }, t(docs.length ? "papersSub" : "papersEmpty"))));
+  if (!docs.length) { p.replaceChildren(head, art(papersArt())); before = {}; return; }
+  head.append(el("div", { class: "ring", style: `--p:${have / docs.length}` }, el("b", {}, `${have}/${docs.length}`), el("span", {}, t("ready"))));
+  p.replaceChildren(head, ...docs.map((d) => el("article", { class: `paper ${d.status}${before[d.doc] && before[d.doc] !== d.status ? " just" : ""}` },
+    el("span", { class: "pic" }, art((DOC[d.doc] || DOC.other)()), el("i", {}, icon(d.status === "missing" ? "close" : "check"))), el("div", {}, el("b", {}, cap(ui === "hi" ? d.label_hi : d.label_en)),
+      d.optional_now ? el("p", {}, t("later")) : null, d.note_en ? el("p", {}, d.note_en) : null, d.status === "missing" && d.fix_en ? el("p", {}, d.fix_en) : null),
+    el("div", { class: "pick", role: "group", "aria-label": d.label_en }, ["have", "missing", "unconfirmed"].map((k) => el("button", { class: k, "aria-pressed": String(d.status === k), onclick: () => { buzz(10); act("set_doc", { doc: d.doc, status: k }); } }, t(k)))))),
+    el("p", { class: "muted foot" }, t("roundTwo")));
+  before = Object.fromEntries(docs.map((d) => [d.doc, d.status]));
 }
 const cap = (x) => x[0].toUpperCase() + x.slice(1);
 
@@ -169,7 +228,7 @@ async function drawForm(s) {
       el("h4", {}, "Why this needs a person"), el("ul", {}, e.why_escalated.map((x) => el("li", {}, cap(x)))), el("h4", {}, "What the shopkeeper confirmed"), el("ul", {}, Object.values(e.what_we_know).map((x) => el("li", {}, cap(x)))),
       el("p", { class: "muted", style: "margin-top:14px" }, e.do_not)));
   } else if (p.next_steps) box.replaceChildren(el("h3", {}, t("tForm")), el("div", { class: "form note" }, el("p", {}, "No form is needed now."), el("ul", {}, p.next_steps.map((x) => el("li", {}, x)))));
-  else box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formEmpty")));
+  else box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formEmpty")), art(papersArt()));
 }
 async function share(btn, sid) {
   const text = await engine.call("dossier_text", { sid });
@@ -177,89 +236,119 @@ async function share(btn, sid) {
   await navigator.clipboard.writeText(text); btn.textContent = t("copied");
 }
 
+
+const YESNO = ["inter_state", "ecommerce", "ecom_intra_only", "notified_goods", "previous_gstin", "other_reg_same_state", "aadhaar_ok", "agreement", "papers"];
+/** Yes/no questions get big buttons; open questions get the text box. The keyboard button switches. */
 function drawQuick(s) {
-  const yn = !play && (Object.keys(s.pending).length || ["inter_state", "ecommerce", "ecom_intra_only", "notified_goods", "previous_gstin", "other_reg_same_state", "aadhaar_ok", "agreement", "papers"].includes(s.asked));
-  const hi = s.lang === "hi";
-  $("#quick").replaceChildren(...(yn ? [["haan", "yes"], ["nahi", "no"], ...(Object.keys(s.pending).length ? [] : [["pata nahi", "dunno"]])].map(([h, k]) =>
-    el("button", { onclick: () => send(hi ? h : T[k][0], "typed", null, T[k][hi ? 1 : 0]) }, T[k][hi ? 1 : 0])) : []));
+  const pending = Object.keys(s.pending).length, yn = !play && (pending || YESNO.includes(s.asked)), hi = s.lang === "hi";
+  $("#quick").replaceChildren(...(yn ? [...[["haan", "yes"], ["nahi", "no"], ...(pending ? [] : [["pata nahi", "dunno"]])].map(([h, k]) =>
+    el("button", { class: k, onclick: () => send(hi ? h : T[k][0], "typed", null, T[k][hi ? 1 : 0]) }, T[k][hi ? 1 : 0])), el("button", { class: "keys", id: "keys", "aria-label": t("useType"), "aria-expanded": String(typing), onclick: () => { if (typing) { typing = false; drawQuick(last.session); } else showType(); } }, icon("keys"))] : []));
+  $("#typebar").hidden = !!play || !(typing || !yn);
 }
 function draw(r) {
   last = r; const s = r.session;
   drawVerdict(s); drawTabs(s); drawRules(s); drawPapers(s); drawForm(s); drawQuick(s);
 }
-function bubble(who, text, en, cites) {
-  const hi = /[\u0900-\u097f]/.test(text);
-  const b = el("div", { class: `msg ${who}` }, el("p", { lang: hi ? "hi" : null }, text), en && en !== text ? el("p", { class: "en", lang: "en" }, en) : null, cites ? clauses(cites) : null,
-    who === "bot" && "speechSynthesis" in window ? el("button", { class: "say-again", onclick: () => speak(text) }, icon("sound"), t("again")) : null);
-  $("#chat").append(b); follow(b);
+
+/** Words arrive one after another, like speech. The sentence itself is one text for screen readers and copying. */
+function spoken(text, attrs) {
+  if (calm.matches || (play && play.fast)) return el("p", attrs, text);
+  return el("p", attrs, text.split(/(\s+)/).map((w, i) => (/\S/.test(w) ? el("span", { class: "w", style: `--i:${Math.min(i / 2, 44)}` }, w) : w)));
 }
-/** Bring the newest line into view, but never push its first words under the pinned verdict. */
-function follow(b) {
-  requestAnimationFrame(() => {
-    const wide = matchMedia("(min-width: 980px)").matches, box = wide ? $("#p-talk") : document.scrollingElement; if (!wide && tab !== "talk") return;
-    const top = b.getBoundingClientRect().top + box.scrollTop - (wide ? box.getBoundingClientRect().top + 14 : $("#pin").offsetHeight + 76);
-    box.scrollTo({ top: Math.min(top, box.scrollHeight), behavior: "smooth" });
-  });
+function dots(label) { return el("div", { class: "msg bot dots", role: "status", "aria-label": label || "Working it out" }, label ? el("p", {}, label) : null, el("i"), el("i"), el("i")); }
+const undot = () => document.querySelectorAll(".dots").forEach((n) => n.remove());
+function bubble(who, text, en, cites) {
+  const chat = $("#chat"), lang = /[\u0900-\u097f]/.test(text) ? "hi" : null; if (who === "me" || !chat.lastElementChild) chat.append(el("div", { class: "turn" }));
+  undot();
+  chat.lastElementChild.append(el("div", { class: `msg ${who}` }, who === "bot" ? spoken(text, { lang }) : el("p", { lang }, text), en && en !== text ? el("p", { class: "en", lang: "en" }, en) : null,
+    who === "bot" ? el("div", { class: "after" }, cites ? clauses(cites) : null, "speechSynthesis" in window ? el("button", { class: "say-again", onclick: () => speak(text) }, icon("sound"), t("again")) : null) : null));
+  follow();
+}
+/** Keep the newest exchange at the top of the talk area; older ones are a scroll away. */
+function follow(jump) {
+  requestAnimationFrame(() => { const p = $("#p-talk"), n = $("#chat").lastElementChild; if (!n || p.hidden) return;
+    const reply = n.querySelector(".bot:not(.dots)"), skip = reply && reply.offsetTop - n.offsetTop > p.clientHeight * .3 ? reply.offsetTop - n.offsetTop : 0;   // a long question must not hide its answer
+    n.style.minHeight = `${p.clientHeight + skip}px`; p.scrollTo({ top: n.offsetTop + skip - (skip ? 9 : 20), behavior: jump || calm.matches ? "auto" : "smooth" }); });
 }
 
 // ------------------------------------------------------------------ talking
+/** Change screens with a cross-fade where the browser has one. */
+async function go(view, change) {
+  const swap = () => { document.body.dataset.view = view; $("#case").hidden = view !== "case"; if (change) change(); scrollTo({ top: 0 }); };
+  $("meta[name=theme-color]").content = view === "case" ? "#0b6e64" : "#a9dfe0";
+  if (!document.startViewTransition || calm.matches) return swap();
+  const v = document.startViewTransition(swap); v.finished.catch(() => {}); v.ready.catch(() => {}); await v.updateCallbackDone;
+}
+let run = 0;
 async function begin(lang) {
-  stopAll(); $("#engineLine").textContent = about ? $("#engineLine").textContent : t("loading");
-  try { await engine.ready; } catch { $("#engineLine").textContent = t("failed"); return false; }
-  document.body.dataset.view = "case"; $("#case").hidden = false; tab = "talk"; askTotal = 0; $("#chat").replaceChildren(); scrollTo({ top: 0 });
-  const r = await engine.call("start", { lang }); draw(r); bubble("bot", r.say, r.say_en);
-  history.replaceState(null, "", play ? `#${play.id}` : location.pathname); return true;
+  stopAll(); const me = ++run; last = null; tab = "talk"; askTotal = 0; before = {}; typing = false; crossed = 0;
+  await go("case", () => {
+    $("#stage").dataset.s = $("#verdict").dataset.s = "INCOMPLETE"; $("#case").dataset.tab = "talk"; $("#verdict").replaceChildren(el("p", { class: "left" }, t("hello"))); $("#tabs").replaceChildren(); $("#quick").replaceChildren(); $("#typebar").hidden = true;
+    for (const k of ["rules", "papers", "form"]) $(`#p-${k}`).hidden = true; $("#p-talk").hidden = false; cross(0); mood("thinking"); $("#chat").replaceChildren(el("div", { class: "turn" }, dots(about ? null : t("loading"))));
+  });
+  history.replaceState(null, "", play ? `#${play.id}` : location.pathname);
+  try { await engine.ready; } catch { undot(); bubble("bot", t("failed")); mood("idle"); return false; }
+  const r = await engine.call("start", { lang }); if (me !== run) return false;
+  draw(r); bubble("bot", r.say, r.say_en); talkFor(r.say); return true;
 }
+let hush = 0;
+function talkFor(text) { mood("speaking"); clearTimeout(hush); hush = setTimeout(() => { if ($("#stage").dataset.mood === "speaking" && !(window.speechSynthesis && speechSynthesis.speaking)) mood("idle"); }, Math.min(3600, 700 + text.length * 14)); }
 async function send(text, source = "typed", confidence = null, shown = null, en = null) {
-  if (!text.trim() || !last) return; quiet(); bubble("me", shown || text, en);
+  if (!text.trim() || !last) return; const me = run, was = last.session, status = was.decision && was.decision.status, seen = was.impact && was.impact.t;
+  quiet(); typing = false; if (tab !== "talk" && !wide.matches && !play) openTab("talk"); $("#quick").replaceChildren(); bubble("me", shown || text, en); mood("thinking");
+  $("#chat").lastElementChild.append(dots());
   try {
-    const r = await engine.call("turn", { sid: last.session.id, text, source, confidence });
-    draw(r); bubble("bot", r.say, r.say_en, r.citations); if (sound) speak(r.say);
-  } catch (e) { bubble("bot", ui === "hi" ? "कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।" : "Something went wrong. Please try again."); console.error(e); }
+    const [r] = await Promise.all([engine.call("turn", { sid: was.id, text, source, confidence }), wait(play && play.fast ? 0 : 520)]); if (me !== run) return;
+    const s = r.session, now = s.decision && s.decision.status, moved = flipped(s);
+    draw(r); bubble("bot", r.say, r.say_en, r.citations); talkFor(r.say); if (sound) speak(r.say);
+    if (now && now !== "INCOMPLETE" && (now !== status || (moved && moved.t !== seen && moved.status_from !== moved.status_to)) && !(play && play.fast)) { await wait(350); if (me === run) showReveal(s); }
+  } catch (e) { if (me !== run) return; undot(); mood("idle"); bubble("bot", ui === "hi" ? "कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।" : "Something went wrong. Please try again."); drawQuick(last.session); console.error(e); }
 }
-async function act(name, args) { const r = await engine.call(name, { sid: last.session.id, ...args }); draw({ ...last, session: r.session }); }
+async function act(name, args) { const me = run, r = await engine.call(name, { sid: last.session.id, ...args }); if (me === run) draw({ ...last, session: r.session }); }
 
 function speak(text) {
   if (!("speechSynthesis" in window)) return; speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/₹([\d.,]+)/g, "$1 रुपये").replace("लाख रुपये", "लाख")), hi = /[\u0900-\u097f]/.test(text); if (!hi) u.text = text;
-  u.lang = hi ? "hi-IN" : "en-IN"; const v = speechSynthesis.getVoices().find((x) => x.lang.replace("_", "-") === u.lang); if (v) u.voice = v; u.rate = .95; speechSynthesis.speak(u);
+  u.lang = hi ? "hi-IN" : "en-IN"; const v = speechSynthesis.getVoices().find((x) => x.lang.replace("_", "-") === u.lang); if (v) u.voice = v; u.rate = .95; u.onstart = () => mood("speaking"); u.onend = () => { if ($("#stage").dataset.mood === "speaking") mood("idle"); }; speechSynthesis.speak(u);
 }
 function quiet() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
 
 // ------------------------------------------------------------------ microphone (the browser's own speech recognition)
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
-function live(text) { const n = $("#live"); n.hidden = !text; n.textContent = text || ""; }
-function micOff() { rec = null; $("#mic").classList.remove("on"); $("#mic").firstElementChild.firstElementChild.setAttribute("href", "#i-mic"); }
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null, toast = 0;
+function live(text) { const n = $("#live"); clearTimeout(toast); n.hidden = !text; n.textContent = text || ""; if (text) toast = setTimeout(() => { n.hidden = true; }, 6000); }
+function hearing(on, text) { $("#hearing").hidden = !on; $("#heard").textContent = text || t("listening"); $("#heard").classList.toggle("words", !!text); }
+function micOff() { rec = null; hearing(false); $("#mic").classList.remove("on"); $("#mic use").setAttribute("href", "#i-mic"); $("#mic").setAttribute("aria-label", t("speak")); if ($("#stage").dataset.mood === "listening") mood("idle"); }
 function listen() {
   if (rec) { rec.stop(); return; }
+  if (!last) return; if (tab !== "talk" && !wide.matches) openTab("talk");
   if (!SR) { live(t("noMic")); showType(); return; }
   if (!store.get("mic-ok")) {
     openSheet(el("h3", {}, t("micHead")), el("blockquote", {}, el("p", {}, t("micNote"))), el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => { store.set("mic-ok", "1"); $("#sheet").close(); listen(); } }, t("ok")), el("button", { class: "btn alt", onclick: () => { $("#sheet").close(); showType(); } }, t("useType"))));
     return;
   }
-  quiet(); let final = "", conf = null, problem = null;
-  rec = new SR(); rec.lang = last && last.session.lang === "en" ? "en-IN" : "hi-IN"; rec.interimResults = true; rec.maxAlternatives = 1;
-  rec.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; conf = x[0].confidence || null; } else now += x[0].transcript; } live(final || now); };
+  quiet(); live(""); let final = "", conf = null, problem = null;
+  rec = new SR(); rec.lang = last.session.lang === "en" ? "en-IN" : "hi-IN"; rec.interimResults = true; rec.maxAlternatives = 1;
+  rec.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; conf = x[0].confidence || null; } else now += x[0].transcript; } hearing(true, final || now); };
   rec.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "no-speech": "heardNothing" }[e.error] || "heardNothing"; };
-  rec.onend = () => { micOff(); if (final) { live(""); send(final, "voice", conf); } else live(t(problem || "heardNothing")); };
+  rec.onend = () => { micOff(); if (final) send(final, "voice", conf); else live(t(problem || "heardNothing")); };
   try { rec.start(); } catch { micOff(); return; }
-  $("#mic").classList.add("on"); $("#mic").firstElementChild.firstElementChild.setAttribute("href", "#i-stop"); live(t("listening"));
+  buzz(15); mood("listening"); hearing(true); $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", "Stop listening");
 }
-function showType() { $("#typebar").hidden = false; $("#text").focus(); }
+function showType() { typing = true; if (last) drawQuick(last.session); $("#text").focus(); }
 
-// ------------------------------------------------------------------ the five scenario buttons
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// ------------------------------------------------------------------ the five situations
 async function playDemo(d) {
   const me = play = { id: d.id, paused: false, fast: false }; stopSpeechOnly();
-  if (!await begin("hi")) { play = null; return; } if (play !== me) return;
-  $("#talkControls").hidden = true; $("#typebar").hidden = true; $("#playControls").hidden = false; drawQuick(last.session);
+  $("#talkControls").hidden = true; $("#playControls").hidden = false; $("#playPause use").setAttribute("href", "#i-pause"); $("#playTitle").textContent = d.title; $("#playBar").style.width = "0";
+  if (!await begin("hi")) { if (play === me) endDemo(); return; } if (play !== me) return;
   const pace = async (ms) => { let n = 0; while (play === me && (me.paused || (!me.fast && n < ms))) { await wait(60); if (!me.paused) n += 60; } };
-  await pace(1300);
+  await pace(1900);
   for (const [i, x] of d.turns.entries()) {
     if (play !== me) return;
-    $("#playTitle").textContent = `${d.title} · ${i + 1} / ${d.turns.length}`; const before = last.session.decision && last.session.decision.status;
-    await send(x.say, "typed", null, null, x.en); const after = last.session.decision && last.session.decision.status;
-    await pace(before !== after && after !== "INCOMPLETE" ? 5200 : x.say.length > 24 ? 2100 : 1150);
+    $("#playBar").style.width = `${100 * (i + 1) / d.turns.length}%`;
+    await send(x.say, "typed", null, null, x.en);
+    if ($("#reveal").open) { await pace(4600); if (play === me) shut($("#reveal")); await pace(900); }
+    else await pace(x.say.length > 24 ? 2300 : 1300);
   }
   if (play === me) endDemo();
 }
@@ -268,19 +357,23 @@ function stopSpeechOnly() { quiet(); if (rec) { rec.onend = null; rec.abort(); m
 function stopAll() { stopSpeechOnly(); if (!play) endDemo(); }
 
 // ------------------------------------------------------------------ wiring
-document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => { ui = b.dataset.ui; store.set("ui", ui); if (last) engine.call("set_lang", { sid: last.session.id, lang: last.session.lang }).catch(() => {}); words(); }; });
-$("#heroMic").onclick = async () => { play = null; if (await begin(ui)) listen(); };
+$("#picture").append(art(shop())); $("#guide").append(art(munim())); $("#crossing").append(art(bridge()));
+document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => { ui = b.dataset.ui; store.set("ui", ui); words(); }; });
+$("#heroMic").onclick = async () => { play = null; buzz(12); if (await begin(ui)) listen(); };
 $("#heroType").onclick = async () => { play = null; if (await begin(ui)) showType(); };
 $("#mic").onclick = listen;
-$("#keys").onclick = () => { if ($("#typebar").hidden) showType(); else $("#typebar").hidden = true; };
-$("#sound").onclick = () => { sound = !sound; $("#sound use").setAttribute("href", sound ? "#i-sound" : "#i-mute"); if (!sound) quiet(); words(); };
+$("#sound").onclick = () => { sound = !sound; $("#sound use").setAttribute("href", sound ? "#i-sound" : "#i-mute"); if (!sound) quiet(); $("#sound").setAttribute("aria-label", sound ? "Turn spoken replies off" : "Turn spoken replies on"); };
 $("#typebar").onsubmit = (e) => { e.preventDefault(); const v = $("#text").value; $("#text").value = ""; live(""); send(v); };
 $("#playPause").onclick = () => { if (!play) return; play.paused = !play.paused; $("#playPause use").setAttribute("href", play.paused ? "#i-play" : "#i-pause"); };
 $("#playSkip").onclick = () => { if (play) { play.fast = true; play.paused = false; } };
-$("#playPause").setAttribute("aria-label", "Pause or continue"); $("#playSkip").setAttribute("aria-label", "Skip to the end");
-$("#back").onclick = $("#brand").onclick = (e) => { e.preventDefault(); play = null; stopAll(); last = null; document.body.dataset.view = "home"; $("#case").hidden = true; history.replaceState(null, "", location.pathname); scrollTo({ top: 0 }); };
-$("#sheetClose").onclick = () => $("#sheet").close(); $("#sheet").onclick = (e) => { if (e.target === $("#sheet")) $("#sheet").close(); };
-matchMedia("(min-width: 980px)").onchange = () => last && drawTabs(last.session);
+$("#back").onclick = $("#brand").onclick = (e) => { e.preventDefault(); play = null; run += 1; stopAll(); last = null; for (const d of ["#reveal", "#sheet"]) if ($(d).open) $(d).close(); go("home"); history.replaceState(null, "", location.pathname); };
+$("#sheetClose").onclick = () => shut($("#sheet")); $("#sheet").onclick = (e) => { if (e.target === $("#sheet")) shut($("#sheet")); };
+wide.onchange = () => { if (last) { if (!wide.matches) tab = "talk"; drawTabs(last.session); } };
+setInterval(() => { if (document.body.dataset.view === "home" && !document.hidden) { sayAt += 1; example(); } }, 3800);
+
+let offer = null; addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); offer = e; $("#install").hidden = false; });
+$("#install").onclick = async () => { if (!offer) return; offer.prompt(); await offer.userChoice; offer = null; $("#install").hidden = true; };
+if (browserEngine && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { /* the app still works online */ });
 
 words(); $("#engineLine").textContent = t("loading");
 engine.ready.then(() => engine.call("about")).then((a) => {

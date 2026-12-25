@@ -102,6 +102,8 @@ No keys needed: browser speech both ways, rules and retrieval on the server. Opt
 
 `scripts/build_demo.py` packs the screens and the same Python engine into static files. The engine runs inside the visitor's browser (Pyodide), so there is no server, no key and no login, and nothing typed there leaves the device. Speaking uses the browser's own speech recognition, which in Chrome sends the sound to Google; the page says so before the first use. `.github/workflows/demo.yml` runs the tests and publishes to GitHub Pages from `main`.
 
+The server app and the public demo use the same screens (`static/`). All pictures are original vector drawings in `static/art.js`; nothing is loaded from another site. The demo can be added to a phone's home screen and opens without a connection after the first visit (`static/sw.js` keeps only the app's own files). Speaking still needs a connection in most browsers.
+
 The demo understands Hindi, Hinglish and English. Checking photos of papers, an on-device speech model and saved sessions are planned for Round 2. Speech accuracy has not been measured yet: all results below are on typed text.
 
 ## Evaluation
