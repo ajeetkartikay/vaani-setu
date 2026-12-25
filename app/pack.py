@@ -1,7 +1,7 @@
 """Regulatory-readiness dossier: JSON (machine), Markdown (preview) and PDF (to print or hand to a CA).
 
 The dossier carries every rule result with its inputs and source, where each fact came from, what changed and why, and
-either a practice REG-01 marked NOT FILED (item numbers of the form in force from 1 November 2026) or an escalation
+either a mock REG-01 marked NOT FILED (item numbers of the form in force from 1 November 2026) or an escalation
 note with the exact question for a person. It never contains an OTP, password, PAN number or Aadhaar
 number: those fields say "you enter this yourself on gst.gov.in".
 """
@@ -10,8 +10,6 @@ from __future__ import annotations
 import datetime as dt
 import os
 import re
-
-from fpdf import FPDF
 
 from . import replies as R
 from .dialog import Session, blocking_docs, doc_status
@@ -101,7 +99,7 @@ def build(s: Session) -> dict:
         pack["next_steps"] = [
             "Open gst.gov.in > Services > Registration > New Registration yourself.",
             "Part A: enter your PAN, mobile and e-mail; type the OTPs you receive yourself. Never share them.",
-            "Part B: fill the items as in the practice copy below and upload the documents marked HAVE.",
+            "Part B: fill the items as in the mock form and upload the documents marked HAVE.",
             "Complete Aadhaar authentication when the portal asks." + (" Choose item 4.1 for the Rule 14A route." if d.rule14a and d.rule14a.eligible else ""),
             "Track the ARN. The officer may ask for clarification (REG-03); reply within 7 working days (REG-04).",
             "Add bank details within 30 days of registration. Not doing so is a ground for cancellation.",
@@ -160,7 +158,7 @@ def mock_reg01(s: Session) -> dict:
             [R.doc_label(m, "en") for m in blocking_docs(s)] or ["premises not yet known"]),
     }
     return {
-        "watermark": "PRACTICE COPY - NOT FILED - NOT AN APPLICATION",
+        "watermark": "MOCK - NOT FILED - NOT AN APPLICATION",
         "form": "FORM GST REG-01 as substituted by Notification 05/2026-Central Tax, from 1 November 2026",
         "Part A": {"State": R.state_name(f.state, "en"), "Legal name (as per PAN)": "[you enter]", "PAN": "[you enter on the portal]",
                    "Mobile / e-mail": "[you enter; OTPs go to you only]"},
@@ -286,7 +284,7 @@ def to_markdown(p: dict) -> str:
         L += ["## Contradictions"] + [f"- {c['text']} ({c.get('status', 'open')})" for c in p["conflicts"]] + [""]
     if p.get("mock_reg01"):
         m = p["mock_reg01"]
-        L += [f"## Practice REG-01 ({m['watermark']})", m["form"]]
+        L += [f"## Mock REG-01 ({m['watermark']})", m["form"]]
         for part in ("Part A", "Part B"):
             L += [f"**{part}**"] + [f"- {k}: {v}" for k, v in m[part].items()]
         L.append("")
@@ -306,17 +304,18 @@ INK, MUTED, LINE = (24, 27, 42), (98, 104, 124), (222, 225, 234)
 TONE = {"REQUIRED": (180, 35, 24), "NOT_REQUIRED": (6, 118, 71), "AMBIGUOUS": (181, 71, 8), "ESCALATE": (181, 71, 8), "INCOMPLETE": MUTED}
 
 
-class _Pdf(FPDF):
-    ref = ""
-
-    def footer(self):
-        self.set_y(-12)
-        self.set_font("P", "", 7.5)
-        self.set_text_color(*MUTED)
-        self.cell(0, 6, f"{self.ref}  |  Not filed. Not legal advice. Never share an OTP.  |  Page {self.page_no()} of {{nb}}", align="C")
-
-
 def to_pdf(p: dict) -> bytes:
+    from fpdf import FPDF       # imported here: only the server build makes PDF files
+
+    class _Pdf(FPDF):
+        ref = ""
+
+        def footer(self):
+            self.set_y(-12)
+            self.set_font("P", "", 7.5)
+            self.set_text_color(*MUTED)
+            self.cell(0, 6, f"{self.ref}  |  Not filed. Not legal advice. Never share an OTP.  |  Page {self.page_no()} of {{nb}}", align="C")
+
     doc = _Pdf()
     doc.ref = p["id"]
     doc.set_auto_page_break(True, 18)
@@ -330,10 +329,10 @@ def to_pdf(p: dict) -> bytes:
         pass
     doc.add_page()
     if p.get("mock_reg01") or p["kind"] == "escalation_note":
-        doc.set_font("P", "B", 44)
+        doc.set_font("P", "B", 38)
         doc.set_text_color(240, 240, 244)
         with doc.rotation(35, 105, 150):
-            doc.text(24, 170, "NOT FILED")
+            doc.text(18, 175, "MOCK - NOT FILED")
         doc.set_xy(doc.l_margin, doc.t_margin)
     lines = to_markdown(p).split("\n")
     section = ""

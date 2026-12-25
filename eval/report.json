@@ -1,15 +1,15 @@
 {
  "summary": {
-  "scenarios": 18,
-  "passed": 18,
-  "checks": 80,
-  "checks_passed": 80,
+  "scenarios": 20,
+  "passed": 20,
+  "checks": 89,
+  "checks_passed": 89,
   "engine_latency_ms": {
-   "p50": 0.21,
-   "p95": 0.44,
-   "max": 3.05
+   "p50": 0.38,
+   "p95": 0.6,
+   "max": 3.55
   },
-  "avg_cost_inr_per_session": 4.247,
+  "avg_cost_inr_per_session": 4.315,
   "pricing": {
    "stt_inr_per_hour": 29.4,
    "tts_inr_per_10k_chars": 30.0,
@@ -74,12 +74,12 @@
     {
      "check": "events",
      "ok": true,
-     "detail": "got ['change_requested', 'fact_changed']"
+     "detail": "got ['change_requested', 'fact_changed', 'stage']"
     },
     {
      "check": "citations",
      "ok": true,
-     "detail": "got ['CBIC-INS-03-2025', 'CGST-S10', 'CGST-S2-6', 'CGST-S22-1', 'CGST-S25-1', 'NOTIF-10-2019', 'NOTIF-14-2019', 'REG-MANUAL-DOCS', 'RULE-10A', 'RULE-14A', 'RULE-3-COMP']"
+     "detail": "got ['CGST-S10', 'CGST-S2-6', 'CGST-S22-1', 'CGST-S25-1', 'CIRC-257-2026-RENT', 'NOTIF-10-2019', 'NOTIF-14-2019', 'REG-MANUAL-DOCS', 'REG01-2026-DOCS', 'RULE-10A', 'RULE-14A', 'RULE-3-COMP']"
     },
     {
      "check": "verdict_cited",
@@ -88,13 +88,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.24,
-    "max": 0.9
+    "p50": 0.44,
+    "max": 1.16
    },
    "speech_seconds_est": 33.6,
-   "tts_chars": 2501,
+   "tts_chars": 2705,
    "llm_tokens": 0,
-   "cost_inr_est": 7.778,
+   "cost_inr_est": 8.39,
    "final_status": "REQUIRED"
   },
   {
@@ -121,7 +121,7 @@
     {
      "check": "blocking_docs",
      "ok": true,
-     "detail": "got ['lessor_ownership', 'lessor_id']"
+     "detail": "got ['lessor_ownership']"
     },
     {
      "check": "docs_missing",
@@ -131,7 +131,7 @@
     {
      "check": "citations",
      "ok": true,
-     "detail": "got ['CBIC-INS-03-2025', 'CGST-S10', 'CGST-S22-1', 'CGST-S25-1', 'NOTIF-10-2019', 'NOTIF-14-2019', 'REG-MANUAL-DOCS', 'RULE-10A', 'RULE-14A', 'RULE-3-COMP']"
+     "detail": "got ['CGST-S10', 'CGST-S22-1', 'CGST-S25-1', 'CIRC-257-2026-RENT', 'NOTIF-10-2019', 'NOTIF-14-2019', 'REG-MANUAL-DOCS', 'REG01-2026-DOCS', 'RULE-10A', 'RULE-14A', 'RULE-3-COMP']"
     },
     {
      "check": "say_contains",
@@ -145,13 +145,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.2,
-    "max": 0.45
+    "p50": 0.42,
+    "max": 0.66
    },
    "speech_seconds_est": 21.4,
-   "tts_chars": 1895,
+   "tts_chars": 1923,
    "llm_tokens": 0,
-   "cost_inr_est": 5.859,
+   "cost_inr_est": 5.943,
    "final_status": "REQUIRED"
   },
   {
@@ -192,8 +192,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.19,
-    "max": 0.28
+    "p50": 0.36,
+    "max": 0.47
    },
    "speech_seconds_est": 13.6,
    "tts_chars": 1107,
@@ -249,13 +249,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.21,
-    "max": 0.57
+    "p50": 0.37,
+    "max": 0.53
    },
    "speech_seconds_est": 21.4,
-   "tts_chars": 1926,
+   "tts_chars": 1891,
    "llm_tokens": 0,
-   "cost_inr_est": 5.952,
+   "cost_inr_est": 5.847,
    "final_status": "REQUIRED"
   },
   {
@@ -282,12 +282,12 @@
     {
      "check": "citations",
      "ok": true,
-     "detail": "got ['CGST-S29-30']"
+     "detail": "got ['CGST-S29-30', 'CIRC-257-2026-CANCELLED']"
     }
    ],
    "latency_ms": {
-    "p50": 0.22,
-    "max": 0.37
+    "p50": 0.38,
+    "max": 0.64
    },
    "speech_seconds_est": 12.7,
    "tts_chars": 943,
@@ -318,8 +318,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.23,
-    "max": 3.05
+    "p50": 0.42,
+    "max": 3.55
    },
    "speech_seconds_est": 8.6,
    "tts_chars": 1278,
@@ -350,8 +350,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.18,
-    "max": 0.38
+    "p50": 0.35,
+    "max": 0.64
    },
    "speech_seconds_est": 12.3,
    "tts_chars": 882,
@@ -388,7 +388,7 @@
     {
      "check": "citations",
      "ok": true,
-     "detail": "got ['CBIC-INS-03-2025', 'CGST-S22-1', 'CGST-S22-EXPL', 'NOTIF-10-2019', 'REG-MANUAL-DOCS', 'RULE-10A']"
+     "detail": "got ['CGST-S22-1', 'CGST-S22-EXPL', 'NOTIF-10-2019', 'REG-MANUAL-DOCS', 'REG01-2026-DOCS', 'RULE-10A']"
     },
     {
      "check": "verdict_cited",
@@ -397,13 +397,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.21,
-    "max": 0.38
+    "p50": 0.42,
+    "max": 0.59
    },
    "speech_seconds_est": 21.4,
-   "tts_chars": 1581,
+   "tts_chars": 1587,
    "llm_tokens": 0,
-   "cost_inr_est": 4.917,
+   "cost_inr_est": 4.935,
    "final_status": "AMBIGUOUS"
   },
   {
@@ -439,13 +439,13 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.24,
-    "max": 0.34
+    "p50": 0.38,
+    "max": 0.5
    },
    "speech_seconds_est": 12.7,
-   "tts_chars": 1685,
+   "tts_chars": 1813,
    "llm_tokens": 0,
-   "cost_inr_est": 5.159,
+   "cost_inr_est": 5.543,
    "final_status": "REQUIRED"
   },
   {
@@ -471,8 +471,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.19,
-    "max": 0.28
+    "p50": 0.36,
+    "max": 0.54
    },
    "speech_seconds_est": 8.6,
    "tts_chars": 826,
@@ -508,8 +508,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.18,
-    "max": 0.29
+    "p50": 0.37,
+    "max": 0.57
    },
    "speech_seconds_est": 10.0,
    "tts_chars": 967,
@@ -540,8 +540,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.24,
-    "max": 0.24
+    "p50": 0.51,
+    "max": 0.51
    },
    "speech_seconds_est": 4.1,
    "tts_chars": 447,
@@ -562,8 +562,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.64,
-    "max": 0.64
+    "p50": 0.88,
+    "max": 0.88
    },
    "speech_seconds_est": 2.7,
    "tts_chars": 548,
@@ -599,8 +599,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.17,
-    "max": 0.31
+    "p50": 0.38,
+    "max": 0.6
    },
    "speech_seconds_est": 10.9,
    "tts_chars": 874,
@@ -631,8 +631,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.17,
-    "max": 0.28
+    "p50": 0.38,
+    "max": 0.48
    },
    "speech_seconds_est": 9.1,
    "tts_chars": 887,
@@ -658,8 +658,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.22,
-    "max": 0.22
+    "p50": 0.39,
+    "max": 0.39
    },
    "speech_seconds_est": 4.5,
    "tts_chars": 454,
@@ -680,8 +680,8 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.34,
-    "max": 0.34
+    "p50": 0.49,
+    "max": 0.49
    },
    "speech_seconds_est": 4.1,
    "tts_chars": 345,
@@ -708,7 +708,7 @@
     {
      "check": "blocking_docs",
      "ok": true,
-     "detail": "got ['consent_letter', 'owner_id', 'owner_ownership']"
+     "detail": "got ['consent_letter', 'owner_ownership']"
     },
     {
      "check": "verdict_cited",
@@ -717,13 +717,92 @@
     }
    ],
    "latency_ms": {
-    "p50": 0.23,
-    "max": 0.44
+    "p50": 0.39,
+    "max": 0.68
    },
    "speech_seconds_est": 17.3,
-   "tts_chars": 1888,
+   "tts_chars": 1816,
    "llm_tokens": 0,
-   "cost_inr_est": 5.805,
+   "cost_inr_est": 5.589,
+   "final_status": "REQUIRED"
+  },
+  {
+   "id": "X13_rule14b_warehouse",
+   "demo": null,
+   "turns": 4,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got ESCALATE"
+    },
+    {
+     "check": "escalation_reasons",
+     "ok": true,
+     "detail": "got ['rule14b_warehouse']"
+    },
+    {
+     "check": "artifact",
+     "ok": true,
+     "detail": "got escalation_note"
+    },
+    {
+     "check": "citations",
+     "ok": true,
+     "detail": "got ['RULE-14B']"
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.37,
+    "max": 0.37
+   },
+   "speech_seconds_est": 7.3,
+   "tts_chars": 733,
+   "llm_tokens": 0,
+   "cost_inr_est": 2.258,
+   "final_status": "ESCALATE"
+  },
+  {
+   "id": "X14_no_agreement",
+   "demo": null,
+   "turns": 12,
+   "passed": true,
+   "checks": [
+    {
+     "check": "status",
+     "ok": true,
+     "detail": "got REQUIRED"
+    },
+    {
+     "check": "ready_to_apply",
+     "ok": true,
+     "detail": "got False"
+    },
+    {
+     "check": "blocking_docs",
+     "ok": true,
+     "detail": "got ['undertaking', 'own_bill']"
+    },
+    {
+     "check": "citations",
+     "ok": true,
+     "detail": "got ['CGST-S10', 'CGST-S22-1', 'CGST-S25-1', 'CIRC-257-2026-RENT', 'NOTIF-10-2019', 'NOTIF-14-2019', 'REG-MANUAL-DOCS', 'REG01-2026-DOCS', 'RULE-10A', 'RULE-14A', 'RULE-3-COMP']"
+    },
+    {
+     "check": "verdict_cited",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "latency_ms": {
+    "p50": 0.41,
+    "max": 0.56
+   },
+   "speech_seconds_est": 15.9,
+   "tts_chars": 2137,
+   "llm_tokens": 0,
+   "cost_inr_est": 6.541,
    "final_status": "REQUIRED"
   }
  ]

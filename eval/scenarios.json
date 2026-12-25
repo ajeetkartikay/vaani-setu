@@ -136,6 +136,17 @@
                 "0", "yes", "no", "yes",
                 "the shop belongs to my father, I have PAN, Aadhaar and photo, consent letter is not there"],
       "expect": {"status": "REQUIRED", "ready_to_apply": false, "blocking": ["consent_letter", "owner_ownership"]}
+    },
+    {
+      "id": "X13_rule14b_warehouse", "lang": "hi",
+      "turns": ["Lucknow mein kirana dukaan hai", "haan", "Amazon ke godown mein Maharashtra mein maal rakhte hain", "haan"],
+      "expect": {"status": "ESCALATE", "escalation_reasons": ["rule14b_warehouse"], "artifact": "escalation_note", "cites": ["RULE-14B"]}
+    },
+    {
+      "id": "X14_no_agreement", "lang": "hi",
+      "turns": ["Lucknow mein kirana bechte hain, is saal taintaalis lakh, pichle saal tees lakh", "haan", "nahi", "nahi", "nahi", "nahi",
+                "shunya", "haan", "nahi", "haan", "kiraye ki hai par agreement nahi hai, PAN aadhaar photo sab hai", "nahi"],
+      "expect": {"status": "REQUIRED", "ready_to_apply": false, "blocking": ["undertaking", "own_bill"], "cites": ["CIRC-257-2026-RENT"]}
     }
   ]
 }

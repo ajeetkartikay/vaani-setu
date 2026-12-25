@@ -10,6 +10,7 @@ Order of precedence on every turn:
 """
 from __future__ import annotations
 
+import os
 import re
 import time
 import uuid
@@ -27,11 +28,12 @@ BASE_DOCS = ["pan", "aadhaar", "photo"]
 NEG_EXTRA = {"not", "nahin", "dont", "don't", "missing", "without", "lost", "नहीं"} | NO
 UNSURE = 0.60          # a word heard with less than this is read back as doubtful
 UNCLEAR = 0.45         # an utterance with less than this on average is not used at all
-LANGS = ("hi", "en", "mr", "bn", "ta")
+# Marathi, Bengali and Tamil replies exist but no native speaker has reviewed them, so they are off unless switched on
+LANGS = tuple(x.strip() for x in os.environ.get("VAANI_LANGS", "hi,en").split(",") if x.strip())
 
 @dataclass
 class Session:
-    id: str = field(default_factory=lambda: uuid.uuid4().hex[:10])
+    id: str = field(default_factory=lambda: uuid.uuid4().hex[:16])
     lang: str = "hi"
     facts: Facts = field(default_factory=Facts)
     pending: dict = field(default_factory=dict)
@@ -98,10 +100,13 @@ class Session:
 
 
 SESSIONS: dict[str, Session] = {}
+MAX_SESSIONS = 2000
 
 
 def new_session(lang: str = "hi") -> tuple[Session, dict]:
     s = Session(lang=lang if lang in LANGS else "hi")
+    while len(SESSIONS) >= MAX_SESSIONS:        # sessions live in memory only: the oldest makes room
+        SESSIONS.pop(next(iter(SESSIONS)))
     SESSIONS[s.id] = s
     s.asked = "state"
     text = R.say("greet", s.lang)
@@ -191,7 +196,7 @@ def _schemes(s: Session) -> tuple[str, list[str]]:
     comp = d.composition
     rules_hit = {x.rule for x in d.trace}
     if "wants_composition_fails" in rules_hit and comp:
-        out.append(R.say("s_comp_fails", lang, reasons="; ".join(comp.reasons)))
+        out.append(R.say("s_comp_fails", lang, reasons=R.reasons(comp.reasons, lang)))
     elif d.recommendation == "composition":
         out.append(R.say("s_composition", lang))
     elif d.recommendation == "regular":
@@ -201,7 +206,7 @@ def _schemes(s: Session) -> tuple[str, list[str]]:
         if d.recommendation == "composition":
             out.append(R.say("s_both_check", lang))
     elif d.rule14a and d.rule14a.eligible is False:
-        out.append(R.say("s_14a_no", lang, reasons="; ".join(d.rule14a.reasons)))
+        out.append(R.say("s_14a_no", lang, reasons=R.reasons(d.rule14a.reasons, lang)))
     cites = (comp.sources if comp else []) + (d.rule14a.sources if d.rule14a else [])
     return " ".join(out), cites
 
@@ -427,7 +432,7 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     s.updated = time.time()
     h = hear(text, s.asked)
     if not s.lang_locked:
-        if h.lang:
+        if h.lang in LANGS:
             s.lang = h.lang
         elif has_devanagari(text) and s.lang not in ("hi", "mr"):
             s.lang = "hi"
@@ -470,6 +475,10 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     # the microphone could not make it out: ask again rather than guess
     if confidence is not None and confidence < UNCLEAR and not say:
         say.append(R.say("unclear_audio", lang, ask=_question(s)))
+        return finish()
+
+    if h.lang in ("bn", "ta") and h.lang not in LANGS and not say:
+        say.append(R.say("lang_unsupported", lang, ask=_question(s)))
         return finish()
 
     # 2. scope

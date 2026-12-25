@@ -21,9 +21,9 @@
       ],
       "text_hi": "जिस व्यापारी की एक वित्त वर्ष में कुल बिक्री ₹20 लाख से ज़्यादा हो, उसे उस राज्य में GST रजिस्ट्रेशन लेना होता है। कुछ विशेष श्रेणी राज्यों में यह सीमा ₹10 लाख है, और जो सिर्फ़ सामान बेचते हैं उनके लिए राज्य के अनुरोध पर यह ₹40 लाख तक बढ़ाई जा सकती है।",
       "verification": {
-        "state": "to_confirm",
-        "on": null,
-        "note": "Written from the official page in December 2026; not compared line by line."
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 22 on the CBIC tax information portal."
       }
     },
     {
@@ -42,9 +42,9 @@
       ],
       "text_hi": "कुल बिक्री में आपकी सारी बिक्री गिनी जाती है। सिर्फ़ ब्याज वाली सेवाएँ (जैसे उधार पर ब्याज) होने पर भी आप 'सिर्फ़ सामान बेचने वाले' माने जाते हैं; बाकी सेवाएँ होने पर नहीं।",
       "verification": {
-        "state": "to_confirm",
-        "on": null,
-        "note": "Written from the official page in December 2026; not compared line by line."
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 22 on the CBIC tax information portal. The article 279A list itself is in the Constitution."
       }
     },
     {
@@ -74,7 +74,7 @@
       "id": "CGST-S24",
       "title": "CGST Act, section 24: compulsory registration whatever the turnover",
       "cite": "CGST Act 2017, s.24",
-      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/documents/Central_Goods_and_Services_Tax_Act__2017_28-September-2022.html",
+      "url": "https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter6/section24_v1.00.html",
       "text": "Notwithstanding section 22, these persons must register whatever their turnover: persons making any inter-State taxable supply, casual taxable persons, persons liable to pay tax under reverse charge, persons supplying through an electronic commerce operator who must collect tax at source (except as notified), non-resident taxable persons, persons required to deduct or collect tax at source, input service distributors, and certain others.",
       "keywords": [
         "compulsory",
@@ -91,9 +91,9 @@
       ],
       "text_hi": "कुछ लोगों को बिक्री कितनी भी हो, रजिस्ट्रेशन लेना ही पड़ता है: जैसे दूसरे राज्य में सामान बेचने वाले, मेले जैसे अस्थायी व्यापारी, रिवर्स चार्ज वाले, और ऑनलाइन प्लेटफ़ॉर्म से बेचने वाले (कुछ छूट के साथ)।",
       "verification": {
-        "state": "to_confirm",
-        "on": null,
-        "note": "Written from the official page in December 2026; not compared line by line."
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 24 on the CBIC tax information portal."
       }
     },
     {
@@ -164,7 +164,7 @@
       "id": "NOTIF-14-2019",
       "title": "Notification 14/2019-Central Tax: composition limit Rs 1.5 crore, Rs 75 lakh in some States",
       "cite": "Notification No. 14/2019-Central Tax, 7 March 2019",
-      "url": "https://cbic-gst.gov.in/pdf/faq-manual/faqs-registration.pdf",
+      "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-14-central-tax-english-2019.pdf",
       "text": "The composition turnover limit is one crore fifty lakh rupees of aggregate turnover in the preceding financial year, and seventy five lakh rupees in Arunachal Pradesh, Manipur, Meghalaya, Mizoram, Nagaland, Sikkim, Tripura and Uttarakhand. Manufacturers of ice cream and edible ice, pan masala, tobacco and manufactured tobacco substitutes, aerated waters, fly ash bricks and building bricks, and roofing and earthen tiles cannot opt. A trader pays one per cent (half central tax, half State tax) on turnover of taxable goods in the State.",
       "keywords": [
         "composition",
@@ -176,9 +176,9 @@
       ],
       "text_hi": "कंपोजीशन के लिए पिछले साल की बिक्री ₹1.5 करोड़ तक होनी चाहिए (कुछ पूर्वोत्तर और पहाड़ी राज्यों में ₹75 लाख)। व्यापारी अपनी बिक्री पर 1% टैक्स देता है।",
       "verification": {
-        "state": "to_confirm",
-        "on": null,
-        "note": "Linked url is the CBIC registration FAQ. Re-check the 75 lakh State list (Uttarakhand) against the notification text."
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "The limit and the 75 lakh State list were compared with the notification. Aerated waters and bricks were added to the excluded manufacturers by later notifications, which were not compared."
       }
     },
     {
@@ -245,9 +245,9 @@
       ],
       "text_hi": "आवेदन सही हो तो अधिकारी 7 कार्य दिवस में मंज़ूरी देता है। आधार ऑथेंटिकेशन न हो या जाँच ज़रूरी लगे तो दुकान की जाँच के बाद 30 दिन तक लग सकते हैं। कमी हो तो REG-03 नोटिस आता है, जिसका जवाब REG-04 में 7 कार्य दिवस में देना होता है।",
       "verification": {
-        "state": "to_confirm",
-        "on": null,
-        "note": "Written from the official page in December 2026; not compared line by line."
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with rule 9 on the CBIC tax information portal."
       }
     },
     {
@@ -268,9 +268,9 @@
       ],
       "text_hi": "अगर GST वाले व्यापारियों को बिक्री पर आपका टैक्स महीने में ₹2.5 लाख से ज़्यादा नहीं होगा, तो आप REG-01 में आसान रजिस्ट्रेशन (नियम 14A) चुन सकते हैं। इसमें आधार ऑथेंटिकेशन ज़रूरी है और 3 कार्य दिवस में रजिस्ट्रेशन मिल जाता है। एक PAN पर एक राज्य में ऐसा एक ही रजिस्ट्रेशन हो सकता है।",
       "verification": {
-        "state": "to_confirm",
-        "on": null,
-        "note": "Re-check the rule text and the GSTN advisory for the exact withdrawal conditions and whether it can be combined with composition."
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with a copy of Notification 18/2025-Central Tax. It does not say whether this route can be combined with composition."
       }
     },
     {
@@ -320,7 +320,7 @@
       "title": "GSTN welcome kit for new taxpayers",
       "cite": "GSTN, Welcome kit for new taxpayers",
       "url": "https://tutorial.gst.gov.in/downloads/news/welcome_kit_for_new_taxpyers.pdf",
-      "text": "After registration a taxpayer must display the registration certificate and GSTIN at the place of business, issue invoices or bills of supply as applicable, and file returns on time. Officials of the department will never ask a taxpayer to share an OTP or password.",
+      "text": "The first page of the registration certificate should be printed and displayed prominently at the place of business. The government does not issue a physical certificate. A taxpayer is strongly advised not to share the GST portal username and password with anyone.",
       "keywords": [
         "after registration",
         "returns",
@@ -329,11 +329,11 @@
         "otp",
         "password"
       ],
-      "text_hi": "रजिस्ट्रेशन के बाद GSTIN और सर्टिफ़िकेट दुकान पर लगाना, सही बिल देना और समय पर रिटर्न भरना होता है। विभाग का कोई अधिकारी कभी OTP या पासवर्ड नहीं माँगता।",
+      "text_hi": "रजिस्ट्रेशन सर्टिफ़िकेट का पहला पन्ना प्रिंट करके दुकान पर साफ़ दिखने वाली जगह लगाइए। सरकार कागज़ी सर्टिफ़िकेट नहीं भेजती। GST पोर्टल का यूज़रनेम और पासवर्ड किसी को मत बताइए।",
       "verification": {
-        "state": "to_confirm",
-        "on": null,
-        "note": "Check the OTP sentence in the current welcome kit before quoting it."
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with the welcome kit, pages 4 and 11."
       }
     },
     {
@@ -354,9 +354,9 @@
         "include"
       ],
       "verification": {
-        "state": "to_confirm",
-        "on": null,
-        "note": "Written from the official page in December 2026; not compared line by line."
+        "state": "confirmed",
+        "on": "2026-12-25",
+        "note": "Compared with section 2(6) in the Act on the CBIC tax information portal. Purchases taxed under reverse charge are left out of the total."
       }
     },
     {

@@ -14,8 +14,6 @@ import os
 import re
 import time
 
-import httpx
-
 from .rules import STATES
 
 FORBIDDEN = re.compile(r"(?i)\b(approved|guarantee[d]?|definitely|100%|share (your|the) otp|tell me (your|the) (otp|password))\b"
@@ -42,6 +40,7 @@ def _chat(system: str, user: str, max_tokens: int = 300) -> tuple[str | None, di
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     t0 = time.perf_counter()
     try:
+        import httpx        # imported here: the browser build of the demo has no network client
         with httpx.Client(timeout=cfg["timeout"]) as c:
             r = c.post(f"{cfg['base']}/chat/completions", headers=headers, json=body)
             r.raise_for_status()

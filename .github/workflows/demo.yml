@@ -1,0 +1,38 @@
+# Tests on every pull request. On main: build the public demo and publish it to GitHub Pages.
+name: Test and publish demo
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: demo-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python -m eval.run_eval --strict
+      - name: Fetch the browser's Python runtime
+        run: |
+          mkdir -p /tmp/py && cd /tmp/py && npm pack pyodide@314.0.8 && tar xzf pyodide-*.tgz
+      - run: python scripts/build_demo.py --pyodide /tmp/py/package --out site
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

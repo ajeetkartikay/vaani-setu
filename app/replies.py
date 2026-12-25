@@ -98,6 +98,8 @@ T: dict[str, dict[str, str]] = {
                           "hi": "पहले आपने बताया था: {old}। अब मैंने सुना: {new}। क्या नई बात सही है?"},
     "unclear_audio": {"en": "I couldn't hear that clearly. Please say it once more, a little closer to the phone. {ask}",
                       "hi": "आवाज़ साफ़ नहीं आई। कृपया फ़ोन के थोड़ा पास आकर एक बार फिर बोलिए। {ask}"},
+    "lang_unsupported": {"en": "I can understand only Hindi, Hinglish and English for now. {ask}",
+                         "hi": "अभी मैं सिर्फ़ हिंदी, हिंग्लिश और अंग्रेज़ी समझता हूँ। {ask}"},
     "unclear_number": {"en": "I heard 'lakh' but not how many. Please say the number once more.",
                        "hi": "मैंने 'लाख' सुना, पर कितने, यह समझ नहीं आया। कृपया संख्या एक बार फिर बोलिए।"},
     "about": {"en": "about {v}", "hi": "लगभग {v}"},
@@ -163,8 +165,8 @@ T: dict[str, dict[str, str]] = {
                   "hi": "आप आसान रास्ते (नियम 14A) के भी योग्य हैं: आधार ऑथेंटिकेशन के बाद 3 कार्य दिवस में रजिस्ट्रेशन मिल जाता है।"},
     "s_14a_no": {"en": "The 3-day simplified route isn't available to you ({reasons}); the normal route takes up to 7 working days, or 30 days with a physical check.",
                  "hi": "3 दिन वाला आसान रास्ता आपके लिए नहीं है ({reasons}); सामान्य रास्ते में 7 कार्य दिवस, या जाँच होने पर 30 दिन तक लगते हैं।"},
-    "pack_ready": {"en": "Your readiness pack is ready: decision, reasons with official sources, document checklist and a practice copy of the form. Nothing has been filed.",
-                   "hi": "आपका तैयारी पैक तैयार है: फ़ैसला, सरकारी स्रोतों के साथ कारण, कागज़ों की सूची और फ़ॉर्म की अभ्यास कॉपी। कुछ भी फाइल नहीं हुआ है।"},
+    "pack_ready": {"en": "Your readiness pack is ready: decision, reasons with official sources, document checklist and a mock copy of the form. Nothing has been filed.",
+                   "hi": "आपका तैयारी पैक तैयार है: फ़ैसला, सरकारी स्रोतों के साथ कारण, कागज़ों की सूची और फ़ॉर्म का नमूना (MOCK)। कुछ भी फाइल नहीं हुआ है।"},
     "pack_missing": {"en": "Your pack is ready, but you are missing: {docs}. {fix}",
                      "hi": "आपका पैक तैयार है, पर ये कागज़ अभी नहीं हैं: {docs}। {fix}"},
     "pack_ambiguous": {"en": "Your pack is ready with a note for the professional, listing the exact question to ask and everything you told me. Nothing has been filed.",
@@ -230,6 +232,7 @@ SLOT_NAME = {"state": "State", "supply_kind": "What the shop sells", "service_in
              "agreement_registered": "Rent agreement registered"}
 KIND = {"goods": {"en": "goods", "hi": "सामान"}, "services": {"en": "services", "hi": "सेवाएँ"},
         "both": {"en": "goods and services", "hi": "सामान और सेवाएँ"}}
+SCHEME = {"composition": {"en": "composition", "hi": "कंपोजीशन"}, "regular": {"en": "regular", "hi": "रेगुलर"}}
 DONT_KNOW = {"en": "don't know", "hi": "पता नहीं"}
 YN = {True: {"en": "yes", "hi": "हाँ"}, False: {"en": "no", "hi": "नहीं"}}
 NUMERIC = {"turnover_current", "turnover_last", "service_income", "b2b_monthly_tax"}
@@ -244,6 +247,8 @@ def slot_value(name: str, v, lang: str) -> str:
         return pick(KIND[v], lang) if v in KIND else str(v)
     if isinstance(v, bool):
         return pick(YN[v], lang)
+    if name == "wants_scheme":
+        return pick(SCHEME.get(v, {"en": str(v)}), lang)
     if v == "unknown":
         return pick(DONT_KNOW, lang)
     return str(v)
@@ -252,6 +257,24 @@ def slot_value(name: str, v, lang: str) -> str:
 def pick(d: dict[str, str], lang: str) -> str:
     """The person's language, else Hindi for Marathi speakers and English for the rest."""
     return d.get(lang) or (d.get("hi") if lang == "mr" else None) or d["en"]
+
+
+REASON_HI = [
+    ("turnover above the composition limit", "बिक्री कंपोजीशन की सीमा से ज़्यादा है"),
+    ("sells goods to buyers in another State", "आप दूसरे राज्य में सामान बेचते हैं"),
+    ("this composition option is for goods suppliers", "यह योजना सामान बेचने वालों के लिए है"),
+    ("service income above the allowed", "सेवा से कमाई तय सीमा से ज़्यादा है"),
+    ("expected tax on sales to GST-registered buyers is above", "GST वाले ग्राहकों को बिक्री पर टैक्स महीने में ₹2.5 लाख से ज़्यादा है"),
+    ("this PAN already has a registration in this State", "इस PAN पर इसी राज्य में पहले से रजिस्ट्रेशन है"),
+    ("Aadhaar authentication is mandatory", "इसमें आधार ऑथेंटिकेशन ज़रूरी है"),
+]
+
+
+def reasons(items: list[str], lang: str) -> str:
+    """The rules engine's reasons, in the person's language."""
+    if lang != "en":
+        items = [next((hi for start, hi in REASON_HI if r.startswith(start)), r) for r in items]
+    return "; ".join(items)
 
 
 def say(key: str, lang: str, **kw) -> str:
