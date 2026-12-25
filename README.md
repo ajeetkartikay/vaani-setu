@@ -21,6 +21,9 @@ The voice layer (Indian number parsing, Hindi/Hinglish normalisation, Sarvam spe
 > *"अभी आपको GST रजिस्ट्रेशन की ज़रूरत नहीं है… दूध, सब्ज़ी जैसी टैक्स-मुक्त बिक्री भी इस कुल बिक्री में गिनी जाती है।"* [CGST s.22(1)] [Notification 10/2019-CT] [CGST s.2(6)]
 > "Ruko, Diwali mein sale badhi thi, ab taintaalis lakh ho gaya" → read back → "haan" → *"बदल दिया। इस बदलाव से मेरा जवाब बदल गया: अब रजिस्ट्रेशन ज़रूरी है।"*
 
+### Filling the draft form
+When registration is required, **Fill my form** asks for the remaining REG-01 details in ten short steps, checks each one (PAN shape and surname letter, mobile, email, dates and the 30-day limit, PIN code against State, HSN, IFSC, account number typed twice), shows a review, and fills the draft with a copy button on every line. These details stay in the browser tab: `static/form.js` sends nothing to the engine, a server or a language model, and saves nothing. The checks cannot tell whether a PAN, account or address really exists. The owner still enters OTPs, does Aadhaar authentication and submits on gst.gov.in.
+
 ## Architecture
 
 ```

@@ -202,6 +202,8 @@ T: dict[str, dict[str, str]] = {
                           "hi": "कृपया अपना आधार नंबर मुझे मत बताइए; मैंने उसे सेव नहीं किया। मुझे बस इतना जानना है कि आपके पास है या नहीं।"},
     "refuse_file": {"en": "I can't file or submit anything for you. I prepare your pack; you apply yourself on gst.gov.in, or with a GST Suvidha Kendra or a CA.",
                     "hi": "मैं आपके लिए कुछ भी फाइल या सबमिट नहीं कर सकता। मैं आपका पैक तैयार करता हूँ; आवेदन आप खुद gst.gov.in पर, या GST सुविधा केंद्र या CA के ज़रिये करें।"},
+    "form_ready": {"en": "I can fill a draft form with you. Tap \"Fill my form\" and answer a few small questions.",
+                   "hi": "मैं आपके साथ नमूना फ़ॉर्म भर सकता हूँ। \"मेरा फ़ॉर्म भरें\" दबाइए और कुछ छोटे सवालों के जवाब दीजिए।"},
     "refuse_approval": {"en": "I can't promise approval. A GST officer decides, usually within 7 working days, or 30 days if a physical check is needed. A complete, correct application is the best you can do.",
                         "hi": "मैं मंज़ूरी का वादा नहीं कर सकता। फ़ैसला GST अधिकारी करते हैं, आमतौर पर 7 कार्य दिवस में, या जाँच हो तो 30 दिन में। सही और पूरा आवेदन ही सबसे अच्छा तरीका है।"},
     # conversation: said before or after the question, never instead of it

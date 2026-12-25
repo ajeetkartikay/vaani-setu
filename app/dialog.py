@@ -118,7 +118,11 @@ def new_session(lang: str = "hi") -> tuple[Session, dict]:
 
 
 def _redact(text: str) -> str:
+    """Take identity and contact details out before a sentence is stored or shown to a language model."""
     text = re.sub(r"\d{4}\s?\d{4}\s?\d{4}", "[redacted]", text)
+    text = re.sub(r"(?i)(?<![a-z0-9])[a-z]{5}\s?\d{4}\s?[a-z](?![a-z0-9])", "[PAN removed]", text)
+    text = re.sub(r"[^\s@,;]+@[^\s@,;]+\.[A-Za-z]{2,}", "[email removed]", text)
+    text = re.sub(r"(?<!\d)(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)", "[phone removed]", text)
     return re.sub(r"(?i)(otp|password|pin|ओटीपी|पासवर्ड)\D{0,12}\d{3,8}", r"\1 [redacted]", text)
 
 
@@ -582,6 +586,8 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     if h.file_request:
         s.refusals.append("file")
         say.append(R.say("refuse_file", lang))
+        if s.phase == "done" and s.premises and s.decision and s.decision.status == "REQUIRED":
+            say.append(R.say("form_ready", lang))
     if h.approval_request:
         s.refusals.append("approval")
         say.append(R.say("refuse_approval", lang))

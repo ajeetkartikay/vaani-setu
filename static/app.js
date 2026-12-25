@@ -1,5 +1,6 @@
 // Vaani Setu screens. All wording about the law comes from the engine; this file only draws it.
 import { munim, shop, VERDICT, CASE, DOC, papersArt, bridge } from "./art.js";
+import { draftForm } from "./form.js";
 
 const $ = (s) => document.querySelector(s);
 const browserEngine = $("meta[name=engine]").content === "browser";
@@ -26,6 +27,7 @@ const T = {
   papersEmpty: ["The list appears once registration is needed and you've said whether the shop is owned or rented.", "रजिस्ट्रेशन ज़रूरी निकलने और दुकान अपनी है या किराये की, यह बताने पर सूची यहाँ दिखेगी।"],
   papersSub: ["Tap to mark what you have. The mock form follows.", "जो कागज़ है उस पर निशान लगाइए। नमूना फ़ॉर्म उसी से बदलता है।"], have: ["Have it", "है"], missing: ["Missing", "नहीं है"], unconfirmed: ["Not sure", "पता नहीं"], later: ["Can be added after registration.", "रजिस्ट्रेशन के बाद भी जोड़ सकते हैं।"], roundTwo: ["Checking a photo of each paper is planned for Round 2.", "कागज़ की फ़ोटो जाँचना Round 2 में आएगा।"],
   formEmpty: ["This fills in as you talk.", "बातचीत के साथ यह भरता जाएगा।"], print: ["Print or save as PDF", "प्रिंट या PDF"], share: ["Share with a CA", "CA को भेजिए"], copied: ["Copied. Paste it into any message.", "कॉपी हो गया। किसी भी मैसेज में पेस्ट कीजिए।"],
+  fillNow: ["Fill my form", "मेरा फ़ॉर्म भरें"], seeForm: ["See my form", "मेरा फ़ॉर्म देखें"], shareLess: ["Sharing leaves out your personal details. Printing includes them.", "भेजने पर आपकी निजी जानकारी नहीं जाती। प्रिंट में वह होती है।"],
   open: ["Open the source page", "मूल पन्ना खोलिए"], ok: ["Continue", "आगे बढ़ें"], useType: ["Type instead", "लिखकर पूछें"], micHead: ["Before you speak", "बोलने से पहले"],
   micNote: ["Your browser turns speech into text, and Chrome sends the sound to Google to do it. Never say an OTP, password or ID number. If you'd rather not send sound, type.", "आवाज़ को शब्दों में आपका ब्राउज़र बदलता है, और Chrome इसके लिए आवाज़ Google को भेजता है। OTP, पासवर्ड या कोई ID नंबर मत बोलिए। आवाज़ नहीं भेजनी तो लिखकर पूछिए।"], micHands: ["After each reply I start listening again by myself. Tap the mic any time to pause.", "हर जवाब के बाद मैं खुद फिर सुनने लगता हूँ। रोकना हो तो कभी भी माइक दबाइए।"],
   askNote: ["The note for a CA is ready, with the exact question to ask.", "CA के लिए नोट तैयार है, उसमें पूछने का सही सवाल लिखा है।"], noForm: ["No form is needed now.", "अभी किसी फ़ॉर्म की ज़रूरत नहीं।"], formLang: ["", "असली फ़ॉर्म अंग्रेज़ी में होता है, इसलिए यह नमूना भी अंग्रेज़ी में है।"], noteLang: ["", "यह नोट CA के पढ़ने के लिए अंग्रेज़ी में है।"],
@@ -94,7 +96,7 @@ function words() {
   soundIcon(); signs(); handsLine(); $("#split").setAttribute("aria-label", t("split")); $("#sheetClose").setAttribute("aria-label", "Close");
   $("#playPause").setAttribute("aria-label", "Pause or continue"); example();
   $("#grab").setAttribute("aria-label", t("slide")); document.querySelectorAll("#chat .msg").forEach((n) => { if (n.reword) n.reword(); });
-  if (about) drawDemos(); if (last) draw(last);
+  if (about) drawDemos(); if (last) draw(last); fill.language();
 }
 /** The picked language is the language of the whole conversation: what is shown, tapped, spoken and heard. */
 async function setLanguage(lang) {
@@ -243,10 +245,10 @@ const cap = (x) => x[0].toUpperCase() + x.slice(1);
 async function drawForm(s) {
   const p = await engine.call("dossier", { sid: s.id }); if (!last || last.session.id !== s.id) return;
   const box = $("#p-form"), actions = el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => print() }, t("print")), el("button", { class: "btn alt", onclick: (e) => share(e.target, s.id) }, t("share")));
-  const dl = (rows) => el("dl", {}, Object.entries(rows).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", { class: /^\[/.test(v) ? "you" : /MISSING|NOT READY|UNCONFIRMED/.test(v) ? "gap" : null }, v.replace(/^\[|\]$/g, "")))));
+  const dl = (rows, mine) => el("dl", {}, Object.entries(rows).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", { class: /^\[/.test(v) ? "you" : /MISSING|NOT READY|UNCONFIRMED/.test(v) ? "gap" : null }, v.replace(/^\[|\]$/g, ""), mine && mine.has(k) ? fill.copyButton(v) : null))));
   if (p.mock_reg01) {
-    const m = p.mock_reg01;
-    box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formLang")), actions, el("div", { class: "form" }, el("span", { class: "stamp" }, "MOCK · NOT FILED"), el("p", { class: "muted" }, m.form), el("h4", {}, "Part A"), dl(m["Part A"]), el("h4", {}, "Part B"), dl(m["Part B"]),
+    fill.keep(s.id, p.mock_reg01["Part A"].State); const full = fill.filled(), m = full ? fill.merge(p.mock_reg01) : p.mock_reg01;
+    box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formLang")), fill.card(), actions, ...(full ? [el("p", { class: "muted" }, t("shareLess"))] : []), el("div", { class: "form" }, el("span", { class: "stamp" }, full && fill.sample() ? "SAMPLE · NOT FILED" : "MOCK · NOT FILED"), el("p", { class: "muted" }, m.form), el("h4", {}, "Part A"), dl(m["Part A"], m.mine), el("h4", {}, "Part B"), dl(m["Part B"], m.mine),
       el("h4", {}, "Next steps, which you do yourself"), el("ul", {}, p.next_steps.map((x) => el("li", {}, x))), el("p", { class: "muted" }, p.disclaimer)));
   } else if (p.escalation) {
     const e = p.escalation;
@@ -256,6 +258,10 @@ async function drawForm(s) {
   } else if (p.next_steps) box.replaceChildren(el("h3", {}, t("tForm")), el("div", { class: "form note" }, el("p", {}, t("noForm")), ui === "hi" ? null : el("ul", {}, p.next_steps.map((x) => el("li", {}, x)))));
   else box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formEmpty")), art(papersArt()));
 }
+/** The person's own details live in form.js, in this tab only. The engine never sees them. */
+const fill = draftForm({ el, icon, lang: () => ui, say: (x) => { if (voiced()) speak(x); }, hushed: () => { hands = false; cut(); quiet(); handsLine(); },
+  stateName: (lang) => { const s = last.session.facts.state; return (lang || ui) === "hi" ? both(last.session.fact_rows.find((r) => r.fact === "state") || {}, "value") || s : s.replace(/\b(?!and\b)[a-z]/g, (x) => x.toUpperCase()); },
+  changed: (show) => { if (!last) return; drawForm(last.session); drawQuick(last.session); if (show) { if (tab !== "form") openTab("form"); else $("#p-form").scrollTop = 0; } } });
 async function share(btn, sid) {
   const text = await engine.call("dossier_text", { sid });
   if (navigator.share) { try { await navigator.share({ title: "Vaani Setu", text }); } catch { /* closed by the person */ } return; }
@@ -272,8 +278,9 @@ function drawQuick(s) {
     return;
   }
   const list = play || settled ? [] : s.choices, yn = list.some((c) => c.kind === "yes");
+  const canFill = !play && !pending && !list.length && s.premises && s.phase === "done" && s.decision && s.decision.status === "REQUIRED";
   $("#quick").classList.toggle("many", list.length > 4); $("#quick").classList.toggle("chips", list.length > 0 && !yn); $("#quick").scrollLeft = 0;
-  $("#quick").replaceChildren(...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
+  $("#quick").replaceChildren(...(canFill ? [el("button", { class: "note", id: "fillNow", onclick: () => { if (fill.filled()) openTab("form"); else { openTab("form"); fill.open(); } } }, t(fill.filled() ? "seeForm" : "fillNow"))] : []), ...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
     ...(yn ? [el("button", { class: "keys", id: "keys", "aria-label": t("useType"), "aria-expanded": String(typing), onclick: () => { if (typing) { typing = false; drawQuick(last.session); } else showType(); } }, icon("keys"))] : []));
   $("#typebar").hidden = !!play || !(typing || !yn);
 }
@@ -512,7 +519,7 @@ $("#reveal").addEventListener("close", () => { if (!talking) again(); }); $("#sh
 $("#typebar").onsubmit = (e) => { e.preventDefault(); const v = $("#text").value; $("#text").value = ""; live(""); send(v); };
 $("#playPause").onclick = () => { if (!play) return; play.paused = !play.paused; $("#playPause use").setAttribute("href", play.paused ? "#i-play" : "#i-pause"); };
 $("#playSkip").onclick = () => { if (play) { play.fast = true; play.paused = false; } };
-$("#back").onclick = $("#brand").onclick = (e) => { e.preventDefault(); play = null; run += 1; stopAll(); last = null; for (const d of ["#reveal", "#sheet"]) if ($(d).open) $(d).close(); go("home"); history.replaceState(null, "", location.pathname); };
+$("#back").onclick = $("#brand").onclick = (e) => { e.preventDefault(); play = null; run += 1; stopAll(); last = null; fill.erase(); for (const d of ["#reveal", "#sheet", "#fill"]) if ($(d).open) $(d).close(); go("home"); history.replaceState(null, "", location.pathname); };
 $("#sheetClose").onclick = () => shut($("#sheet")); $("#sheet").onclick = (e) => { if (e.target === $("#sheet")) shut($("#sheet")); };
 wide.onchange = () => { if (last) { if (!wide.matches) tab = "talk"; drawTabs(last.session); } };
 setInterval(() => { if (document.body.dataset.view === "home" && !document.hidden) { sayAt += 1; example(); } }, 3800);
