@@ -35,6 +35,17 @@ def test_details_never_leave_the_page():
         assert not re.search(r"fetch\(|engine\.|localStorage|sessionStorage|XMLHttpRequest|sendBeacon|store\.", code), f
 
 
+def test_the_form_never_asks_for_a_pan_aadhaar_otp_or_bank_account():
+    code = read("static", "form.js")
+    fields = set(re.findall(r"\b(\w+): \{ l: \[", code))
+    assert {"first", "mobile", "pin", "began"} <= fields and not fields & {"pan", "aadhaar", "otp", "account", "account2", "ifsc", "bankType"}
+    sid = webapi.start("en")["session"]["id"]
+    for x in webapi.demos()[0]["turns"]:
+        webapi.turn(sid, x["say"])
+    m = webapi.dossier(sid)["mock_reg01"]
+    assert "yourself on the GST portal" in m["Part A"]["PAN"] and "yourself on the GST portal" in m["Part B"]["18 Bank accounts"]
+
+
 def test_identity_details_are_removed_from_the_chat():
     text = _redact("mera PAN ABCPS1234K hai, phone +91 98765 43210, mail ramesh@example.com, sales 4300000")
     assert not re.search(r"ABCPS|98765|ramesh", text) and "4300000" in text

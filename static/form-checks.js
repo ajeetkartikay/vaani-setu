@@ -1,11 +1,11 @@
 // Checks on the details a person types into the draft form. Pure functions, no network: they look at the shape of a value and
-// at whether two values agree. They cannot tell whether a PAN, a bank account or an address really exists.
+// at whether two values agree. They cannot tell whether a phone number or an address really exists.
+// The PAN, Aadhaar number, OTPs and bank account are never asked for: the owner types those only on the GST portal.
 // A check returns null (fine), { bad: [en, hi] } (must be fixed) or { warn: [en, hi] } (look again, may be right).
 const bad = (en, hi) => ({ bad: [en, hi] }), warn = (en, hi) => ({ warn: [en, hi] });
 
 export const clean = {
   text: (v) => v.replace(/\s+/g, " ").trim(),
-  code: (v) => v.replace(/[\s-]+/g, "").toUpperCase(),
   digits: (v) => v.replace(/[\s-]+/g, ""),
   mobile: (v) => v.replace(/[\s()-]+/g, "").replace(/^(\+91|0091|0)(?=\d{10}$)/, "").replace(/^91(?=\d{10}$)/, ""),
   email: (v) => v.trim().toLowerCase(),
@@ -14,15 +14,6 @@ export const clean = {
 export const name = (v) => (/^[A-Za-z][A-Za-z .']*$/.test(v) ? null : bad("Write it in English letters, exactly as printed on the PAN card.", "अंग्रेज़ी अक्षरों में लिखिए, ठीक वैसे जैसे PAN कार्ड पर छपा है।"));
 export const english = (v) => (/[^\x20-\x7e]/.test(v) ? warn("The real form is filled in English. Please write this in English letters.", "असली फ़ॉर्म अंग्रेज़ी में भरा जाता है। इसे अंग्रेज़ी अक्षरों में लिखिए।") : null);
 
-/** Fourth letter P means a person; the fifth is the first letter of the surname (Income Tax Department, "How PAN is formed"). */
-export function pan(v, d) {
-  if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(v)) return bad("A PAN has 5 letters, 4 digits and 1 letter, like ABCPS1234K.", "PAN में 5 अक्षर, 4 अंक और 1 अक्षर होता है, जैसे ABCPS1234K।");
-  if (v[3] !== "P") return bad("This looks like the PAN of a firm or company. For a shop you own alone, use your own PAN. Its fourth letter is P.", "यह किसी फ़र्म या कंपनी का PAN लगता है। अकेले मालिक की दुकान के लिए अपना PAN दीजिए, जिसका चौथा अक्षर P होता है।");
-  if (v.slice(5, 9) === "0000" && !d.sample) return bad("The four digits can't all be zero. Check the card.", "चारों अंक शून्य नहीं हो सकते। कार्ड देखिए।");
-  const own = (d.last || d.first || "").trim()[0];
-  if (own && v[4] !== own.toUpperCase()) return warn(`The fifth letter is usually the first letter of the surname. Here it is ${v[4]}, but the name starts with ${own.toUpperCase()}. Check both.`, `पाँचवाँ अक्षर आम तौर पर उपनाम का पहला अक्षर होता है। यहाँ ${v[4]} है, पर नाम ${own.toUpperCase()} से शुरू है। दोनों फिर देखिए।`);
-  return null;
-}
 export const mobile = (v) => (/^[6-9]\d{9}$/.test(v) && !/^(\d)\1{9}$/.test(v) ? null : bad("An Indian mobile number has 10 digits and starts with 6, 7, 8 or 9.", "मोबाइल नंबर में 10 अंक होते हैं और वह 6, 7, 8 या 9 से शुरू होता है।"));
 export function email(v) {
   if (!/^[^\s@,;]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(v)) return bad("This email address is not complete. Example: name@gmail.com", "यह ईमेल पता पूरा नहीं है। जैसे: name@gmail.com");
@@ -64,6 +55,3 @@ export function pin(v, state) {
   return PIN[state] && !PIN[state].split(" ").includes(v.slice(0, 2)) ? warn(`PIN codes in ${state} don't usually start with ${v.slice(0, 2)}. Check the PIN code and the State.`, `${v.slice(0, 2)} से शुरू होने वाले PIN कोड आम तौर पर इस राज्य के नहीं होते। PIN कोड और राज्य फिर देखिए।`) : null;
 }
 export const hsn = (v) => (/^(\d{2}|\d{4}|\d{6}|\d{8})$/.test(v) ? null : bad("An HSN code has 2, 4, 6 or 8 digits. Leave it empty if you don't know it.", "HSN कोड में 2, 4, 6 या 8 अंक होते हैं। पता न हो तो खाली छोड़िए।"));
-export const account = (v) => (!/^\d+$/.test(v) ? bad("Use digits only.", "सिर्फ़ अंक लिखिए।") : v.length < 9 || v.length > 18 ? warn("Bank account numbers usually have 9 to 18 digits. Check the passbook.", "खाता नंबर आम तौर पर 9 से 18 अंक का होता है। पासबुक देखिए।") : null);
-export const same = (v, d) => (v === d.account ? null : bad("The two account numbers are different.", "दोनों खाता नंबर अलग हैं।"));
-export const ifsc = (v) => (/^[A-Z]{4}0[A-Z0-9]{6}$/.test(v) ? null : bad("An IFSC has 11 characters: 4 letters, then a zero, then 6 more. Example: SBIN0001234", "IFSC में 11 अक्षर होते हैं: 4 अक्षर, फिर शून्य, फिर 6 और। जैसे SBIN0001234"));

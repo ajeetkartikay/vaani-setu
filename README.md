@@ -22,7 +22,7 @@ The voice layer (Indian number parsing, Hindi/Hinglish normalisation, Sarvam spe
 > "Ruko, Diwali mein sale badhi thi, ab taintaalis lakh ho gaya" → read back → "haan" → *"बदल दिया। इस बदलाव से मेरा जवाब बदल गया: अब रजिस्ट्रेशन ज़रूरी है।"*
 
 ### Filling the draft form
-When registration is required, **Fill my form** asks for the remaining REG-01 details in ten short steps, checks each one (PAN shape and surname letter, mobile, email, dates and the 30-day limit, PIN code against State, HSN, IFSC, account number typed twice), shows a review, and fills the draft with a copy button on every line. These details stay in the browser tab: `static/form.js` sends nothing to the engine, a server or a language model, and saves nothing. The checks cannot tell whether a PAN, account or address really exists. The owner still enters OTPs, does Aadhaar authentication and submits on gst.gov.in.
+When registration is required, **Fill my form** asks for the remaining REG-01 details in eight short steps, checks each one (mobile, email, dates and the 30-day limit, PIN code against State, HSN), shows a review, and fills the draft with a copy button on every line. It never asks for the PAN, Aadhaar number, an OTP or the bank account: those lines say "Enter this yourself on the GST portal". The other details stay in the browser tab: `static/form.js` sends nothing to the engine, a server or a language model, and saves nothing. The checks cannot tell whether a phone number or address really exists. The owner still enters the PAN and OTPs, does Aadhaar authentication and submits on gst.gov.in.
 
 ## Architecture
 

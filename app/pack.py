@@ -149,7 +149,7 @@ def mock_reg01(s: Session) -> dict:
         "17(c) Nature of possession of premises": POSSESSION.get(s.premises or "", "[choose]"),
         "17(c) Proof uploaded": "; ".join(f"{R.doc_label(r['doc'], 'en')} ({r['status'].upper()})" for r in docs) or "[upload]",
         "17(d) Nature of business activity": "Retail business",
-        "18 Bank accounts": "[optional now; add within 30 days after registration]",
+        "18 Bank accounts": "[Enter this yourself on the GST portal, now or within 30 days after registration]",
         "19 Goods supplied (HSN)": "[you enter the top five goods with HSN codes]",
         "22 Proprietor details": "[you enter; keep PAN, Aadhaar and photograph ready]",
         "27 Aadhaar authentication": "Yes" if f.aadhaar_ok else "No (expect a physical check, up to 30 days)",
@@ -160,7 +160,7 @@ def mock_reg01(s: Session) -> dict:
     return {
         "watermark": "MOCK - NOT FILED - NOT AN APPLICATION",
         "form": "FORM GST REG-01 as substituted by Notification 05/2026-Central Tax, from 1 November 2026",
-        "Part A": {"State": R.state_name(f.state, "en"), "Legal name (as per PAN)": "[you enter]", "PAN": "[you enter on the portal]",
+        "Part A": {"State": R.state_name(f.state, "en"), "Legal name (as per PAN)": "[you enter]", "PAN": "[Enter this yourself on the GST portal]",
                    "Mobile / e-mail": "[you enter; OTPs go to you only]"},
         "Part B": b,
     }
