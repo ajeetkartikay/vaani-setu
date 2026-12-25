@@ -6,6 +6,7 @@ import pytest
 
 from app import dialog, faq, llm, retrieval, webapi
 
+AFTER = ["Lucknow mein kirana ki dukaan hai", "yes", "34 lakh", "yes", "30 lakh", "yes", "no"]      # now asked: online platforms
 DEVANAGARI = re.compile(r"[\u0900-\u097f]")
 
 
@@ -186,7 +187,8 @@ def test_language_model_answers_only_with_consent_and_only_within_the_passages(m
     assert not model.sent
     webapi.set_consent(sid, True)
     r = webapi.turn(sid, "what is the penalty")
-    assert r["say"].startswith(model.text) and [c["id"] for c in r["citations"]] == ["CGST-S122"]
+    assert r["say"].startswith(model.text) and [c["id"] for c in r["citations"]][:1] == ["CGST-S122"]
+    assert "<checked_answer>" in model.sent[-1]
     model.text = "The penalty is ₹99,000."
     assert "99,000" not in webapi.turn(sid, "what is the penalty")["say"]
     model.text = "पेनल्टी ₹10,000 है।"
@@ -196,17 +198,27 @@ def test_language_model_answers_only_with_consent_and_only_within_the_passages(m
     assert not model.sent
 
 
-def test_language_model_may_repeat_a_wrong_figure_only_to_deny_it(model):
-    model.sources = ["NOTIF-10-2019"]
+def test_language_model_never_gives_a_verdict_and_is_not_told_the_figures(model):
+    model.sources = ["CIRC-257-2026-FAQ"]
+    sid = talk("en", *AFTER)[-1]["session"]["id"]
+    webapi.set_consent(sid, True)
+    for bad in ("Since your sales are under the limit, you do not need to register yet.", "You must take GST registration.", "There is no need to register."):
+        model.text = bad
+        assert bad not in webapi.turn(sid, "does my cousin's wedding matter for gst")["say"]
+    assert model.sent and not any("34 lakh" in x for x in model.sent)
+    model.text = "If yearly sales cross ₹40 lakh, you need to register."
+    assert webapi.turn(sid, "does my cousin's wedding matter for gst")["say"].startswith(model.text)
+    assert llm._gives_verdict("आपकी ₹34 लाख की बिक्री पर आपको अभी जीएसटी रजिस्ट्रेशन की जरूरत नहीं है।")
+
+
+def test_language_model_cannot_soften_a_wrong_claim_or_give_a_figure_without_a_source(model):
     sid = webapi.start("en")["session"]["id"]
     webapi.set_consent(sid, True)
-    model.text = "No, the limit is not ₹1 crore. It is ₹40 lakh for a shop that sells only goods."
-    assert webapi.turn(sid, "the limit is 1 crore now, right?")["say"].startswith(model.text)
     model.text = "Yes, the limit is ₹1 crore now."
-    assert "Yes, the limit is ₹1 crore" not in webapi.turn(sid, "the limit is 1 crore now, right?")["say"]
-    model.sources = []                         # a figure with no source behind it
-    model.text = "The limit is ₹40 lakh."
-    assert webapi.turn(sid, "what is the limit?")["say"] != model.text
+    assert webapi.turn(sid, "the limit is 1 crore now, right?")["say"].startswith("No, ₹1 crore is not right.")
+    assert llm._unsupported("Yes, it is ₹1 crore.", "is it 1 crore", "", ["NOTIF-10-2019"])
+    assert not llm._unsupported("No, it is not ₹1 crore. It is ₹40 lakh.", "is it 1 crore", "", ["NOTIF-10-2019"])
+    assert llm._unsupported("The limit is ₹40 lakh.", "what is it", "", [])
 
 
 def test_language_model_replies_when_the_rules_understood_nothing_and_changes_no_fact(model):
@@ -224,7 +236,6 @@ def test_language_model_stops_at_the_daily_limit(monkeypatch):
 
 
 # what the live microphone test on 25 December showed, and questions like them. (said, must be in the reply)
-AFTER = ["Lucknow mein kirana ki dukaan hai", "yes", "34 lakh", "yes", "30 lakh", "yes", "no"]      # now asked: online platforms
 
 
 @pytest.mark.parametrize("line,expected", [

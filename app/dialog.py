@@ -415,14 +415,13 @@ def _hold(s: Session, h: Heard, facts: dict, meta: dict) -> None:
 SURE_SEARCH = 6.0      # below this the search has found a page that only shares a few words with the question
 
 
-def _ask_llm(s: Session, text: str) -> tuple[str | None, list[str], dict]:
-    """The language model's words for a free question, if this server has one and the person agreed. It decides nothing."""
+def _ask_llm(s: Session, text: str, checked: str = "", ids: list[str] | None = None) -> tuple[str | None, list[str], dict]:
+    """The language model's words for a free question, if this server has one and the person agreed. It decides nothing,
+    and it is not told the shop's figures, so it cannot be tempted to."""
     if not (llm.enabled() and s.consent.get("cloud_llm")):
         return None, [], {}
-    facts = "; ".join(R.fact_line(k, v, "en", s.facts.bounds.get(k)) for k, v in s.facts.to_dict().items()
-                      if v not in (None, [], {}) and k in R.SLOT_NAME)
-    earlier = [f"{'person' if t['who'] == 'user' else 'app'}: {t['text'][:300]}" for t in s.transcript[:-1][-4:]]
-    return llm.answer(_redact(text), s.lang, facts, earlier, _question(s))
+    earlier = [f"{'person' if t['who'] == 'user' else 'app'}: {t['text'][:300]}" for t in s.transcript[:-1][-2:]]
+    return llm.answer(_redact(text), s.lang, earlier, _question(s), checked, ids)
 
 
 def _answer(s: Session, text: str, say: list[str], cites: list[str], topic: dict | None = None) -> dict:
@@ -432,13 +431,18 @@ def _answer(s: Session, text: str, say: list[str], cites: list[str], topic: dict
         topic = None                                # a long sentence that only mentions GST is not "what is GST?"
     hits = [h for h in retrieval.search(text, k=3) if h["score"] >= SURE_SEARCH]
     ids = topic["sources"] if topic else [h["id"] for h in hits[:1]]
-    got, used, meta = _ask_llm(s, text)
-    if got:
-        say.append(got)
-        cites += used
-        return meta
+    # A written, checked answer always comes first. The model may fit its words to the question, except where wording matters
+    # most (false bills, bribes, scams) or a wrong figure has to be denied. It answers alone only when nothing written fits.
+    wrong = faq.wrong_claim(topic, text, hear(text).numbers) if topic else None
+    if topic is None or not (topic.get("statement") or wrong or topic["id"] in ("rates", "beyond", "other_law")):
+        got, used, meta = _ask_llm(s, text, faq.answer(topic, s.lang, text) if topic and topic["strong"] else "", ids if topic and topic["strong"] else None)
+        if got:
+            say.append(got)
+            cites += used
+            return meta
+    else:
+        meta = {}
     if topic:
-        wrong = faq.wrong_claim(topic, text, hear(text).numbers)
         if wrong:
             say.append(R.say("not_so", s.lang, what=wrong if isinstance(wrong, str) else R.money(wrong, s.lang)))
         say.append(faq.answer(topic, s.lang, text))
