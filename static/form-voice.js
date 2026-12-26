@@ -1,5 +1,5 @@
 // Turns one spoken answer into the value of one form field. Pure functions, so they can be tested without a microphone.
-import { PIN } from "./form-checks.js";
+import { PIN, talk } from "./form-checks.js";
 
 const tidy = (x) => x.normalize("NFC").replace(/[।.,!?;:]+(?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
 const words = (x) => tidy(x).toLowerCase().split(" ").filter(Boolean);
@@ -56,7 +56,8 @@ const EN = Object.fromEntries("zero one two three four five six seven eight nine
 const HI = Object.fromEntries(("शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास "
   + "इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे").split(" ").map((x, i) => [x.normalize("NFC"), i]));
 Object.assign(HI, { "पांच": 5, "छः": 6, "छे": 6, "पहली": 1, "ज़ीरो": 0, "जीरो": 0 });
-const unit = (w) => (/^\d+(st|nd|rd|th)?$/.test(w) ? parseInt(w, 10) : w in EN ? EN[w] : w in HI ? HI[w] : null);
+const RO = {}; "shunya ek do teen char paanch chhe saat aath nau das gyarah barah terah chaudah pandrah solah satrah atharah unnis bees ikkis bais teis chaubis pachchis chhabbis sattais atthais untis tees ikattis".split(" ").forEach((x, i) => { RO[x] = i; }); Object.assign(RO, { chaar: 4, panch: 5, che: 6, chah: 6, chhah: 6, sat: 7, aat: 8, no: null, zeero: 0, jero: 0 });
+const unit = (w) => (/^\d+(st|nd|rd|th)?$/.test(w) ? parseInt(w, 10) : w in EN ? EN[w] : w in HI ? HI[w] : w in RO ? RO[w] : null);
 const western = (x) => x.replace(/[०-९]/g, (c) => "०१२३४५६७८९".indexOf(c));
 
 /** "98765 43210", "nine eight double seven": digits said one by one or in groups. */
@@ -124,14 +125,15 @@ export function spelled(x, before = "") {
   const v = letters(x); if (!v) return null; const w = before.split(" ").filter(Boolean), at = w.map((o) => far(sound(v), sound(o))), least = Math.min(...at);
   if (w.length > 1 && least <= Math.max(1, Math.floor(v.length / 3))) { w[at.indexOf(least)] = title(v); return w.join(" "); } return title(v);
 }
-export const text = (x) => (noise(x) || chatter(x) ? "" : title(latin(plain(x))));
-export const name = (x) => (noise(x) || chatter(x) ? "" : title(letters(x) || latin(plain(x)).toLowerCase().replace(/[^a-z .']/g, " ").replace(/\s+/g, " ").trim()));
+export const text = (x) => (noise(x) || chatter(x) || talk(plain(x)) ? "" : title(latin(plain(x))));
+export const name = (x) => (noise(x) || chatter(x) || talk(plain(x)) ? "" : title(letters(x) || latin(plain(x)).toLowerCase().replace(/[^a-z .']/g, " ").replace(/\s+/g, " ").trim()));
 /** A full name goes into the form's three boxes. */
 export function fullName(x) { const p = name(x).split(" ").filter(Boolean); return p.length ? { first: p[0], middle: p.slice(1, -1).join(" "), last: p.length > 1 ? p.at(-1) : "" } : null; }
 export function email(x) {
   let v = latin(tidy(western(x).normalize("NFC").replace(/एट द रेट|ऐट द रेट|एट|ऐट/g, "@").replace(/डॉट/g, ".").replace(/जीमेल/g, "gmail").replace(/कॉम/g, "com"))).toLowerCase();
-  v = v.replace(/^(my |mera )?(email|e-mail|e mail|mail)( id| address)? (is |hai )?/, "").replace(/\bat the rate( of)?\b|\bat\b/g, "@").replace(/\b(dot|point|period)\b/g, ".").replace(/\b(underscore|under score)\b/g, "_").replace(/\b(dash|hyphen|minus)\b/g, "-").replace(/\bg mail\b/g, "gmail");
-  v = v.split(" ").map((w) => (w in EN ? EN[w] : w)).join("").replace(/(hai|है)$/, "");
+  v = v.replace(/^(my |mera )?(email|e-mail|e mail|mail)( id| address)? (is |hai )?/, "").replace(/\b(at|add|ate|and) (the )?(rate|red|right|great|rated|raat|reate)( of)?( the)?\b|\bat\b/g, "@").replace(/\b(dot|point|period)\b/g, ".").replace(/\b(underscore|under score)\b/g, "_").replace(/\b(dash|hyphen|minus)\b/g, "-").replace(/\bg mail\b/g, "gmail");
+  v = v.split(" ").map((w) => (w in EN ? EN[w] : w)).join("").replace(/@+/g, "@").replace(/^(and|my|is)?(?=[a-z0-9])/, "");
+  v = v.replace(/@(?:the|a)?(?:red|rate)?(?=(gmail|yahoo|outlook|hotmail|rediffmail)\b)/, "@").replace(/(\.(?:co\.in|com|in|org|net))(?=[a-z]).*$/, "$1").replace(/@(gmail|yahoo|outlook|hotmail|rediffmail)$/, "@$1.com").replace(/(hai|है)$/, "");
   return v.includes("@") ? v : v.replace(/(gmail|yahoo|outlook|hotmail|rediffmail)(\.com|\.in|\.co\.in)?$/, (_, h, t) => `@${h}${t || ".com"}`);
 }
 /** "biscuits, soap and tea": up to five items. */
@@ -148,6 +150,14 @@ function apart(a, b) {
   return b.length > 4 && a.startsWith(b) && a.length - b.length < 4 ? Math.min(row.at(-1), 0.8) : row.at(-1);
 }
 const HEARD = { "Bihar": "bear|beer|be her|b heart|be heart|the heart|behind|be hurt|vihar|bahar", "Uttar Pradesh": "up|u p|you pee|you p|यूपी", "Madhya Pradesh": "mp|m p|em pee|empty|एमपी", "Goa": "go a|gova", "Assam": "awesome|assume", "Haryana": "ariana", "Odisha": "orissa|odyssey", "Delhi": "daily|deli|dilli|dehli|telly", "West Bengal": "bengal|bangla", "Kerala": "carol a", "Punjab": "pun job" };
+/** "up" is a State and also a common noise word, so it is asked about. */
+export const shaky = (x) => /\bup\b/i.test(x) || !Object.keys(PIN).some((s) => tidy(x).toLowerCase().includes(s.toLowerCase()));
+/** The district of a State that sounds closest to what was said, from the list of all districts, or null. */
+export function district(x, names) {
+  const said = sound(plain(x).replace(/\b(district|zila|jila)\b|ज़िला|जिला/gi, "")); if (said.length < 3 || !names.length) return null;
+  const rank = names.map((n) => [Math.min(...[n, n.replace(/\s*\(.*/, ""), ...(n.match(/\((.*)\)/) || []).slice(1)].map((y) => { const k = sound(y); return apart(said, k) / Math.max(2, k.replace(/[aiu]/g, "").length); })), n]).sort((a, b) => a[0] - b[0]);
+  return rank[0][0] === 0 || (rank[0][0] <= 0.3 && (rank.length < 2 || rank[1][0] - rank[0][0] >= 0.1)) ? rank[0][1] : null;
+}
 /** The State that sounds closest, or null: "Behar", "bihaar" and "बिहार" are all Bihar. */
 export function state(x) {
   const part = plain(x).toLowerCase().replace(/^((no|not|don'?t|i|am|from|it|is|in|the|my|shop|nahi|नहीं|मेरी|दुकान) )+/i, "").replace(/( (state|rajya|in|mein|me|hai)| राज्य| में| है)+$/gi, "").trim();

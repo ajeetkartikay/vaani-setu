@@ -101,12 +101,21 @@ No keys needed: browser speech both ways, rules and retrieval on the server. Opt
 | `POST /api/session` `{lang}` | start; returns the greeting |
 | `POST /api/turn` `{session, text}` | one utterance → reply, citations, session state, timings |
 | `GET /api/pack/{id}` · `.md` · `.pdf` | decision pack or escalation note |
-| `POST /api/stt`, `POST /api/tts` | Sarvam speech when `SARVAM_API_KEY` is set |
+| `POST /api/stt`, `POST /api/tts` | Sarvam speech when a Sarvam key is set (see below) |
 | `GET /api/sources`, `GET /api/search?q=` | the official-source knowledge base |
 
 ### Hosting the server build
 
 Any Docker host works. On Render, create a Web Service from this repository (`render.yaml` has the settings) and enter `LLM_API_KEY` as a secret environment variable there; never put a key in this repository. `LLM_DAILY_CALLS` limits what a public page can spend. Conversations live in memory, so run one instance. On Render's free plan a service is stopped after 15 quiet minutes, and the next visitor can meet a 502 page while it starts; the server therefore visits its own `/api/health` every ten minutes (`KEEP_AWAKE=off` turns this off). That uses about 744 of the 750 free hours a month, so it suits a workspace with one free service.
+
+### Speech to text
+
+| Where | First choice | If it fails | Always possible |
+|---|---|---|---|
+| Server build with a Sarvam key | Sarvam `saaras:v4`, through `POST /api/stt` | the browser's own recognition (Google, in Chrome) for ten minutes | tap or type |
+| Public demo, or no key | the browser's own recognition | the other language, then the question in other words | tap or type |
+
+The key is `SARVAM_API_KEY`, or `LLM_API_KEY` when `LLM_BASE_URL` is Sarvam's. `SARVAM_STT=off` turns it off and `STT_DAILY_CALLS` (1500) limits what a public page can spend. The page says where the sound goes before the first use. The server passes a recording on and does not store or log it. `static/ear.js` records one answer, `static/form-checks.js` refuses values that cannot be right, and the PIN code fills in the State and district (`static/pins.js`, made by `scripts/build_pins.py` from an MIT-licensed list of India Post codes).
 
 ## The public demo
 

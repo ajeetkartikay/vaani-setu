@@ -1,7 +1,7 @@
 // Lets the installed app open without a connection. Only this site's own files are kept; nothing a person says is stored.
 const CACHE = "vaani-setu-__BUILD__";
 const V = "?v=__BUILD__";
-const SHELL = ["./", "app.css" + V, "app.js" + V, "art.js" + V, "form.js" + V, "form-checks.js" + V, "form-voice.js" + V, "form-talk.js" + V, "engine-worker.js" + V, "engine.zip" + V, "icon.svg", "manifest.webmanifest" + V,
+const SHELL = ["./", "app.css" + V, "app.js" + V, "art.js" + V, "form.js" + V, "form-checks.js" + V, "form-voice.js" + V, "ear.js" + V, "pins.js" + V, "pins-find.js" + V, "form-talk.js" + V, "engine-worker.js" + V, "engine.zip" + V, "icon.svg", "manifest.webmanifest" + V,
   "pyodide/pyodide.mjs", "pyodide/pyodide.asm.mjs", "pyodide/pyodide.asm.wasm", "pyodide/python_stdlib.zip", "pyodide/pyodide-lock.json"];
 
 addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((f) => new Request(f, { cache: "reload" })))).then(() => skipWaiting())); });

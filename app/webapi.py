@@ -156,10 +156,13 @@ def demos() -> list[dict]:
         return json.load(fh)["demos"]
 
 
+EAR = lambda: False          # noqa: E731  app.main says whether this server can pass speech on to Sarvam
+
+
 def about() -> dict:
     book = rulebook()
     return {"rules": len(book["rules"]), "ruleset": book["version"], "effective_from": book["effective_from"],
-            "sources_as_of": retrieval.corpus()["_as_of"], "languages": list(dialog.LANGS), "demos": demos(), "llm": llm.enabled()}
+            "sources_as_of": retrieval.corpus()["_as_of"], "languages": list(dialog.LANGS), "demos": demos(), "llm": llm.enabled(), "ear": EAR()}
 
 
 def _finish(r: dict, says: dict) -> dict:

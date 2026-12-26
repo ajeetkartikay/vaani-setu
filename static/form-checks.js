@@ -15,9 +15,13 @@ export const name = (v) => (/^[A-Za-z][A-Za-z .']*$/.test(v) ? null : bad("Write
 export const english = (v) => (/[^\x20-\x7e]/.test(v) ? warn("The real form is filled in English. Please write this in English letters.", "असली फ़ॉर्म अंग्रेज़ी में भरा जाता है। इसे अंग्रेज़ी अक्षरों में लिखिए।") : null);
 
 export const mobile = (v) => (/^[6-9]\d{9}$/.test(v) && !/^(\d)\1{9}$/.test(v) ? null : bad("An Indian mobile number has 10 digits and starts with 6, 7, 8 or 9.", "मोबाइल नंबर में 10 अंक होते हैं और वह 6, 7, 8 या 9 से शुरू होता है।"));
+/** Endings that Indian email addresses use. Anything else is nearly always a mishearing ("gmail.comcanplease"). */
+const ENDS = /\.(com|in|org|net|edu|gov|info|biz|co|io|me|ai|app|dev|shop|store|online|live|uk|us|ae)$/;
 export function email(v) {
   if (!/^[^\s@,;]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(v)) return bad("This email address is not complete. Example: name@gmail.com", "यह ईमेल पता पूरा नहीं है। जैसे: name@gmail.com");
   const host = v.split("@")[1];
+  if (!ENDS.test(v) || v.split("@")[0].length > 40) return bad("This email address does not look right. It should end like gmail.com. Example: name@gmail.com", "यह ईमेल पता सही नहीं लगता। अंत gmail.com जैसा होना चाहिए। जैसे: name@gmail.com");
+  if (/gmail|yahoo|outlook|hotmail|rediff/.test(host) && !/^(gmail\.com|yahoo\.(com|co\.in|in)|outlook\.(com|in)|hotmail\.com|rediffmail\.com|rediff\.com)$/.test(host)) return bad(`"${host}" is not an email service I know. Is it gmail.com?`, `"${host}" ईमेल सेवा नहीं लगती। क्या यह gmail.com है?`);
   return /^(gmial|gamil|gmal|gmai|gnail|gmail)\./.test(host) && host !== "gmail.com" ? warn(`Did you mean gmail.com instead of ${host}?`, `${host} की जगह gmail.com तो नहीं?`) : null;
 }
 
@@ -51,7 +55,16 @@ export const PIN = {
   "Andaman and Nicobar Islands": "74", "Odisha": "75 76 77", "Assam": "78", "Arunachal Pradesh": "79", "Nagaland": "79", "Manipur": "79", "Mizoram": "79", "Tripura": "79", "Meghalaya": "79", "Bihar": "80 81 82 84 85", "Jharkhand": "81 82 83",
 };
 export function pin(v, state) {
-  if (!/^[1-9]\d{5}$/.test(v)) return bad("A PIN code has 6 digits.", "PIN कोड में 6 अंक होते हैं।");
+  if (!/^[1-9]\d{5}$/.test(v) || v.endsWith("000")) return bad("This is not a PIN code. A PIN code has 6 digits, like 800020.", "यह PIN कोड नहीं है। PIN कोड में 6 अंक होते हैं, जैसे 800020।");
   return PIN[state] && !PIN[state].split(" ").includes(v.slice(0, 2)) ? warn(`PIN codes in ${state} don't usually start with ${v.slice(0, 2)}. Check the PIN code and the State.`, `${v.slice(0, 2)} से शुरू होने वाले PIN कोड आम तौर पर इस राज्य के नहीं होते। PIN कोड और राज्य फिर देखिए।`) : null;
 }
-export const hsn = (v) => (/^(\d{2}|\d{4}|\d{6}|\d{8})$/.test(v) ? null : bad("An HSN code has 2, 4, 6 or 8 digits. Leave it empty if you don't know it.", "HSN कोड में 2, 4, 6 या 8 अंक होते हैं। पता न हो तो खाली छोड़िए।"));
+const COMMON = new Set("now then here there they them he she it start started stop can please this that these what why how yes no not done wait listen hello have has had do does did will would was were been you your me my tell say said speak write again come go going get got want know just very so and or the is are of to on ok okay nothing none skip next abhi ab kya nahi haan yahan wahan bolo likho".split(" "));
+/** Everyday talk that slipped into a field: "Now", "2023 they start". */
+export const talk = (v) => { const w = v.toLowerCase().match(/[a-z]+/g) || []; return w.length > 0 && w.every((x) => COMMON.has(x)); };
+/** A name of a place or a shop: it has letters, and it is not everyday talk. */
+export const words = (v) => (!/[A-Za-z\u0900-\u097f]{2}/.test(v) ? bad("This needs a name, not only a number.", "यहाँ नाम चाहिए, सिर्फ़ अंक नहीं।") : talk(v) ? bad("This does not look like a name. Please say or type it again.", "यह नाम नहीं लगता। फिर से बोलिए या लिखिए।") : english(v));
+export const town = (v) => words(v) || (Object.keys(PIN).some((s) => s.toLowerCase() === v.toLowerCase()) && !/^(delhi|chandigarh|goa|puducherry)$/i.test(v) ? warn("This is the name of a State. Write the town, village or area here.", "यह राज्य का नाम है। यहाँ शहर, गाँव या मोहल्ला लिखिए।") : null);
+/** What the first two digits of an HSN code stand for (chapters of the Customs Tariff), so that a wrong code shows. */
+const CHAPTER = "live animals|meat|fish|dairy, eggs, honey|other animal products|plants and flowers|vegetables|fruit and nuts|coffee, tea, spices|cereals|flour and starch|oil seeds|gums and resins|plaiting materials|oils and fats|meat and fish preparations|sugar and sweets|cocoa and chocolate|biscuits, noodles, bakery|preserved fruit and vegetables|sauces and other foods|drinks|animal feed|tobacco|salt, stone, cement|ores|fuels|chemicals|chemicals|medicines|fertilisers|paints and dyes|perfume and cosmetics|soap and washing products|glues|matches and fireworks|photographic goods|other chemical products|plastics|rubber|hides and leather|leather goods and bags|furs|wood|cork|basketware|wood pulp|paper|books and printed goods|silk|wool|cotton|other plant fibres|synthetic threads|synthetic fibres|ropes and wadding|carpets|special fabrics|coated fabrics|knitted fabrics|knitted clothes|other clothes|bed linen and made-up textiles|shoes|hats|umbrellas|feathers and artificial flowers|stone and cement articles|ceramics|glass|jewellery|iron and steel|iron and steel articles|copper|nickel|aluminium||lead|zinc|tin|other metals|tools and cutlery|metal fittings and locks|machinery|electrical goods and phones|railway goods|vehicles|aircraft|ships|optical and medical instruments|clocks and watches|musical instruments|arms|furniture and lamps|toys and sports goods|pens and other articles|art and antiques".split("|");
+export const chapter = (v) => CHAPTER[Number(v.slice(0, 2)) - 1] || "";
+export const hsn = (v) => (/^(\d{2}|\d{4}|\d{6}|\d{8})$/.test(v) ? (chapter(v) ? null : bad("There is no HSN chapter with these first two digits.", "इन पहले दो अंकों वाला कोई HSN अध्याय नहीं है।")) : bad("An HSN code has 2, 4, 6 or 8 digits. Leave it empty if you don't know it.", "HSN कोड में 2, 4, 6 या 8 अंक होते हैं। पता न हो तो खाली छोड़िए।"));

@@ -1,5 +1,6 @@
 // Vaani Setu screens. All wording about the law comes from the engine; this file only draws it.
 import { munim, shop, VERDICT, CASE, DOC, papersArt, bridge } from "./art.js";
+import { ear } from "./ear.js";
 import { draftForm } from "./form.js";
 import { noise, unfinished, yesNo } from "./form-voice.js";
 
@@ -30,8 +31,11 @@ const T = {
   formEmpty: ["This fills in as you talk.", "बातचीत के साथ यह भरता जाएगा।"], print: ["Print or save as PDF", "प्रिंट या PDF"], share: ["Share with a CA", "CA को भेजिए"], copied: ["Copied. Paste it into any message.", "कॉपी हो गया। किसी भी मैसेज में पेस्ट कीजिए।"],
   fillNow: ["Fill my form", "मेरा फ़ॉर्म भरें"], seeForm: ["See my form", "मेरा फ़ॉर्म देखें"], shareLess: ["Sharing leaves out your personal details. Printing includes them.", "भेजने पर आपकी निजी जानकारी नहीं जाती। प्रिंट में वह होती है।"],
   open: ["Open the source page", "मूल पन्ना खोलिए"], ok: ["Continue", "आगे बढ़ें"], useType: ["Type instead", "लिखकर पूछें"], micHead: ["Before you speak", "बोलने से पहले"],
+  micSarvam: ["Your voice goes through our server to Sarvam AI, an Indian speech service, which turns it into words. We don't keep the recording. If Sarvam is not available, your browser's own service does it (Google, in Chrome). Never say an OTP, password or ID number. If you'd rather not send sound, type.", "आपकी आवाज़ हमारे सर्वर से होकर भारतीय कंपनी Sarvam AI को जाती है, जो उसे शब्दों में बदलती है। हम रिकॉर्डिंग नहीं रखते। Sarvam न चले तो आपके ब्राउज़र की सेवा (Chrome में Google) यह काम करती है। OTP, पासवर्ड या कोई पहचान नंबर कभी मत बोलिए। आवाज़ नहीं भेजनी तो लिखिए।"],
+  formMicSarvam: ["To fill the form by voice, the sound of your answers (name, phone number, address) goes through our server to Sarvam AI, an Indian speech service. We don't keep the recording. If Sarvam is not available, your browser's own service does it (Google, in Chrome). The answers may be read back with your browser's voice.", "बोलकर फ़ॉर्म भरने के लिए आपके जवाबों की आवाज़ (नाम, फ़ोन नंबर, पता) हमारे सर्वर से होकर भारतीय कंपनी Sarvam AI को जाती है। हम रिकॉर्डिंग नहीं रखते। Sarvam न चले तो आपके ब्राउज़र की सेवा (Chrome में Google) यह काम करती है। जवाब आपके ब्राउज़र की आवाज़ में पढ़कर सुनाए जा सकते हैं।"],
+  backupEar: ["Switched to your browser's speech service for now.", "अभी के लिए आपके ब्राउज़र की आवाज़ सेवा चल रही है।"], own: ["Check my own shop", "मेरी दुकान की जाँच करें"],
   formMicNote: ["To fill the form by voice, Chrome sends the sound of your answers (name, phone number, address) to Google, which turns it into words. It may also use Google's voice to read them back. Nothing goes to our server or to an AI model.", "बोलकर फ़ॉर्म भरने के लिए Chrome आपके जवाबों की आवाज़ (नाम, फ़ोन नंबर, पता) Google को भेजता है, जो उसे शब्दों में बदलता है। पढ़कर सुनाने में भी Google की आवाज़ लग सकती है। हमारे सर्वर या किसी AI मॉडल को कुछ नहीं जाता।"],
-  formMicHands: ["Never say your PAN, Aadhaar, OTP, password or bank account. I won't ask for them. To keep any detail off Google, type it instead.", "PAN, आधार, OTP, पासवर्ड या बैंक खाता कभी मत बोलिए। मैं ये पूछूँगा भी नहीं। जो जानकारी Google को नहीं देनी, उसे लिखिए।"],
+  formMicHands: ["Never say your PAN, Aadhaar, OTP, password or bank account. I won't ask for them. To keep any detail private, type it instead.", "PAN, आधार, OTP, पासवर्ड या बैंक खाता कभी मत बोलिए। मैं ये पूछूँगा भी नहीं। जो जानकारी आवाज़ से नहीं भेजनी, उसे लिखिए।"],
   micNote: ["Your browser turns speech into text, and Chrome sends the sound to Google to do it. Never say an OTP, password or ID number. If you'd rather not send sound, type.", "आवाज़ को शब्दों में आपका ब्राउज़र बदलता है, और Chrome इसके लिए आवाज़ Google को भेजता है। OTP, पासवर्ड या कोई ID नंबर मत बोलिए। आवाज़ नहीं भेजनी तो लिखकर पूछिए।"], micHands: ["After each reply I start listening again by myself. Tap the mic any time to pause.", "हर जवाब के बाद मैं खुद फिर सुनने लगता हूँ। रोकना हो तो कभी भी माइक दबाइए।"],
   askNote: ["The note for a CA is ready, with the exact question to ask.", "CA के लिए नोट तैयार है, उसमें पूछने का सही सवाल लिखा है।"], noForm: ["No form is needed now.", "अभी किसी फ़ॉर्म की ज़रूरत नहीं।"], formLang: ["", "असली फ़ॉर्म अंग्रेज़ी में होता है, इसलिए यह नमूना भी अंग्रेज़ी में है।"], noteLang: ["", "यह नोट CA के पढ़ने के लिए अंग्रेज़ी में है।"],
   summary: ["This is a short summary, not the full legal text.", "यह छोटा सार है, पूरा कानूनी पाठ नहीं।"], checkedOn: ["Checked on", "जाँच की तारीख़:"], unchecked: ["Not yet compared line by line with the official text.", "सरकारी पाठ से पंक्ति-दर-पंक्ति मिलान बाकी है।"], copy: ["Open the copy we read", "जो कॉपी हमने पढ़ी, वह खोलिए"],
@@ -262,8 +266,8 @@ async function drawForm(s) {
   else box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formEmpty")), art(papersArt()));
 }
 /** The person's own details live in form.js, in this tab only. The engine never sees them. */
-const fill = draftForm({ el, icon, lang: () => ui, say: (x) => { if (voiced()) speak(x); }, canHear: () => !!SR, agreed: () => micAgreed("form"), stop: () => { cut(); quiet(); }, example: () => !!last && last.session.id === exampleSid,
-  tell: async (x) => { if (voiced()) { if (!await speak(x, true)) return false; await wait(280); } else await wait(700); return true; }, listen: hearOnce, hushed: () => { hands = false; cut(); quiet(); handsLine(); },
+const fill = draftForm({ el, icon, lang: () => ui, say: (x) => { if (voiced()) speak(x); }, canHear: () => canHear(), own: () => ownShop(), agreed: () => micAgreed("form"), stop: () => { cut(); quiet(); }, example: () => !!last && last.session.id === exampleSid,
+  tell: async (x) => { if (voiced()) { if (!await speak(x, true)) return false; await wait(better() ? 100 : 280); } else await wait(700); return true; }, listen: hearOnce, hushed: () => { hands = false; cut(); quiet(); sarvam.close(); handsLine(); },
   stateName: (lang) => { const s = last.session.facts.state; return (lang || ui) === "hi" ? both(last.session.fact_rows.find((r) => r.fact === "state") || {}, "value") || s : s.replace(/\b(?!and\b)[a-z]/g, (x) => x.toUpperCase()); },
   changed: (show) => { if (!last) return; drawForm(last.session); drawQuick(last.session); if (show) { if (tab !== "form") openTab("form"); else $("#p-form").scrollTop = 0; } } });
 async function share(btn, sid) {
@@ -277,6 +281,8 @@ async function share(btn, sid) {
 const canFill = (s) => !play && !Object.keys(s.pending).length && !s.choices.length && s.premises && s.phase === "done" && s.decision && s.decision.status === "REQUIRED";
 const FILL = /\b(fill|bhar\w*|start)\b.*\bform\b|\bform\b.*\b(fill|bhar\w*|start)\b|फ़?़?ॉ?र्म.*भर/i;
 async function openForm(aloud) { await drawForm(last.session); openTab("form"); if (!fill.filled()) fill.open(aloud); }
+/** Leaves the example and starts a conversation about the person's own shop. */
+async function ownShop() { fill.close(); const aloud = hands; if (!await begin(ui)) return; hands = aloud; await askCloud(); reply(last.say); }
 /** Buttons for the answers that fit the question. The engine says which ones: Yes and No only come with a yes/no question. */
 function drawQuick(s) {
   const pending = Object.keys(s.pending).length, settled = !play && !pending && !s.rechecking && s.phase === "done" && s.decision && s.decision.status === "AMBIGUOUS";
@@ -288,7 +294,7 @@ function drawQuick(s) {
   if (!play && s.misses > 1) typing = true;          // two misses in a row: the text box is there without asking for it
   const list = play || settled ? [] : s.choices, yn = list.some((c) => c.kind === "yes");
   $("#quick").classList.toggle("many", list.length > 4); $("#quick").classList.toggle("chips", list.length > 0 && !yn); $("#quick").scrollLeft = 0;
-  $("#quick").replaceChildren(...(canFill(s) ? [el("button", { class: "note", id: "fillNow", onclick: () => openForm(hands) }, t(fill.filled() ? "seeForm" : "fillNow"))] : []), ...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
+  $("#quick").replaceChildren(...(!play && last && last.session.id === exampleSid ? [el("button", { class: "note", id: "ownNow", onclick: ownShop }, t("own"))] : []), ...(canFill(s) ? [el("button", { class: "note", id: "fillNow", onclick: () => openForm(hands) }, t(fill.filled() ? "seeForm" : "fillNow"))] : []), ...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
     ...(yn ? [el("button", { class: "keys", id: "keys", "aria-label": t("useType"), "aria-expanded": String(typing), onclick: () => { if (typing) { typing = false; drawQuick(last.session); } else showType(); } }, icon("keys"))] : []));
   $("#typebar").hidden = !!play || !(typing || !yn);
 }
@@ -390,7 +396,7 @@ async function send(text, source = "typed", confidence = null, shown = null, cap
   quiet(); cut(); typing = false; if (tab !== "talk" && !wide.matches && !play) openTab("talk"); $("#quick").replaceChildren(); const mine = bubble("me", shown || text, null, caption); mood("thinking"); if (!sized) chatSize(LOW);
   $("#chat").lastElementChild.append(dots());
   try {
-    const [r] = await Promise.all([engine.call("turn", { sid: was.id, text, source, confidence, others }), wait(play && play.fast ? 0 : 520)]); if (me !== run) return;
+    const [r] = await Promise.all([engine.call("turn", { sid: was.id, text, source, confidence, others }), wait(play ? (play.fast ? 0 : 520) : source === "voice" ? 0 : 250)]); if (me !== run) return;
     const s = r.session, now = s.decision && s.decision.status, moved = flipped(s);
     if (r.text !== text) mine.reword(r.text); draw(r); bubble("bot", r.say_by, r.citations); reply(r.say);
     if (now && now !== "INCOMPLETE" && (now !== status || (moved && moved.t !== seen && moved.status_from !== moved.status_to)) && !(play && play.fast)) { await wait(350); if (me === run) showReveal(s); }
@@ -413,7 +419,7 @@ async function speak(text, personal) {
   talking = true; mood("speaking");
   for (const part of parts) {
     await new Promise((done) => {
-      const u = speak.now = new SpeechSynthesisUtterance(part); u.lang = hi ? "hi-IN" : "en-IN"; if (voice) u.voice = voice; u.rate = 1;
+      const u = speak.now = new SpeechSynthesisUtterance(part); u.lang = hi ? "hi-IN" : "en-IN"; if (voice) u.voice = voice; u.rate = 1.08;
       let guard = setTimeout(done, 3000);        // some browsers never say that they failed to start
       u.onstart = () => { clearTimeout(guard); guard = setTimeout(done, 4000 + part.length * 160); };
       u.onend = u.onerror = () => { clearTimeout(guard); done(); }; speak.cut = u.onend; speechSynthesis.speak(u);
@@ -441,7 +447,7 @@ async function reply(text) {
   await wait(280); if (me === run && turn === reply.turn) again();      // let the last word leave the speaker first
 }
 function again() { if (hands && !rec && !talking && !play && last && !document.hidden && !$("#sheet").open && !$("#reveal").open) hear(); else handsLine(); }
-function pauseHands(why) { hands = false; silent = 0; cut(); handsLine(); if (why) live(t(why)); }
+function pauseHands(why) { hands = false; sarvam.close(); silent = 0; cut(); handsLine(); if (why) live(t(why)); }
 
 // ------------------------------------------------------------------ microphone (the browser's own speech recognition)
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null, toast = 0;
@@ -453,16 +459,16 @@ function cut() { if (!rec) return; const r = rec; r.onresult = r.onerror = r.one
 async function listen() {
   if (rec) { if (rec.said) rec.stop(); else pauseHands("paused"); return; }
   if (!last) return; if (tab !== "talk" && !wide.matches) openTab("talk");
-  if (!SR) { live(t("noMic")); showType(); return; }
+  if (!canHear()) { live(t("noMic")); showType(); return; }
   if (!await micAgreed()) return;
   hands = true; silent = 0; quiet(); live(""); hear();
 }
 /** Where the sound goes, shown once before the first use. */
 function micAgreed(kind) {
-  const key = kind === "form" ? "form-mic-ok" : "mic-ok"; if (store.get(key)) return true;
+  const far = !!(about && about.ear) && !browserEngine, key = (kind === "form" ? "form-mic-ok" : "mic-ok") + (far ? "-sarvam" : ""); if (store.get(key)) return true;
   return new Promise((pick) => {
     const sheet = $("#sheet"); let yes = false;
-    openSheet(el("h3", {}, t("micHead")), el("blockquote", {}, el("p", {}, t(kind ? "formMicNote" : "micNote")), el("p", {}, t(kind ? "formMicHands" : "micHands"))), el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => { yes = true; store.set(key, "1"); sheet.close(); } }, t("ok")), el("button", { class: "btn alt", onclick: () => { sheet.close(); if (!kind) showType(); } }, t("useType"))));
+    openSheet(el("h3", {}, t("micHead")), el("blockquote", {}, el("p", {}, t(far ? (kind ? "formMicSarvam" : "micSarvam") : kind ? "formMicNote" : "micNote")), el("p", {}, t(kind ? "formMicHands" : "micHands"))), el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => { yes = true; store.set(key, "1"); sheet.close(); } }, t("ok")), el("button", { class: "btn alt", onclick: () => { sheet.close(); if (!kind) showType(); } }, t("useType"))));
     sheet.addEventListener("close", () => pick(yes), { once: true });
   });
 }
@@ -471,16 +477,30 @@ const plain = (x) => x.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim(
 function chime() {
   if (!voiced()) return; try { const a = chime.ctx = chime.ctx || new AudioContext(), o = a.createOscillator(), g = a.createGain(), at = a.currentTime; if (a.state === "suspended") a.resume(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.08, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.12); o.connect(g).connect(a.destination); o.start(at); o.stop(at + 0.13); } catch { /* no sound output */ }
 }
-/** Listens until the person has finished, not until the first pause. Every piece the browser recognises is kept and joined.
+/** Which ear is in use: Sarvam through our own server where it is set up, otherwise the browser's recognition. If Sarvam fails, the browser takes over for ten minutes. */
+const sarvam = ear(); let backupUntil = 0;
+const better = () => !!(about && about.ear) && !browserEngine && Date.now() > backupUntil && !!navigator.mediaDevices && !!window.AudioWorkletNode;
+const canHear = () => better() || !!SR;
+/** One answer in words, from whichever ear works. `what` says what kind of answer it is, and words to expect. */
+async function listenFull(lang, words, patience, what = {}) {
+  if (!better()) { if (SR) return listenBrowser(lang, words, patience); return { problem: t("noMic"), code: "noMic" }; }
+  cut(); const mine = rec = { abort: () => sarvam.stop(), stop: () => {} }; mood("thinking");
+  const got = await sarvam.hear({ kind: what.kind || "chat", terms: what.terms, patience, ready: () => { hear.worked = true; mood("listening"); chime(); words(""); }, level: (x) => document.documentElement.style.setProperty("--voice", x.toFixed(2)), thinking: () => words("…") });
+  if (rec === mine) micOff(); if (got.text) words(got.text);
+  if (got.blocked) return { problem: t("micBlocked"), code: "micBlocked" };
+  if (got.failed) { backupUntil = Date.now() + 6e5; live(t("backupEar")); if (!SR) return { problem: t("netMic"), code: "netMic" }; return listenBrowser(lang, words, patience); }
+  return { text: got.text || "", others: [], sure: null };
+}
+/** The same with the browser's own recognition. Listens until the person has finished, not until the first pause. Every piece the browser recognises is kept and joined.
     `patience(words)` says how many milliseconds of quiet end the answer. Resolves with { text, others, sure } or { problem }. */
-function listenFull(lang, words, patience) {
+function listenBrowser(lang, words, patience) {
   cut(); return new Promise((done) => {
     let before = [], pieces = [], now = "", problem = null, quietFor = 0, timer = 0, over = false, tries = 0, mine = null;
     const text = (n = 0) => [...before, ...pieces].map((x) => x[n] || x[0]).concat(now).join(" ").replace(/\s+/g, " ").trim();
     const finish = () => { if (over) return; over = true; clearTimeout(timer); const all = [...before, ...pieces], said = text(), sure = all.map((x) => x.sure).filter(Boolean); if (rec === mine) { mine.onresult = mine.onerror = mine.onend = null; try { mine.abort(); } catch { /* already stopped */ } micOff(); }
       done(said ? { text: said, others: [1, 2, 3].map(text).filter((x, i, l) => x !== said && l.indexOf(x) === i), sure: sure.length ? Math.min(...sure) : null } : { problem: problem && t(problem), code: problem }); };
     const end = () => { try { mine.stop(); } catch { return finish(); } timer = setTimeout(finish, 1200); };          // stop() gives the last words a moment to arrive
-    const later = () => { clearTimeout(timer); quietFor = Date.now(); timer = setTimeout(end, patience(text())); };
+    const later = () => { clearTimeout(timer); quietFor = Date.now(); timer = setTimeout(end, Math.max(now ? 700 : 300, patience(text()) - (now ? 0 : 350))); };          // words marked final already had a pause after them
     const start = () => {
       mine = rec = new SR(); mine.lang = lang === "hi" ? "hi-IN" : "en-IN"; mine.interimResults = true; mine.continuous = true; mine.maxAlternatives = 4;
       mine.onresult = (e) => {
@@ -491,7 +511,7 @@ function listenFull(lang, words, patience) {
         }
         mine.said = text(); words(mine.said); if (mine.said) later();
       };
-      mine.onstart = () => { hear.worked = true; };
+      mine.onstart = () => { hear.worked = true; }; mine.onaudiostart = () => { if (!mine.rung && !tries) { mine.rung = true; chime(); } };          // the beep comes when the microphone is really open
       mine.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "audio-capture": "micBlocked" }[e.error] || null; };
       mine.onend = () => {
         if (now) pieces.push([now.trim()]); now = ""; before = [...before, ...pieces]; pieces = [];
@@ -505,10 +525,10 @@ function listenFull(lang, words, patience) {
   });
 }
 /** Quiet that ends a sentence in the chat: short after a plain yes or no, long when the sentence is not finished. */
-const chatPatience = (x) => (yesNo(x) ? 500 : noise(x) || unfinished(x) ? 3000 : x.split(" ").length < 3 ? 1000 : 1500);
+const chatPatience = (x) => (yesNo(x) ? 450 : noise(x) || unfinished(x) ? 2800 : x.split(" ").length < 3 ? 600 : 1000);
 async function hear() {
-  if (rec || !last) return; const me = hear.turn = (hear.turn || 0) + 1; if (!silent) { buzz(15); chime(); }
-  const wait = listenFull(last.session.ear || last.session.lang, (x) => handsLine(x), chatPatience);
+  if (rec || !last) return; const me = hear.turn = (hear.turn || 0) + 1; if (!silent) buzz(15);
+  const wait = listenFull(last.session.ear || last.session.lang, (x) => handsLine(x), chatPatience, { kind: "chat" });
   if (rec) { $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", t("pause")); } handsLine();
   const got = await wait; if (me !== hear.turn) return; const heard = plain(got.text || "");
   if (heard && !(noise(got.text) && !yesNo(got.text)) && !(heard.length > 14 && plain(last.say || "").includes(heard))) { silent = 0; send(got.text, "voice", got.sure, null, null, got.others); return; }      // our own voice or a stray "and" is not an answer
@@ -516,7 +536,7 @@ async function hear() {
   silent += 1; if (hands && silent < 4) setTimeout(again, 250); else pauseHands("paused");
 }
 /** One answer for the draft form. */
-function hearOnce(lang, words, patience) { chime(); return listenFull(lang, words, patience); }
+function hearOnce(lang, words, patience, what) { return listenFull(lang, words, patience, what); }
 function showType() { typing = true; hands = false; cut(); handsLine(); if (last) drawQuick(last.session); $("#text").focus(); }
 
 // ------------------------------------------------------------------ the five situations
@@ -536,8 +556,9 @@ async function playDemo(d) {
   }
   if (play === me) endDemo();
 }
-function endDemo() { play = null; soundIcon(); $("#playControls").hidden = true; $("#talkControls").hidden = false; if (last) drawQuick(last.session); }
-function stopSpeechOnly() { hands = false; quiet(); cut(); handsLine(); live(""); }
+function endDemo() { play = null; if (location.hash) history.replaceState(null, "", location.pathname);          // a refresh starts fresh, not with the example again
+  soundIcon(); $("#playControls").hidden = true; $("#talkControls").hidden = false; if (last) drawQuick(last.session); }
+function stopSpeechOnly() { hands = false; quiet(); cut(); sarvam.close(); handsLine(); live(""); }
 function stopAll() { stopSpeechOnly(); if (!play) endDemo(); }
 
 /** Only on a server with a language model: nothing goes to it before the person agrees. The public demo has none. */
@@ -553,7 +574,7 @@ async function askCloud() {
 wireGrab(); wireSplit();
 $("#picture").append(art(shop())); $("#guide").append(art(munim())); $("#crossing").append(art(bridge()));
 document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => setLanguage(b.dataset.ui); });
-$("#heroMic").onclick = async () => { play = null; buzz(12); if (!await begin(ui)) return; await askCloud(); if (!SR) { live(t("noMic")); showType(); } else if (await micAgreed()) { hands = true; silent = 0; } reply(last.say); };
+$("#heroMic").onclick = async () => { play = null; buzz(12); if (!await begin(ui)) return; await askCloud(); if (!canHear()) { live(t("noMic")); showType(); } else if (await micAgreed()) { hands = true; silent = 0; } reply(last.say); };
 $("#heroType").onclick = async () => { play = null; if (await begin(ui)) { await askCloud(); showType(); reply(last.say); } };
 $("#watch").onclick = async () => { try { await engine.ready; if (!about) about = await engine.call("about"); playDemo(about.demos[0]); } catch { $("#engineLine").textContent = t("failed"); } };
 $("#mic").onclick = listen;
@@ -561,7 +582,7 @@ $("#sound").onclick = () => {
   if (play) play.sound = !play.sound; else { sound = !sound; store.set("sound", sound ? "on" : "off"); }
   soundIcon(); if (!voiced()) { quiet(); again(); } else if (last && last.say) { cut(); reply(last.say); }
 };
-document.addEventListener("visibilitychange", () => { if (document.hidden) { cut(); quiet(); handsLine(); } else again(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { cut(); quiet(); sarvam.close(); handsLine(); } else again(); });
 $("#reveal").addEventListener("close", () => { if (!talking) again(); }); $("#sheet").addEventListener("close", () => { if (!talking) again(); });
 $("#typebar").onsubmit = (e) => { e.preventDefault(); const v = $("#text").value; $("#text").value = ""; live(""); send(v); };
 $("#playPause").onclick = () => { if (!play) return; play.paused = !play.paused; $("#playPause use").setAttribute("href", play.paused ? "#i-play" : "#i-pause"); };

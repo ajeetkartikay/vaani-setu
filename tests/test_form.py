@@ -19,7 +19,7 @@ def read(*path):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
-@pytest.mark.parametrize("name", ["form-checks", "form-voice", "form-talk"])
+@pytest.mark.parametrize("name", ["form-checks", "form-voice", "form-talk", "ear"])
 def test_each_detail_typed_or_spoken(name):
     r = subprocess.run(["node", "--test", f"tests/{name}.test.mjs"], cwd=ROOT, capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-1000:]
@@ -31,7 +31,7 @@ def test_every_state_has_its_pin_codes():
 
 
 def test_details_never_leave_the_page():
-    for f in ("form.js", "form-checks.js", "form-voice.js", "form-talk.js"):
+    for f in ("form.js", "form-checks.js", "form-voice.js", "form-talk.js", "pins.js", "pins-find.js"):
         code = read("static", f)
         assert not re.search(r"fetch\(|engine\.|localStorage|sessionStorage|XMLHttpRequest|sendBeacon|store\.", code), f
 
@@ -67,5 +67,6 @@ def test_fill_the_form_is_offered_only_when_a_form_is_needed():
 
 def test_the_person_is_told_where_spoken_answers_go():
     app, form = read("static", "app.js"), read("static", "form.js")
-    assert "formMicNote" in app and re.search(r'formMicNote: \["[^"]*Google', app) and "speech service (Google" in form
+    assert "formMicNote" in app and re.search(r'formMicNote: \["[^"]*Google', app) and re.search(r'formMicSarvam: \["[^"]*Sarvam AI[^"]*Google', app) and re.search(r'micSarvam: \["[^"]*Sarvam AI[^"]*Google', app)
+    assert "a speech service hears what you say" in form
     assert "legal advice" not in app + form

@@ -82,6 +82,7 @@ class TTS(BaseModel):
     lang: str = "hi"
 
 
+webapi.EAR = speech.stt_enabled
 CALLS = {"start", "turn", "set_lang", "set_consent", "set_doc", "ask_again", "dossier", "dossier_text", "source", "about"}
 
 
@@ -102,7 +103,7 @@ def call(name: str, args: dict):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "up_minutes": int((time.time() - STARTED) // 60), "llm": llm.enabled(), "sarvam_stt": speech.stt_available(), "sarvam_tts": speech.tts_enabled(),
+    return {"ok": True, "up_minutes": int((time.time() - STARTED) // 60), "llm": llm.enabled(), "sarvam_stt": speech.stt_enabled(), "sarvam_tts": speech.tts_enabled(),
             "sources_as_of": retrieval.corpus().get("_as_of")}
 
 
@@ -155,15 +156,17 @@ def search(q: str):
 
 
 @app.post("/api/stt")
-async def stt(audio: UploadFile = File(...), lang: str = Form("hi")):
-    if not speech.stt_available():
-        raise HTTPException(503, "server speech not configured; the browser microphone is used instead")
-    data = await audio.read()
+def stt(audio: UploadFile = File(...), kind: str = Form("chat"), terms: str = Form("[]")):
+    """One spoken answer to words. The sound is passed on to Sarvam and is not stored or logged here."""
+    if not speech.stt_enabled():
+        raise HTTPException(503, "server speech is not set up; the browser's own recognition is used instead")
     t0 = time.perf_counter()
     try:
-        r = speech.transcribe(data, audio.filename or "a.webm", audio.content_type or "audio/webm", lang)
+        r = speech.transcribe(audio.file.read(speech.MAX_AUDIO + 1), kind, terms)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
     except Exception as e:  # noqa: BLE001
-        return JSONResponse({"error": str(e)[:200]}, status_code=502)
+        return JSONResponse({"error": str(e)[:80] if isinstance(e, RuntimeError) else type(e).__name__}, status_code=502)
     r["ms"] = round((time.perf_counter() - t0) * 1000)
     return r
 

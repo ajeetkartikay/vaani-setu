@@ -2,27 +2,31 @@
 // What is entered here stays in this tab's memory. It is not sent to the engine, a server or a language model, and it is not saved.
 // When the person answers by voice, the browser's own speech service hears it first. They are told so before the first use.
 import * as C from "./form-checks.js";
+import { lookup, districts } from "./pins-find.js";
 import { MONTHS, dateWords } from "./form-voice.js";
 import { interview } from "./form-talk.js";
 
 const PINS = Object.keys(C.PIN).sort();
+/** The PIN code is on the postal list; the list can be out of date, so this only asks for a second look. */
+const known = (v) => (lookup(v).length ? null : { warn: ["This PIN code is not on the India Post list I have. Check it once more.", "यह PIN कोड India Post की मेरी सूची में नहीं है। एक बार फिर देखिए।"] });
+const inState = (v, s) => C.words(v) || (s && !districts(s).some((n) => n.toLowerCase().includes(v.toLowerCase())) ? { warn: [`I don't know a district "${v}" in ${s}. Check the district.`, `${s} में "${v}" ज़िला मुझे नहीं मिला। ज़िला फिर देखिए।`] } : null);
 const F = {   // key: label, check, cleaning, and what the keyboard should show
   first: { l: ["First name", "पहला नाम"], clean: "text", check: C.name, auto: "given-name" }, middle: { l: ["Middle name", "बीच का नाम"], opt: true, clean: "text", check: C.name },
   last: { l: ["Last name", "उपनाम"], opt: true, clean: "text", check: C.name, auto: "family-name" },
   mobile: { l: ["Mobile number", "मोबाइल नंबर"], clean: "mobile", check: C.mobile, mode: "tel", auto: "tel-national" }, email: { l: ["Email", "ईमेल"], clean: "email", check: C.email, mode: "email", auto: "email" },
-  trade: { l: ["Shop name", "दुकान का नाम"], opt: true, clean: "text", check: C.english },
+  trade: { l: ["Shop name", "दुकान का नाम"], opt: true, clean: "text", check: C.words },
   father: { l: ["Father's full name", "पिता का पूरा नाम"], clean: "text", check: C.name }, born: { l: ["Date of birth", "जन्म तारीख़"], date: true, check: C.born },
   gender: { l: ["Gender", "लिंग"], pick: [["Male", "पुरुष"], ["Female", "महिला"], ["Others", "अन्य"]] },
-  building: { l: ["Shop or building number", "दुकान या मकान नंबर"], clean: "text", check: C.english }, road: { l: ["Road or street", "सड़क या गली"], clean: "text", check: C.english },
-  town: { l: ["Town, village or area", "शहर, गाँव या मोहल्ला"], clean: "text", check: C.english }, district: { l: ["District", "ज़िला"], clean: "text", check: C.english }, pin: { l: ["PIN code", "PIN कोड"], clean: "digits", check: (v, d) => C.pin(v, d.state), mode: "numeric", max: 8 },
+  building: { l: ["Shop or building number", "दुकान या मकान नंबर"], clean: "text", check: C.english }, road: { l: ["Road or street", "सड़क या गली"], clean: "text", check: C.words },
+  town: { l: ["Town, village or area", "शहर, गाँव या मोहल्ला"], clean: "text", check: C.town }, district: { l: ["District", "ज़िला"], clean: "text", check: (v, d) => inState(v, d.state) }, pin: { l: ["PIN code", "PIN कोड"], clean: "digits", check: (v, d) => C.pin(v, d.state) || known(v), mode: "numeric", max: 8 },
   state: { l: ["Shop's State", "दुकान का राज्य"], list: PINS, check: (v, d) => (d.told && v !== d.told ? { warn: [`The answer you got was worked out for ${d.told}. Limits can differ, so start a new conversation for ${v} before you apply.`, `आपको मिला जवाब ${d.told} के लिए था। सीमा अलग हो सकती है, इसलिए आवेदन से पहले ${v} के लिए नई बातचीत कीजिए।`] } : null) },
   homeSame: { l: ["Is your home at the same address?", "क्या घर भी इसी पते पर है?"], pick: [["Yes", "हाँ"], ["No", "नहीं"]] },
   hState: { l: ["State", "राज्य"], list: PINS },
   began: { l: ["Business started on", "कारोबार शुरू हुआ"], date: true, check: C.began }, liable: { l: ["Registration became necessary on", "रजिस्ट्रेशन ज़रूरी हुआ"], date: true, check: C.liable },
-  goods1: { l: ["Main item you sell", "सबसे ज़्यादा बिकने वाला सामान"], clean: "text", check: C.english }, hsn1: { l: ["HSN code", "HSN कोड"], opt: true, clean: "digits", check: C.hsn, mode: "numeric" },
+  goods1: { l: ["Main item you sell", "सबसे ज़्यादा बिकने वाला सामान"], clean: "text", check: C.words }, hsn1: { l: ["HSN code", "HSN कोड"], opt: true, clean: "digits", check: C.hsn, mode: "numeric" },
 };
 for (const k of ["building", "road", "town", "district", "pin"]) F[`h_${k}`] = { ...F[k], l: k === "building" ? ["House number", "मकान नंबर"] : F[k].l };
-F.h_pin.check = (v, d) => C.pin(v, d.hState);
+F.h_pin.check = (v, d) => C.pin(v, d.hState) || known(v); F.h_district.check = (v, d) => inState(v, d.hState);
 for (const n of [2, 3, 4, 5]) { F[`goods${n}`] = { ...F.goods1, opt: true, l: [`Item ${n}`, `सामान ${n}`] }; F[`hsn${n}`] = F.hsn1; }
 
 const STEPS = [
@@ -30,17 +34,17 @@ const STEPS = [
   { id: "contact", q: ["Which mobile number and email will you use?", "कौन सा मोबाइल नंबर और ईमेल देंगे?"], h: ["The GST portal sends its OTPs to these. Type those OTPs only on gst.gov.in, never here.", "GST पोर्टल इन्हीं पर OTP भेजेगा। वे OTP सिर्फ़ gst.gov.in पर डालिए, यहाँ कभी नहीं।"], f: ["mobile", "email"] },
   { id: "trade", q: ["What is the name of your shop?", "आपकी दुकान का नाम क्या है?"], h: ["Leave it empty if the shop has no name.", "दुकान का कोई नाम न हो तो खाली छोड़िए।"], f: ["trade"] },
   { id: "person", q: ["A few details about you", "आपके बारे में कुछ जानकारी"], h: ["The form asks every owner for these.", "फ़ॉर्म हर मालिक से यह पूछता है।"], f: ["father", "born", "gender"] },
-  { id: "shop", q: ["Where is the shop?", "दुकान कहाँ है?"], h: ["Write it as it is on the paper you will upload as proof.", "वैसे ही लिखिए जैसे सबूत वाले कागज़ पर है।"], f: ["building", "road", "town", "district", "state", "pin"] },
-  { id: "home", q: ["Where do you live?", "आप कहाँ रहते हैं?"], h: ["", ""], f: ["homeSame"], more: (d) => (d.homeSame === "No" ? ["h_building", "h_road", "h_town", "h_district", "hState", "h_pin"] : []) },
+  { id: "shop", q: ["Where is the shop?", "दुकान कहाँ है?"], h: ["Write it as it is on the paper you will upload as proof.", "वैसे ही लिखिए जैसे सबूत वाले कागज़ पर है।"], f: ["pin", "state", "district", "town", "road", "building"] },
+  { id: "home", q: ["Where do you live?", "आप कहाँ रहते हैं?"], h: ["", ""], f: ["homeSame"], more: (d) => (d.homeSame === "No" ? ["h_pin", "hState", "h_district", "h_town", "h_road", "h_building"] : []) },
   { id: "dates", q: ["Two dates about the business", "कारोबार की दो तारीख़ें"], h: ["The second is the day your sales crossed the limit, or the day you began the sale that needs registration.", "दूसरी वह तारीख़ है जब बिक्री सीमा से ऊपर गई, या जब वह बिक्री शुरू हुई जिसके लिए रजिस्ट्रेशन चाहिए।"], f: ["began", "liable"] },
   { id: "goods", q: ["What do you sell the most?", "सबसे ज़्यादा क्या बिकता है?"], h: ["Up to five items. The HSN code can wait: the portal lets you search for it.", "पाँच तक सामान। HSN कोड बाद में भी चलेगा, पोर्टल पर खोज सकते हैं।"], f: ["goods1", "hsn1", "goods2", "hsn2", "goods3", "hsn3", "goods4", "hsn4", "goods5", "hsn5"], pairs: true },
 ];
 const W = {
   title: ["Fill my form", "मेरा फ़ॉर्म भरें"], intro: ["Answer eight small questions and get the form filled in, ready to copy into gst.gov.in.", "आठ छोटे सवालों के जवाब दीजिए। फ़ॉर्म भरकर तैयार मिलेगा, जिसे gst.gov.in पर उतार सकते हैं।"],
-  stays: ["I never ask for your PAN, Aadhaar, OTP or bank account. You type those only on gst.gov.in. Your other details are kept only in this tab. They are not sent to our server or to an AI model, and closing the page erases them. If you answer by voice, your browser's speech service (Google, in Chrome) hears what you say.", "मैं PAN, आधार, OTP या बैंक खाता कभी नहीं पूछता। वे सिर्फ़ gst.gov.in पर डालिए। बाकी जानकारी सिर्फ़ इसी टैब में रहती है। यह हमारे सर्वर या किसी AI मॉडल को नहीं जाती, और पेज बंद करते ही मिट जाती है। बोलकर जवाब देंगे तो आपके ब्राउज़र की आवाज़ सेवा (Chrome में Google) उसे सुनती है।"],
+  stays: ["I never ask for your PAN, Aadhaar, OTP or bank account. You type those only on gst.gov.in. What you type stays only in this tab. It is not sent to our server or to an AI model, and closing the page erases it. If you answer by voice, a speech service hears what you say; I'll tell you which one before you start.", "मैं PAN, आधार, OTP या बैंक खाता कभी नहीं पूछता। वे सिर्फ़ gst.gov.in पर डालिए। जो आप लिखते हैं वह सिर्फ़ इसी टैब में रहता है। वह हमारे सर्वर या किसी AI मॉडल को नहीं जाता, और पेज बंद करते ही मिट जाता है। बोलकर जवाब देंगे तो एक आवाज़ सेवा उसे सुनती है। कौन सी, यह शुरू करने से पहले बताऊँगा।"],
   talk: ["Fill it by voice", "बोलकर भरें"], start: ["Type it in", "लिखकर भरें"], resume: ["Continue my form", "फ़ॉर्म आगे भरें"], byVoice: ["Answer by voice", "बोलकर जवाब दें"], goOn: ["Continue by voice", "बोलकर आगे बढ़ें"], stop: ["Pause", "रोकें"],
   listening: ["Listening. Speak now.", "सुन रहा हूँ। बोलिए।"], speaking: ["Asking…", "पूछ रहा हूँ…"], thinking: ["Writing it in…", "लिख रहा हूँ…"], day: ["Day", "दिन"], month: ["Month", "महीना"], year: ["Year", "साल"], full: ["Name", "नाम"], items: ["Items you sell", "सामान"],
-  example: ["The chat was about an example shop, not yours. Fill in your own details here.", "बातचीत एक उदाहरण दुकान की थी, आपकी नहीं। यहाँ अपनी जानकारी भरिए।"], sample: ["Try with made-up details", "बनावटी जानकारी से देखें"], next: ["Next", "आगे"], keep: ["It's right, continue", "सही है, आगे बढ़ें"], back: ["Back", "पीछे"], close: ["Close", "बंद करें"],
+  example: ["These answers belong to an example shop. Check your own shop first, or the form will be wrong for you.", "ये जवाब एक उदाहरण दुकान के हैं। पहले अपनी दुकान की जाँच कीजिए, नहीं तो फ़ॉर्म आपके लिए ग़लत होगा।"], own: ["Check my own shop", "मेरी दुकान की जाँच करें"], sample: ["Try with made-up details", "बनावटी जानकारी से देखें"], next: ["Next", "आगे"], keep: ["It's right, continue", "सही है, आगे बढ़ें"], back: ["Back", "पीछे"], close: ["Close", "बंद करें"],
   need: ["Please fill this in.", "यह भरना ज़रूरी है।"], choose: ["Please choose one.", "एक चुनिए।"], opt: ["optional", "ज़रूरी नहीं"], step: ["Question", "सवाल"], of: ["of", "/"],
   review: ["Check everything once", "एक बार सब जाँच लीजिए"], reviewH: ["I checked how each detail is written and whether they agree. I can't check them against government records. Compare them with your papers.", "मैंने देखा कि हर जानकारी सही ढंग से लिखी है और आपस में मेल खाती है। सरकारी रिकॉर्ड से मैं नहीं मिला सकता। अपने कागज़ों से मिलाइए।"],
   sure: ["I compared these with my papers and they are right.", "मैंने इन्हें अपने कागज़ों से मिलाया है और ये सही हैं।"], make: ["Fill the form", "फ़ॉर्म भरें"], edit: ["Change", "बदलें"], empty: ["left empty", "खाली छोड़ा"], look: ["Look at this again", "इसे फिर देखिए"],
@@ -82,7 +86,7 @@ export function draftForm(see) {
     else if (f.list) { input = el("select", { id }, el("option", { value: "" }, "…"), f.list.map((x) => el("option", { value: x, selected: d[k] === x }, x))); input.onchange = () => { d[k] = input.value; if (d[k]) check(k); if (k === "state" && d.pin) check("pin"); }; }
     else {
       input = el("input", { id, type: "text", value: d[k] || "", inputmode: f.mode || null, autocomplete: f.auto || "off", autocapitalize: f.mode ? "none" : "words", spellcheck: "false", maxlength: f.max || 100, "aria-describedby": `${id}-n`});
-      input.onchange = () => { const v = f.clean ? C.clean[f.clean](input.value) : input.value; input.value = v; d[k] = v; if (v) check(k); else tell(k, null); };
+      input.onchange = () => { const v = f.clean ? C.clean[f.clean](input.value) : input.value; input.value = v; d[k] = v; if (v) check(k); else tell(k, null); if (/^(h_)?pin$/.test(k)) place(k); };
       input.oninput = () => { if (!note.hidden) tell(k, null); };
     }
     if (f.pick) input.put = () => input.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-checked", String(f.pick[i][0] === d[k])));
@@ -90,13 +94,21 @@ export function draftForm(see) {
     return el("div", { class: `field${k.startsWith("hsn") || k === "pin" || k === "h_pin" ? " small" : ""}`, id: `${id}-box` }, label, input, note);
   };
   function tell(k, p) { const n = document.querySelector(`#f-${k}-n`), b = document.querySelector(`#f-${k}-box`); if (!n) return; n.hidden = !p; n.textContent = p ? w(p.bad || p.warn) : ""; b.dataset.p = p ? (p.bad ? "bad" : "warn") : ""; document.querySelector(`#f-${k}`).setAttribute("aria-invalid", String(!!(p && p.bad))); }
-  function check(k) { const p = problem(k, STEPS[at]); tell(k, p); return p; }
+  /** The PIN code knows its State and district, so nobody has to say them. What the person chose is not overwritten without need. */
+  function place(k) {
+    const all = lookup(d[k] || ""), hit = all[0]; if (!hit) return; const [sk, dk] = k === "pin" ? ["state", "district"] : ["hState", "h_district"];
+    if (!d[sk]) d[sk] = hit.state; if (d[sk] === hit.state && (!d[dk] || inState(d[dk], d[sk]))) d[dk] = all.length > 1 ? "" : hit.district;          // a PIN code shared by two districts is asked about
+    for (const x of [sk, dk]) { const n = document.querySelector(`#f-${x}`); if (n && n.put && d[x]) { n.put(d[x]); check(x); } } check(k);
+  }
+  /** An HSN code that is well formed can still be for something else, so its chapter is named. */
+  const meant = (k) => (k.startsWith("hsn") && d[k] && C.chapter(d[k]) ? { warn: [`Codes starting ${d[k].slice(0, 2)} are for: ${C.chapter(d[k])}. If that is not your item, change it or leave it empty.`, `${d[k].slice(0, 2)} से शुरू होने वाले कोड इनके हैं: ${C.chapter(d[k])}। यह आपका सामान न हो तो बदलिए या खाली छोड़िए।`] } : null);
+  function check(k) { const p = problem(k, STEPS[at]); tell(k, p || meant(k)); return p; }
   const see_ = { lang: see.lang, tell: see.tell, listen: see.listen, stop: see.stop };
   /** What the spoken interview may do with the form. */
   const talk = interview({
-    ids: STEPS.map((s) => s.id), at: () => at, d: () => d, today: () => now().today, label: (k) => (k === "name" ? t("full") : k === "goods" ? t("items") : w(F[k].l)), shown: (k) => shown(k),
+    states: PINS, ids: STEPS.map((s) => s.id), at: () => at, d: () => d, today: () => now().today, label: (k) => (k === "name" ? t("full") : k === "goods" ? t("items") : w(F[k].l)), shown: (k) => shown(k),
     problem: (k) => { const v = d[k]; return !!v && !!F[k].check && !!(F[k].check(v, d, now()) || {}).bad; }, trial: (k, v) => (F[k].check ? F[k].check(v[k], { ...d, ...v }, now()) : null),
-    put(v, part) { Object.assign(d, v); if (part) { for (const k of Object.keys(v)) d[k] = ""; } if ("homeSame" in v) draw(false); for (const [k, x] of Object.entries(v)) { const n = document.querySelector(`#f-${k}`); if (n && n.put) n.put(x); if (part && n && n.put) n.put(x); if (x && !part) check(k); else tell(k, null); } },
+    put(v, part) { Object.assign(d, v); if (part) { for (const k of Object.keys(v)) d[k] = ""; } if ("homeSame" in v) draw(false); for (const [k, x] of Object.entries(v)) { const n = document.querySelector(`#f-${k}`); if (n && n.put) n.put(x); if (part && n && n.put) n.put(x); if (x && !part) check(k); else tell(k, null); if (x && !part && /^(h_)?pin$/.test(k)) place(k); } }, districts: (k) => districts(d[k === "district" ? "state" : "hState"] || ""),
     mark(k) { if (document.activeElement && document.activeElement.matches("#fill input")) document.activeElement.blur(); body.querySelectorAll(".field[data-now]").forEach((n) => { delete n.dataset.now; }); const n = k && document.querySelector(`#f-${k}-box`); if (n) { n.dataset.now = "1"; n.scrollIntoView({ block: "center", behavior: "smooth" }); } },
     jump(i) { at = i; back = false; draw(false); }, finish: () => finish(), status,
   }, see_);
@@ -130,7 +142,7 @@ export function draftForm(see) {
   function review(aloud) {
     let ok = false; const go = el("button", { type: "button", class: "btn", disabled: true, onclick: () => { if (ok) finish(); } }, t("make"));
     const flags = [], part = (s, i) => {
-      const rows = fields(s).map((k) => { const p = problem(k, s), v = shown(k); if (p) flags.push(p); return v || p || !F[k].opt ? el("div", { class: p ? (p.bad ? "bad" : "warn") : null }, el("dt", {}, w(F[k].l)), el("dd", {}, v || t("empty")), p ? el("p", { class: "note" }, w(p.bad || p.warn)) : null) : null; }).filter(Boolean);
+      const rows = fields(s).map((k) => { const real = problem(k, s), p = real || meant(k), v = shown(k); if (real) flags.push(real); return v || p || !F[k].opt ? el("div", { class: p ? (p.bad ? "bad" : "warn") : null }, el("dt", {}, w(F[k].l)), el("dd", {}, v || t("empty")), p ? el("p", { class: "note" }, w(p.bad || p.warn)) : null) : null; }).filter(Boolean);
       return el("section", {}, el("div", { class: "row" }, el("h4", {}, w(s.q)), el("button", { type: "button", class: "small-btn", "aria-label": `${t("edit")}: ${w(s.q)}`, onclick: () => { at = i; back = true; draw(); } }, t("edit"))), el("dl", {}, rows.length ? rows : el("div", {}, el("dd", {}, t("empty")))));
     };
     const parts = STEPS.map(part), tick = el("input", { type: "checkbox", id: "sure", onchange: (e) => { ok = e.target.checked && !flags.some((p) => p.bad); go.disabled = !ok; } });
@@ -157,7 +169,7 @@ export function draftForm(see) {
     /** What stands above the form on the Form screen. */
     card() {
             return done ? el("div", { class: "fill-card done" }, el("b", {}, t("ready")), el("p", {}, t(d.sample ? "madeUp" : "readyH")), el("div", { class: "row" }, el("button", { class: "small-btn", onclick: () => open(STEPS.length) }, t("change")), el("button", { class: "small-btn", onclick: () => { erase(); see.changed(); } }, t("erase"))))
-        : el("div", { class: "fill-card" }, el("b", {}, t("title")), el("p", {}, t("intro")), el("p", { class: "lock" }, icon("lock"), t("stays")), el("div", { class: "row" }, see.canHear() ? el("button", { class: "btn", id: "fillTalk", onclick: () => open(null, true) }, icon("mic"), el("span", {}, t("talk"))) : null, el("button", { class: see.canHear() ? "small-btn" : "btn", id: "fillStart", onclick: () => open() }, t(started() ? "resume" : "start")), el("button", { class: "small-btn", id: "fillSample", onclick: sample }, t("sample"))));
+        : el("div", { class: "fill-card" }, el("b", {}, t("title")), see.example() ? el("p", { class: "made-up" }, t("example")) : null, see.example() ? el("button", { class: "btn", id: "ownShop", onclick: see.own }, t("own")) : null, el("p", {}, t("intro")), el("p", { class: "lock" }, icon("lock"), t("stays")), el("div", { class: "row" }, see.canHear() ? el("button", { class: "btn", id: "fillTalk", onclick: () => open(null, true) }, icon("mic"), el("span", {}, t("talk"))) : null, el("button", { class: see.canHear() ? "small-btn" : "btn", id: "fillStart", onclick: () => open() }, t(started() ? "resume" : "start")), el("button", { class: "small-btn", id: "fillSample", onclick: sample }, t("sample"))));
     },
     /** The engine's mock form with the person's own lines put in, under the item numbers of the real form. */
     merge(m) {
@@ -175,6 +187,8 @@ export function draftForm(see) {
           for (const [x, y] of [["building or flat no.", home ? d.building : d.h_building], ["road or street", home ? d.road : d.h_road], ["city, town or village", home ? d.town : d.h_town], ["district", home ? d.district : d.h_district], ["State", home ? d.state : d.hState], ["PIN code", home ? d.pin : d.h_pin]]) put(B, `22 Home: ${x}`, y);
         } else B[k] = v;
       }
+      const loose = STEPS.flatMap((s) => fields(s).filter((k) => problem(k, s))).length;          // "ready" is only for a form with nothing left to look at
+      B.Status = d.sample ? "MADE-UP DETAILS, NOT FOR USE" : see.example() ? "NOT READY: the answers above came from an example shop. Check your own shop first." : loose ? `NOT READY: look again at ${loose} ${loose > 1 ? "details" : "detail"}` : /^READY/.test(B.Status) ? "FILLED. Compare every line with your papers before you use it" : B.Status;
       return { ...m, "Part A": A, "Part B": B, mine };
     },
     copyButton(v) { const b = el("button", { class: "copy", type: "button", "aria-label": `${t("copy")}: ${v}`, onclick: async () => { try { await navigator.clipboard.writeText(v); b.textContent = t("copied"); setTimeout(() => { b.textContent = t("copy"); }, 1600); } catch { /* the browser refused */ } } }, t("copy")); return b; },
