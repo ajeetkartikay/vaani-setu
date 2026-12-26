@@ -106,7 +106,7 @@ No keys needed: browser speech both ways, rules and retrieval on the server. Opt
 
 ### Hosting the server build
 
-Any Docker host works. On Render, create a Web Service from this repository (`render.yaml` has the settings) and enter `LLM_API_KEY` as a secret environment variable there; never put a key in this repository. `LLM_DAILY_CALLS` limits what a public page can spend. Conversations live in memory, so run one instance.
+Any Docker host works. On Render, create a Web Service from this repository (`render.yaml` has the settings) and enter `LLM_API_KEY` as a secret environment variable there; never put a key in this repository. `LLM_DAILY_CALLS` limits what a public page can spend. Conversations live in memory, so run one instance. On Render's free plan a service is stopped after 15 quiet minutes, and the next visitor can meet a 502 page while it starts; the server therefore visits its own `/api/health` every ten minutes (`KEEP_AWAKE=off` turns this off). That uses about 744 of the 750 free hours a month, so it suits a workspace with one free service.
 
 ## The public demo
 

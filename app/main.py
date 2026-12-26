@@ -1,9 +1,12 @@
 """Vaani Setu API. Run: uvicorn app.main:app --reload"""
 from __future__ import annotations
 
+import asyncio
 import os
 import time
+from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -13,7 +16,37 @@ from . import dialog, llm, pack, retrieval, webapi
 from .voice import speech
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-app = FastAPI(title="Vaani Setu", version="0.1.0")
+STARTED = time.time()
+KEEP_AWAKE_EVERY = 10 * 60
+
+
+def awake_url() -> str | None:
+    """Render's free plan stops a service after 15 minutes without a visit, and the next visitor meets an error page.
+    Render sets RENDER_EXTERNAL_URL itself; KEEP_AWAKE=off turns this off. One service awake all month uses 744 of the 750 free hours."""
+    url = os.environ.get("RENDER_EXTERNAL_URL", "").strip()
+    return f"{url.rstrip('/')}/api/health" if url and os.environ.get("KEEP_AWAKE", "on").lower() != "off" else None
+
+
+async def stay_awake(url: str):
+    async with httpx.AsyncClient(timeout=30) as client:
+        while True:
+            await asyncio.sleep(KEEP_AWAKE_EVERY)
+            try:
+                await client.get(url)
+            except httpx.HTTPError:
+                pass          # the next visit is ten minutes away
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    url = awake_url()
+    task = asyncio.create_task(stay_awake(url)) if url else None
+    yield
+    if task:
+        task.cancel()
+
+
+app = FastAPI(title="Vaani Setu", version="0.1.0", lifespan=lifespan)
 
 PER_MINUTE = int(os.environ.get("REQUESTS_PER_MINUTE", "150"))
 _seen: dict[str, tuple[int, int]] = {}
@@ -69,7 +102,7 @@ def call(name: str, args: dict):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "llm": llm.enabled(), "sarvam_stt": speech.stt_available(), "sarvam_tts": speech.tts_enabled(),
+    return {"ok": True, "up_minutes": int((time.time() - STARTED) // 60), "llm": llm.enabled(), "sarvam_stt": speech.stt_available(), "sarvam_tts": speech.tts_enabled(),
             "sources_as_of": retrieval.corpus().get("_as_of")}
 
 
