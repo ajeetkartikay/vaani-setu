@@ -1,6 +1,7 @@
 // Vaani Setu screens. All wording about the law comes from the engine; this file only draws it.
 import { munim, shop, VERDICT, CASE, DOC, papersArt, bridge } from "./art.js";
 import { draftForm } from "./form.js";
+import { noise, unfinished, yesNo } from "./form-voice.js";
 
 const $ = (s) => document.querySelector(s);
 const browserEngine = $("meta[name=engine]").content === "browser";
@@ -465,31 +466,56 @@ function micAgreed(kind) {
   });
 }
 const plain = (x) => x.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
-function hear() {
-  if (rec || !last) return; let final = "", conf = null, problem = null, others = []; const mine = rec = new SR();
-  mine.lang = last.session.lang === "en" ? "en-IN" : "hi-IN"; mine.interimResults = true; mine.maxAlternatives = 4;
-  mine.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; conf = x[0].confidence || null; others = [...x].slice(1).map((o) => o.transcript); } else now += x[0].transcript; } mine.said = final || now; handsLine(mine.said); };
-  mine.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "audio-capture": "micBlocked" }[e.error] || null; };
-  mine.onend = () => {
-    final = final || mine.said || ""; micOff(); const heard = plain(final);          // some phones stop without ever marking the words as final
-    if (heard && !(heard.length > 14 && plain(last.say || "").includes(heard))) { silent = 0; send(final, "voice", conf, null, null, others); return; }      // our own voice, picked up by the microphone, is not an answer
-    if (problem) return pauseHands(problem === "micBlocked" && hear.worked ? "paused" : problem);
-    silent += 1; if (hands && silent < 4) setTimeout(again, 250); else pauseHands("paused");
-  };
-  mine.onstart = () => { hear.worked = true; };
-  try { mine.start(); } catch { micOff(); return pauseHands("paused"); }
-  if (!silent) buzz(15); mood("listening"); $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", t("pause")); handsLine();
+/** Sound that starts and stops the turn: people answer before the microphone is open unless they can hear that it is. */
+function chime() {
+  if (!voiced()) return; try { const a = chime.ctx = chime.ctx || new AudioContext(), o = a.createOscillator(), g = a.createGain(), at = a.currentTime; if (a.state === "suspended") a.resume(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.08, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.12); o.connect(g).connect(a.destination); o.start(at); o.stop(at + 0.13); } catch { /* no sound output */ }
 }
-/** One answer for the draft form. Resolves with the words and the other guesses, or with why there are none. */
-function hearOnce(lang, words) {
+/** Listens until the person has finished, not until the first pause. Every piece the browser recognises is kept and joined.
+    `patience(words)` says how many milliseconds of quiet end the answer. Resolves with { text, others, sure } or { problem }. */
+function listenFull(lang, words, patience) {
   cut(); return new Promise((done) => {
-    let final = "", others = [], problem = null; const mine = rec = new SR(); mine.lang = lang === "hi" ? "hi-IN" : "en-IN"; mine.interimResults = true; mine.maxAlternatives = 4;
-    mine.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; others = [...x].slice(1).map((o) => o.transcript); } else now += x[0].transcript; } mine.said = final || now; words(mine.said); };
-    mine.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "audio-capture": "micBlocked" }[e.error] || null; };
-    mine.onend = () => { micOff(); const text = (final || mine.said || "").trim(); done(text ? { text, others } : { problem: problem && t(problem) }); };
-    try { mine.start(); mood("listening"); } catch { micOff(); done({ problem: t("micBlocked") }); }
+    let before = [], pieces = [], now = "", problem = null, quietFor = 0, timer = 0, over = false, tries = 0, mine = null;
+    const text = (n = 0) => [...before, ...pieces].map((x) => x[n] || x[0]).concat(now).join(" ").replace(/\s+/g, " ").trim();
+    const finish = () => { if (over) return; over = true; clearTimeout(timer); const all = [...before, ...pieces], said = text(), sure = all.map((x) => x.sure).filter(Boolean); if (rec === mine) { mine.onresult = mine.onerror = mine.onend = null; try { mine.abort(); } catch { /* already stopped */ } micOff(); }
+      done(said ? { text: said, others: [1, 2, 3].map(text).filter((x, i, l) => x !== said && l.indexOf(x) === i), sure: sure.length ? Math.min(...sure) : null } : { problem: problem && t(problem), code: problem }); };
+    const end = () => { try { mine.stop(); } catch { return finish(); } timer = setTimeout(finish, 1200); };          // stop() gives the last words a moment to arrive
+    const later = () => { clearTimeout(timer); quietFor = Date.now(); timer = setTimeout(end, patience(text())); };
+    const start = () => {
+      mine = rec = new SR(); mine.lang = lang === "hi" ? "hi-IN" : "en-IN"; mine.interimResults = true; mine.continuous = true; mine.maxAlternatives = 4;
+      mine.onresult = (e) => {
+        pieces = []; now = "";
+        for (const x of e.results) {
+          if (!x.isFinal) { now += ` ${x[0].transcript}`; continue; } const got = [...x].map((o) => o.transcript.trim()); got.sure = x[0].confidence || null; if (!got[0]) continue;
+          const last = pieces.at(-1); if (last && plain(got[0]).startsWith(plain(last[0]))) pieces.pop(); pieces.push(got);          // Android repeats the sentence so far in each piece
+        }
+        mine.said = text(); words(mine.said); if (mine.said) later();
+      };
+      mine.onstart = () => { hear.worked = true; };
+      mine.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "audio-capture": "micBlocked" }[e.error] || null; };
+      mine.onend = () => {
+        if (now) pieces.push([now.trim()]); now = ""; before = [...before, ...pieces]; pieces = [];
+        const need = patience(text()), left = need - (Date.now() - quietFor);          // the browser stopped by itself in the middle of an answer: go on listening
+        if (!problem && text() && need >= 2000 && left > 300 && tries < 3) { tries += 1; clearTimeout(timer); timer = setTimeout(finish, left + 700); try { return start(); } catch { /* finish below */ } }
+        finish();
+      };
+      mine.start();
+    };
+    try { start(); mood("listening"); } catch { problem = "micBlocked"; finish(); }
   });
 }
+/** Quiet that ends a sentence in the chat: short after a plain yes or no, long when the sentence is not finished. */
+const chatPatience = (x) => (yesNo(x) ? 500 : noise(x) || unfinished(x) ? 3000 : x.split(" ").length < 3 ? 1000 : 1500);
+async function hear() {
+  if (rec || !last) return; const me = hear.turn = (hear.turn || 0) + 1; if (!silent) { buzz(15); chime(); }
+  const wait = listenFull(last.session.lang, (x) => handsLine(x), chatPatience);
+  if (rec) { $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", t("pause")); } handsLine();
+  const got = await wait; if (me !== hear.turn) return; const heard = plain(got.text || "");
+  if (heard && !(noise(got.text) && !yesNo(got.text)) && !(heard.length > 14 && plain(last.say || "").includes(heard))) { silent = 0; send(got.text, "voice", got.sure, null, null, got.others); return; }      // our own voice or a stray "and" is not an answer
+  if (got.code) return pauseHands(got.code === "micBlocked" && hear.worked ? "paused" : got.code);
+  silent += 1; if (hands && silent < 4) setTimeout(again, 250); else pauseHands("paused");
+}
+/** One answer for the draft form. */
+function hearOnce(lang, words, patience) { chime(); return listenFull(lang, words, patience); }
 function showType() { typing = true; hands = false; cut(); handsLine(); if (last) drawQuick(last.session); $("#text").focus(); }
 
 // ------------------------------------------------------------------ the five situations

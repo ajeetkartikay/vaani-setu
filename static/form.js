@@ -96,8 +96,8 @@ export function draftForm(see) {
   const talk = interview({
     ids: STEPS.map((s) => s.id), at: () => at, d: () => d, today: () => now().today, label: (k) => (k === "name" ? t("full") : k === "goods" ? t("items") : w(F[k].l)), shown: (k) => shown(k),
     problem: (k) => { const v = d[k]; return !!v && !!F[k].check && !!(F[k].check(v, d, now()) || {}).bad; }, trial: (k, v) => (F[k].check ? F[k].check(v[k], { ...d, ...v }, now()) : null),
-    put(v, part) { Object.assign(d, v); if (part) { for (const k of Object.keys(v)) d[k] = ""; } if ("homeSame" in v) draw(false); for (const [k, x] of Object.entries(v)) { const n = document.querySelector(`#f-${k}`); if (n && n.put) n.put(x); if (x && !part) check(k); else tell(k, null); } },
-    mark(k) { body.querySelectorAll(".field[data-now]").forEach((n) => { delete n.dataset.now; }); const n = k && document.querySelector(`#f-${k}-box`); if (n) { n.dataset.now = "1"; n.scrollIntoView({ block: "center", behavior: "smooth" }); } },
+    put(v, part) { Object.assign(d, v); if (part) { for (const k of Object.keys(v)) d[k] = ""; } if ("homeSame" in v) draw(false); for (const [k, x] of Object.entries(v)) { const n = document.querySelector(`#f-${k}`); if (n && n.put) n.put(x); if (part && n && n.put) n.put(x); if (x && !part) check(k); else tell(k, null); } },
+    mark(k) { if (document.activeElement && document.activeElement.matches("#fill input")) document.activeElement.blur(); body.querySelectorAll(".field[data-now]").forEach((n) => { delete n.dataset.now; }); const n = k && document.querySelector(`#f-${k}-box`); if (n) { n.dataset.now = "1"; n.scrollIntoView({ block: "center", behavior: "smooth" }); } },
     jump(i) { at = i; back = false; draw(false); }, finish: () => finish(), status,
   }, see_);
   let bar = null, state = "off", words = "";

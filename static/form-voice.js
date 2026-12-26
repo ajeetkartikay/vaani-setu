@@ -22,6 +22,33 @@ const COMMANDS = [
 ];
 export function command(text) { const x = tidy(text).toLowerCase(); const hit = COMMANDS.find(([, re]) => re.test(x) || re.test(x.normalize("NFD"))); return hit ? hit[0] : null; }
 
+// ---------------------------------------------------------------- sentences that are not an answer yet
+const FILLER = set("and or so um uh hmm mm ah oh er the a an to of but then well like aur or toh to matlab yani accha acha achha haan ha ji okay ok yes hello hi और तो मतलब यानी अच्छा हाँ हां जी हैलो अरे या");
+/** Only filler, such as the "And" a microphone makes out of a breath or a noise. Never an answer. */
+export const noise = (text) => words(text).every((w) => FILLER.has(w) || /^[^\p{L}\p{N}]+$/u.test(w));
+const EDGE = new Set([...FILLER].filter((w) => !["a", "an", "to", "of", "er", "या"].includes(w)));
+const trim = (x) => { const w = tidy(x).split(" "); while (w.length && EDGE.has(w[0].toLowerCase())) w.shift(); while (w.length > 1 && EDGE.has(w.at(-1).toLowerCase())) w.pop(); return w.join(" "); };
+/** The person has started a sentence and not reached the answer: "my father's name is". */
+export const unfinished = (text) => /(^|\s)(is|are|am|my|the|and|at|of|in|on|dot|double|triple|number|name|naam|mera|meri|mere|ka|ki|ke|aur|के|का|की|और|मेरा|मेरी|मेरे|नाम|नंबर)$/i.test(tidy(text)) && !/^(no|wrong)\b/i.test(text);
+/** Talk about the question ("what should I say", "I don't know") is not a name or an address. */
+export const chatter = (text) => /^(what|why|how|who|when|where|which|can you|could you|should|do you|are you|i don'?t|i can'?t|tell me|kya|kyon|kyu|kaise|kaun|mujhe|क्या|क्यों|कैसे|कौन|मुझे)(\s|$)/i.test(tidy(text)) || /\b(don'?t know|not sure|pata nahi|wait a|one minute|one second|ek minute)\b|पता नहीं|एक मिनट/i.test(text);
+
+const IS = String.raw`(?:\s+(?:is|are|was|will be|should be|to|ko|hai|है|को))?\s*:?\s*`, SURE = String.raw`(?:\s+(?:is|should be|to|hai|है)\s+|\s*:\s*|\s+(?=[\d०-९]))`;
+const label = (x, end) => new RegExp(`(?:^|\\s)(?:and |aur |और )?(?:my |the |our |mera |meri |mere |hamara |hamare |मेरा |मेरी |मेरे )?(?:${x})${end}`, "iu");
+const LABEL = {
+  father: label("father'?s? (?:full )?name|name of my father|(?:papa|pita|pitaji|pita ji)(?: ji)? ka (?:poora |pura )?naam|(?:पिता|पिताजी|पापा)(?: जी)? का (?:पूरा )?नाम", IS), trade: label("(?:shop|store|business)'?s? name|name of my shop|(?:dukaan|dukan) ka naam|दुकान का नाम", IS),
+  name: label("(?<=my |mera |मेरा )(?:full |poora )?(?:name|naam|नाम)", IS), mobile: label("(?:mobile|phone|contact|मोबाइल|फ़ोन|फोन)(?: number| no| नंबर)?", SURE), email: label("e-?mail(?: id| address)?|ईमेल(?: आईडी)?", SURE), born: label("date of birth|birth ?date|birthday|d ?o ?b|janm (?:din|tareekh|tithi)|जन्म ?(?:दिन|तारीख़|तारीख|तिथि)", SURE),
+  pin: label("pin ?code|pin|पिन(?: कोड)?", SURE), district: label("district|zila|jila|ज़िला|जिला", SURE), town: label("town|city|village|sheher|shahar|शहर|गाँव|गांव", SURE), road: label("road|street|सड़क|गली", SURE), state: label("state|rajya|राज्य", SURE), gender: label("gender|ling|लिंग", SURE),
+};
+/** Answers that name their own field, in any order: "my name is Ajeet Kumar and my father's name is Navin Kumar Singh". */
+export function labelled(text) {
+  const x = tidy(text), found = [];
+  for (const [n, re] of Object.entries(LABEL)) { const m = re.exec(x); if (m && !found.some((f) => m.index < f.to && m.index + m[0].length > f.at)) found.push({ n, at: m.index, to: m.index + m[0].length }); }
+  found.sort((a, b) => a.at - b.at); return found.map((f, i) => ({ n: f.n, value: trim(x.slice(f.to, found[i + 1] ? found[i + 1].at : undefined)) }));
+}
+/** Asking to change something, without saying the new value yet. */
+export const change = (text) => /\b(change|correct|edit|fix|wrong|update|badlo|badal|badalna|galat)\b|बदल|ग़लत|गलत|ठीक कर/i.test(text);
+
 // ---------------------------------------------------------------- numbers and dates
 const EN = Object.fromEntries("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ").map((x, i) => [x, i]));
 "twenty thirty forty fifty sixty seventy eighty ninety".split(" ").forEach((x, i) => { EN[x] = 20 + 10 * i; });
@@ -33,11 +60,12 @@ const unit = (w) => (/^\d+(st|nd|rd|th)?$/.test(w) ? parseInt(w, 10) : w in EN ?
 const western = (x) => x.replace(/[०-९]/g, (c) => "०१२३४५६७८९".indexOf(c));
 
 /** "98765 43210", "nine eight double seven": digits said one by one or in groups. */
+const MISHEARD = { to: 2, too: 2, for: 4, ate: 8, won: 1, tree: 3, o: 0, nil: 0, sex: 6 };          // digits that sound like other words
 export function digits(text) {
   let out = "", times = 1;
   for (const w of words(western(text).replace(/[-–/]/g, " "))) {
     if (/^(double|डबल)$/.test(w)) { times = 2; continue; } if (/^(triple|ट्रिपल)$/.test(w)) { times = 3; continue; }
-    const n = /^\+?\d+$/.test(w) ? w.replace("+", "") : unit(w); if (n !== null && n !== undefined) out += String(n).repeat(times); times = 1;
+    const n = /^\+?\d+$/.test(w) ? w.replace("+", "") : unit(w) ?? (out || times > 1 ? MISHEARD[w] : null); if (n !== null && n !== undefined) out += String(n).repeat(times); times = 1;
   }
   return out;
 }
@@ -46,8 +74,10 @@ export const MONTHS = [["January", "जनवरी"], ["February", "फ़र�
 const MONTH = [/^(jan|जनवरी)/, /^(feb|फरवरी|फ़रवरी|फ़रवरी)/, /^(mar|मार्च)/, /^(apr|अप्रैल|अप्रेल)/, /^(may$|मई)/, /^(jun|जून)/, /^(jul|जुलाई)/, /^(aug|अगस्त)/, /^(sep|सितंबर|सितम्बर)/, /^(oct|अक्टूबर|अक्तूबर)/, /^(nov|नवंबर|नवम्बर)/, /^(dec|दिसंबर|दिसम्बर)/];
 const iso = (y, m, d) => (y && m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` : null);
 const shift = (today, n) => new Date(Date.parse(`${today}T00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const century = (n) => (n > new Date().getFullYear() % 100 ? 1900 : 2000) + n;          // "99" is 1999, "05" is 2005
 function year(ws) {   // "1999", "nineteen ninety nine", "two thousand five", "उन्नीस सौ निन्यानवे", "दो हज़ार पाँच"
   const full = ws.find((w) => /^(19|20)\d\d$/.test(w)); if (full) return Number(full);
+  if (ws.length === 1 && /^'?\d\d$/.test(ws[0])) return century(Number(ws[0].replace("'", "")));
   let total = 0, part = null; const seen = [];
   for (const w of ws) {
     const n = unit(w);
@@ -61,11 +91,12 @@ export function date(text, today) {
   const x = western(text).toLowerCase().normalize("NFC");
   if (/^(today|aaj|आज)( |$)/.test(x)) return today; if (/^(yesterday|कल)( |$)/.test(x)) return shift(today, -1);
   const ago = x.match(/(\d+|[^\s\d]+) (days?|दिन) (ago|पहले)/); if (ago) { const n = unit(ago[1]); if (n) return shift(today, -n); }
-  const flat = x.match(/(\d{1,2})\s*[-/. ]\s*(\d{1,2})\s*[-/. ]\s*((?:19|20)\d\d)/); if (flat) return iso(Number(flat[3]), Number(flat[2]), Number(flat[1]));
+  const flat = x.match(/(?:^|\s)(\d{1,2})\s*[-/. ]\s*(\d{1,2})\s*[-/. ]\s*((?:19|20)\d\d|\d\d)(?!\d)/); if (flat) return iso(flat[3].length === 2 ? century(Number(flat[3])) : Number(flat[3]), Number(flat[2]), Number(flat[1]));
   const run = x.replace(/\s/g, "").match(/^(\d{2})(\d{2})((?:19|20)\d\d)$/); if (run) return iso(Number(run[3]), Number(run[2]), Number(run[1]));
   const ws = words(x.replace(/[-/]/g, " ")).filter((w) => !/^(of|the|on|and|ko|को|सन|san|साल|तारीख|तारीख़|में|की|का)$/.test(w)), at = ws.findIndex((w) => MONTH.some((m) => m.test(w))); if (at < 0) return null;
   const m = MONTH.findIndex((re) => re.test(ws[at])) + 1, before = ws.slice(0, at), after = ws.slice(at + 1), add = (list) => list.map(unit).filter((n) => n != null).reduce((a, n) => a + n, 0);
-  if (before.length) return iso(year(after), m, add(before.slice(-2)));
+  if (before.length && !/^(19|20)\d\d$/.test(before[0])) return iso(year(after), m, add(before.slice(-2)));
+  if (/^(19|20)\d\d$/.test(before[0] || "")) return iso(Number(before[0]), m, unit(after[0]) || 0);
   return iso(year(after.slice(1)), m, unit(after[0]) || 0);          // "June 9 1999"
 }
 /** The day as a person reads it: "9 June 1999". */
@@ -84,11 +115,17 @@ export function latin(text) {
 }
 const title = (x) => x.replace(/(^|[\s(/-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
 /** Leave out the words around the answer: "my name is Ramesh" gives "Ramesh". */
-const LEAD = /^(my |our |the |his |mera |meri |mere |hamari |hamara |mera |मेरा |मेरी |मेरे |हमारी |हमारा )?((full |first |last |shop |shop's |father's |father |papa ka |pitaji ka |dukaan ka |dukan ka |पूरा |पिता का |पिताजी का |पापा का |दुकान का )?(name|naam|नाम)|(road|street|town|city|village|district|sheher|shahar|jila|zila|शहर|गाँव|गांव|ज़िला|ज़िला|जिला)) (is |hai |है )?|^(it is |it's |i am |मैं |he is )/i;
-const TAIL = /( (hai|hain|he|है|हैं|hoon|हूँ|हूं|ji|जी|please))+$/i;
-const plain = (x) => tidy(x).replace(LEAD, "").replace(TAIL, "").trim();
-export const text = (x) => title(latin(plain(x)));
-export const name = (x) => title(latin(plain(x)).toLowerCase().replace(/[^a-z .']/g, " ").replace(/\s+/g, " ").trim());
+const LEAD = /^(the )?name of my (father|shop) is |^(my |our |the |his |mera |meri |mere |hamari |hamara |mera |मेरा |मेरी |मेरे |हमारी |हमारा )?((full |first |last |shop |shop's |(father's |father |fathers )(full )?|papa ka |pitaji ka |pita ji ka |pita ka |dukaan ka |dukan ka |पूरा |पिता का |पिताजी का |पापा का |दुकान का )?(name|naam|नाम)|(road|street|town|city|village|district|sheher|shahar|jila|zila|शहर|गाँव|गांव|ज़िला|ज़िला|जिला)) (is |hai |है )?|^(it is |it's |i am |मैं |he is |his name is |the name of my father is |name of my father is )/i;
+const TAIL = /( (is my (father'?s? |shop )?name|okay|ok|only|bas|बस|hai|hain|he|है|हैं|hoon|हूँ|हूं|ji|जी|please))+$/i;
+const plain = (x) => trim(trim(x).replace(LEAD, "").replace(LEAD, "").replace(TAIL, ""));
+const letters = (x) => { const w = tidy(x).replace(/[.-]/g, " ").replace(/^.*\b(spelling|spelled|spell)( is| hai)? /i, "").split(/\s+/); return w.length >= 3 && w.every((c) => /^[a-z]$/i.test(c)) ? w.join("").toLowerCase() : null; };
+/** "N A V I N" puts right the one word of the answer that sounds the same: Naveen Kumar Singh becomes Navin Kumar Singh. */
+export function spelled(x, before = "") {
+  const v = letters(x); if (!v) return null; const w = before.split(" ").filter(Boolean), at = w.map((o) => far(sound(v), sound(o))), least = Math.min(...at);
+  if (w.length > 1 && least <= Math.max(1, Math.floor(v.length / 3))) { w[at.indexOf(least)] = title(v); return w.join(" "); } return title(v);
+}
+export const text = (x) => (noise(x) || chatter(x) ? "" : title(latin(plain(x))));
+export const name = (x) => (noise(x) || chatter(x) ? "" : title(letters(x) || latin(plain(x)).toLowerCase().replace(/[^a-z .']/g, " ").replace(/\s+/g, " ").trim()));
 /** A full name goes into the form's three boxes. */
 export function fullName(x) { const p = name(x).split(" ").filter(Boolean); return p.length ? { first: p[0], middle: p.slice(1, -1).join(" "), last: p.length > 1 ? p.at(-1) : "" } : null; }
 export function email(x) {
@@ -108,4 +145,11 @@ export function state(x) {
   const said = sound(plain(x).replace(/\b(state|rajya|in|mein|me)\b|राज्य|में/gi, "")); if (/^(up|iupi|iup)$/.test(said) || /^यूपी$/.test(tidy(x))) return "Uttar Pradesh"; if (/^mp$/.test(said) || /^एमपी$/.test(tidy(x))) return "Madhya Pradesh";
   let best = null, least = 9; for (const s of Object.keys(PIN)) { const n = far(said, sound(s)); if (n < least) { least = n; best = s; } }
   return said.length >= 3 && least <= Math.max(1, Math.floor(sound(best).length / 4)) ? best : null;
+}
+
+/** "Kankarbagh Patna Bihar 800020" said at once: the PIN code and the State go to their own fields, the rest stays. */
+export function address(x) {
+  let rest = tidy(western(x)), pin = ""; const m = rest.match(/(?:\bpin ?code |\bpin |पिन कोड |पिन )?(?:is )?\b(\d{3}) ?(\d{3})$/i); if (m && m.index) { pin = m[1] + m[2]; rest = rest.slice(0, m.index).trim(); }
+  const w = rest.split(" "); for (const n of [3, 2, 1]) { if (w.length <= n) continue; const end = w.slice(-n).join(" "), st = state(end); if (st && far(sound(end), sound(st)) === 0) return { rest: w.slice(0, -n).join(" "), state: st, pin }; }
+  return { rest, state: "", pin };
 }
