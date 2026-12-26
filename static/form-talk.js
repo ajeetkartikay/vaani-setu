@@ -80,7 +80,7 @@ export function interview(f, see) {
       const q = Q[name]; f.mark(q ? q.ks[0] : null); f.status("speaking");
       if (!redo) {
         if ((lead || line) && !await see.tell(join(lead, line))) return; if (!alive()) return; lead = "";
-        f.status("listening"); const got = await see.listen(q && q.english ? "en" : lang(), (x) => { if (alive()) f.status("listening", x); }, patience(q, part)); if (!alive()) return;
+        f.status("listening"); const got = await see.listen(q && q.english ? "en" : q && q.ks[0].toLowerCase().endsWith("state") && misses % 2 ? (lang() === "hi" ? "en" : "hi") : lang(), (x) => { if (alive()) f.status("listening", x); }, patience(q, part)); if (!alive()) return;
         if (got.problem) { pause(); f.status("off", got.problem); return; }
         if (!got.text || V.noise(got.text) && !V.yesNo(got.text) || echo(got.text, line)) { silent += 1; if (silent >= 5) return pause(); line = silent % 2 ? "" : name === "review" ? t("sure") : question(name); continue; }      // wait once in silence, then ask again
         silent = 0; redo = [got.text, ...(got.others || [])]; doubt = got.sure != null && got.sure < 0.6;

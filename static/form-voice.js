@@ -140,11 +140,21 @@ export function gender(x) { const w = words(x); if (w.some((v) => /^(female|woma
 
 const sound = (x) => latin(x).toLowerCase().replace(/[^a-z]/g, "").replace(/ph/g, "f").replace(/w/g, "v").replace(/([bcdgjkpts])h/g, "$1").replace(/ee|[ey]/g, "i").replace(/oo|o/g, "u").replace(/(.)\1+/g, "$1");
 function far(a, b) { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; }
+const VOWEL = /[aiu]/, ALIKE = ["drlt", "bvpf", "sjc", "kg", "mn"], cost = (c) => (VOWEL.test(c) ? 0.3 : c === "h" ? 0.6 : 0.9);
+const swap = (a, b) => (a === b ? 0 : VOWEL.test(a) && VOWEL.test(b) ? 0.2 : VOWEL.test(a) || VOWEL.test(b) ? 1.1 : ALIKE.some((g) => g.includes(a) && g.includes(b)) ? 0.5 : 1);
+/** How far apart two sounds are; the same measure as app/sounds.py. */
+function apart(a, b) {
+  let row = [0]; for (const c of b) row.push(row.at(-1) + cost(c)); for (const x of a) { const next = [row[0] + cost(x)]; for (let j = 0; j < b.length; j++) next.push(Math.min(next[j] + cost(b[j]), row[j + 1] + cost(x), row[j] + swap(x, b[j]))); row = next; }
+  return b.length > 4 && a.startsWith(b) && a.length - b.length < 4 ? Math.min(row.at(-1), 0.8) : row.at(-1);
+}
+const HEARD = { "Bihar": "bear|beer|be her|b heart|be heart|the heart|behind|be hurt|vihar|bahar", "Uttar Pradesh": "up|u p|you pee|you p|यूपी", "Madhya Pradesh": "mp|m p|em pee|empty|एमपी", "Goa": "go a|gova", "Assam": "awesome|assume", "Haryana": "ariana", "Odisha": "orissa|odyssey", "Delhi": "daily|deli|dilli|dehli|telly", "West Bengal": "bengal|bangla", "Kerala": "carol a", "Punjab": "pun job" };
 /** The State that sounds closest, or null: "Behar", "bihaar" and "बिहार" are all Bihar. */
 export function state(x) {
-  const said = sound(plain(x).replace(/\b(state|rajya|in|mein|me)\b|राज्य|में/gi, "")); if (/^(up|iupi|iup)$/.test(said) || /^यूपी$/.test(tidy(x))) return "Uttar Pradesh"; if (/^mp$/.test(said) || /^एमपी$/.test(tidy(x))) return "Madhya Pradesh";
-  let best = null, least = 9; for (const s of Object.keys(PIN)) { const n = far(said, sound(s)); if (n < least) { least = n; best = s; } }
-  return said.length >= 3 && least <= Math.max(1, Math.floor(sound(best).length / 4)) ? best : null;
+  const part = plain(x).toLowerCase().replace(/^((no|not|don'?t|i|am|from|it|is|in|the|my|shop|nahi|नहीं|मेरी|दुकान) )+/i, "").replace(/( (state|rajya|in|mein|me|hai)| राज्य| में| है)+$/gi, "").trim();
+  for (const [name, list] of Object.entries(HEARD)) if (list.split("|").includes(part)) return name;
+  const said = sound(part); if (said.length < 3 || part.split(" ").length > 9) return null;
+  const rank = Object.keys(PIN).map((s) => [apart(said, sound(s)) / Math.max(2, sound(s).replace(/[aiu]/g, "").length), s]).sort((a, b) => a[0] - b[0]);
+  return rank[0][0] === 0 || (rank[0][0] <= 0.3 && rank[1][0] - rank[0][0] >= 0.12) ? rank[0][1] : null;
 }
 
 /** "Kankarbagh Patna Bihar 800020" said at once: the PIN code and the State go to their own fields, the rest stays. */

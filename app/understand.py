@@ -12,6 +12,7 @@ from functools import lru_cache
 from dataclasses import dataclass, field
 
 from .rules import LAKH, NO_UPPER, STATES
+from .sounds import core, states_like
 from .voice import regional as G
 from .voice.lexicon import MULTIPLIERS, NO_WORDS, NUMBER_WORDS, YES_WORDS
 from .voice.numbers import parse_numbers
@@ -210,6 +211,8 @@ class Heard:
     unclear_number: bool = False                        # heard "... lakh" but not how many
     loanwords: list[str] = field(default_factory=list)  # English business words inside Indian-language speech
     code_mixed: bool = False
+    place_guess: bool = False                            # the State was worked out from its sound
+    places_near: list[str] = field(default_factory=list)  # States to offer when the name was not clear, or when two were named
     place_unknown: str | None = None                    # a place was named, and it is not one we know
     need_question: bool = False                         # "do I need GST?"
     no_agreement: bool = False
@@ -385,6 +388,12 @@ def _everyday_words() -> frozenset[str]:
     return frozenset(w for x in texts for w in normalize(x).split()) - places
 
 
+def _second_place(toks: list[str]) -> str | None:
+    """Another State in what is left of the sentence, by its sound: the "Bihad" of "I am from Bihad Uttar Pradesh"."""
+    left = [w for w in core(toks) if w not in NOT_A_PLACE and w not in _everyday_words()]
+    return states_like(left)[0] if 1 <= len(left) <= 2 and len(core(toks)) <= 2 else None
+
+
 def find_place(toks: list[str], asked: bool) -> tuple[str | None, str | None]:
     """A State or town whose name is spelled or heard a little wrong: (State, None). A name said where a place belongs that
     is not known here: (None, the name). It is always read back before it counts."""
@@ -492,6 +501,7 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     h.trades = _has(norm, GIVES) and (_has(norm, TAKES) or toks.count(normalize("भी")) + toks.count("bhi") > 1)
 
     # state
+    named = [st for k, st in _STATE_KEYS if (k != "up" or h.lang != "en") and _has(norm, {k})] if expecting == "state" else []
     for key, state in _STATE_KEYS:
         if key == "up" and expecting != "state" and h.lang == "en":
             continue                                   # "sales went up"
@@ -502,6 +512,11 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         near, h.place_unknown = find_place(toks, expecting == "state") if not h.abroad else (None, None)
         if near:
             h.facts["state"] = near
+    if expecting == "state" and "state" in h.facts and not h.abroad:
+        rest = [w for w in toks if not any(w in k.split() for k, st in _STATE_KEYS if st == h.facts["state"])]
+        other = next((st for st in named if st != h.facts["state"]), None) or (_second_place(rest) if named else None)
+        if other and other != h.facts["state"]:          # "Bihad Uttar Pradesh": two States, so ask which one
+            h.places_near = [other, h.facts.pop("state")]
 
     # supply kind
     g, s = _has(norm, GOODS), _has(norm, SERVICES)
@@ -645,4 +660,10 @@ def hear(text: str, expecting: str | None = None) -> Heard:
                      "ecom_intra_only", "previous_gstin") and not h.unknown \
             and expecting not in h.facts and (h.yes or h.no):
         h.facts[expecting] = bool(h.yes)
+    # a State was asked and nothing in the sentence is one: what does it sound like?
+    if expecting == "state" and "state" not in h.facts and not h.places_near and not (h.question or h.abroad or h.unknown or h.escalate or h.docs_have or h.numbers) \
+            and not h.facts and toks != ["no"] and not (h.yes and len(toks) <= 2):
+        guess, h.places_near = states_like(toks)
+        if guess:
+            h.facts["state"], h.place_guess, h.places_near, h.place_unknown = guess, True, [], None
     return h

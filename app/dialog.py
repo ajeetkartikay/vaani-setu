@@ -18,7 +18,8 @@ from dataclasses import dataclass, field
 
 from . import faq, llm, replies as R, retrieval, workflow
 from .rules import LAKH, NO_UPPER, Decision, Facts, diff, evaluate, requirements, threshold_for
-from .understand import DOC_WORDS, MONEY_WORDS, NO, OWNER_CTX, Heard, _has, hear
+from .sounds import repair
+from .understand import STATE_ALIASES, DOC_WORDS, MONEY_WORDS, NO, OWNER_CTX, Heard, _has, hear
 from .voice.lexicon import NO_WORDS
 from .voice.regional import ALL_DOCS
 from .voice.textnorm import has_devanagari, normalize
@@ -67,6 +68,8 @@ class Session:
     journey: str = "gst-new-registration"           # which rule pack runs this case
     clarify: str | None = None                      # the last reply was a follow-up yes/no question about this fact
     turns: int = 0
+    misses: int = 0                                 # replies in a row that could not be used for the question on the table
+    near: list = field(default_factory=list)        # States to offer first
 
     def requirements(self) -> list[dict]:
         return requirements(self.facts, self.decision, self.premises, self.agreement_registered)
@@ -91,7 +94,7 @@ class Session:
     def public(self) -> dict:
         docs = doc_status(self) if self.premises or self.docs_have or self.docs_missing or self.phase in ("docs", "done") else []
         return {"id": self.id, "lang": self.lang, "facts": self.facts.to_dict(), "pending": self.pending,
-                "asked": self.asked, "clarify": self.clarify, "rechecking": self.rechecking, "phase": self.phase, "premises": self.premises,
+                "asked": self.asked, "clarify": self.clarify, "rechecking": self.rechecking, "misses": self.misses, "near": self.near, "phase": self.phase, "premises": self.premises,
                 "docs_have": sorted(self.docs_have), "docs_missing": sorted(self.docs_missing),
                 "agreement_registered": self.agreement_registered,
                 "decision": self.decision.to_dict() if self.decision else None,
@@ -393,6 +396,8 @@ def _readback(s: Session, h: Heard, doubt: list[str]) -> str:
     """Say the pending facts back. Flag what contradicts a confirmed fact, and any word the ear was unsure of."""
     lang = s.lang
     clash = {k: v for k, v in s.pending.items() if getattr(s.facts, k, None) not in (None, v)}
+    if h.place_guess and set(s.pending) == {"state"}:
+        return R.say("guess_state", lang, state=R.state_name(s.pending["state"], lang))
     if clash and set(clash) == set(s.pending):
         old = "; ".join(R.fact_line(k, getattr(s.facts, k), lang, s.facts.bounds.get(k)) for k in clash)
         new = "; ".join(R.fact_line(k, v, lang, s.pending_bounds.get(k)) for k, v in clash.items())
@@ -519,12 +524,27 @@ def _missed(s: Session, h: Heard) -> str:
     return head + " " + (R.say(f"help_{slot}", s.lang) if f"help_{slot}" in R.T else _question(s) or R.say("anything_else", s.lang))
 
 
+def _named_states(text: str) -> set[str]:
+    norm = normalize(text)
+    return {v for k, v in STATE_ALIASES.items() if _has(norm, {normalize(k)})}
+
+
+def _state_missed(s: Session, h: Heard) -> str:
+    words = _redact(h.text).strip()
+    if not words or len(words) > 60 or (s.lang == "en" and has_devanagari(words)):
+        return R.say("state_missed_plain", s.lang)
+    return R.say("state_missed", s.lang, words=words)
+
+
 def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = None, confidence: float | None = None) -> dict:
     """One utterance in, one reply out. `words` and `confidence` come from the speech engine when it was spoken."""
     t0 = time.perf_counter()
     s = SESSIONS[sid]
     s.updated = time.time()
+    if source == "voice":
+        text = repair(text, s.asked, bool(s.pending) or s.asked in BOOL_SLOTS)
     h = hear(text, s.asked)
+    missed, s.misses, s.near = s.misses, 0, []
     clarify, s.clarify = s.clarify, None
     s.turns += 1
     if clarify and (h.yes or h.no) and "supply_kind" not in h.facts:
@@ -560,6 +580,16 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     def lost() -> None:
         """Nothing in the sentence was usable: let the language model reply if there is one, else explain the question."""
         nonlocal llm_meta
+        s.misses = missed + 1
+        short = len(normalize(text).split()) <= 5          # an answer that was misheard, not a remark
+        if s.misses > 1 and short:
+            say.append(R.say("still_missed", lang))
+            say.append(_question(s))
+            return
+        if s.asked == "state" and short:
+            s.near = h.places_near
+            say.append(_state_missed(s, h))
+            return
         got, used, llm_meta = _ask_llm(s, text)
         if got:
             say.append(got)
@@ -710,9 +740,16 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         got, llm_meta = llm.extract(text, s.asked, h.numbers)
         h.facts.update(got)
 
+    # two States in one answer: neither is taken before the person says which
+    if len(h.places_near) == 2 and s.asked == "state" and "state" not in h.facts and not say and not h.question and h.places_near[1] in _named_states(text):
+        s.near = h.places_near
+        s.pending.pop("state", None)
+        a, b = (R.state_name(x, lang) for x in s.near)
+        say.append(R.say("which_state", lang, a=a, b=b))
+        return finish()
     # 3. pending read-back
-    if s.pending and (h.yes or h.no) and set(h.facts) <= {s.asked}:
-        h.facts = {}
+    if s.pending and (h.yes or h.no) and set(h.facts) <= {s.asked} and (s.asked in BOOL_SLOTS or all(s.pending.get(k) == v for k, v in h.facts.items())):
+        h.facts = {}          # "yes, Bihar" says yes to Bihar. "no, Delhi" is a new value and is read back below
     if s.pending:
         if h.facts:                     # "no, 48 lakh" -> corrected value, read back again
             _hold(s, h, h.facts, meta)
@@ -730,6 +767,16 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
             if not say and (h.question or (topic and topic["strong"])):
                 llm_meta = _answer(s, text, say, cites, topic)
             elif not say:
+                s.misses = missed + 1
+                if "state" in s.pending and set(s.pending) == {"state"}:       # not a yes, so the State on hold was probably wrong
+                    s.pending, s.pending_bounds, s.near = {}, {}, h.places_near
+                    say.append(R.say("still_missed", lang) if s.misses > 1 else _state_missed(s, h))
+                    return finish()
+                if s.misses > 1:                                              # the same question a third time helps nobody
+                    s.pending, s.pending_bounds = {}, {}
+                    say.append(R.say("still_missed", lang))
+                    say.append(_question(s))
+                    return finish()
                 say.append(R.say("not_clear", lang))
             ask_on()
             return finish()

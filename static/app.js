@@ -285,6 +285,7 @@ function drawQuick(s) {
     $("#quick").replaceChildren(el("button", { class: "note", onclick: () => openTab("form") }, t("seeNote")), el("button", { class: "change", onclick: pickAnswer }, t("change")));
     return;
   }
+  if (!play && s.misses > 1) typing = true;          // two misses in a row: the text box is there without asking for it
   const list = play || settled ? [] : s.choices, yn = list.some((c) => c.kind === "yes");
   $("#quick").classList.toggle("many", list.length > 4); $("#quick").classList.toggle("chips", list.length > 0 && !yn); $("#quick").scrollLeft = 0;
   $("#quick").replaceChildren(...(canFill(s) ? [el("button", { class: "note", id: "fillNow", onclick: () => openForm(hands) }, t(fill.filled() ? "seeForm" : "fillNow"))] : []), ...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
@@ -507,7 +508,7 @@ function listenFull(lang, words, patience) {
 const chatPatience = (x) => (yesNo(x) ? 500 : noise(x) || unfinished(x) ? 3000 : x.split(" ").length < 3 ? 1000 : 1500);
 async function hear() {
   if (rec || !last) return; const me = hear.turn = (hear.turn || 0) + 1; if (!silent) { buzz(15); chime(); }
-  const wait = listenFull(last.session.lang, (x) => handsLine(x), chatPatience);
+  const wait = listenFull(last.session.ear || last.session.lang, (x) => handsLine(x), chatPatience);
   if (rec) { $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", t("pause")); } handsLine();
   const got = await wait; if (me !== hear.turn) return; const heard = plain(got.text || "");
   if (heard && !(noise(got.text) && !yesNo(got.text)) && !(heard.length > 14 && plain(last.say || "").includes(heard))) { silent = 0; send(got.text, "voice", got.sure, null, null, got.others); return; }      // our own voice or a stray "and" is not an answer
