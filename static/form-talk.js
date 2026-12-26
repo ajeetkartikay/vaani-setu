@@ -1,0 +1,100 @@
+// The draft form by voice: ask one question, listen, write the answer into its field, read it back with the next question.
+// Saying "no" corrects the last answer, so nothing has to be touched. This file sends nothing itself. What the browser does
+// with the sound is explained to the person before the first use (see formMicNote in app.js).
+import * as V from "./form-voice.js";
+
+const spaced = (x) => x.split("").join(" "), spell = (x) => x.replace(/@/g, " at ").replace(/\./g, " dot ").replace(/_/g, " underscore ").replace(/-/g, " dash ");
+const one = (k, ask, what, more = {}) => ({ ks: [k], ask, what, take: (x) => { const v = (more.as || V.text)(x); return v ? { [k]: v } : null; }, english: true, ...more });
+const num = (k, ask, what, len, more = {}) => one(k, ask, what, { len, as: V.digits, read: (v) => spaced(v[k]), ...more });
+const when = (k, ask, what) => ({ ks: [k], ask, what, take: (x, today) => { const v = V.date(x, today); return v ? { [k]: v } : null; }, read: (v, lang) => V.dateWords(v[k], lang), hint: ["Say the day, the month and the year, like 9 June 1999.", "दिन, महीना और साल बोलिए, जैसे 9 जून 1999।"] });
+// `english`: the real form is in English letters, so these answers are listened to in Indian English, which also writes Hindi names well.
+const Q = {
+  name: { ks: ["first", "middle", "last"], english: true, ask: ["What is your full name, as printed on your PAN card?", "PAN कार्ड पर छपा आपका पूरा नाम क्या है?"], what: /\b(my |full )?name\b|नाम/i, take: V.fullName, read: (v) => [v.first, v.middle, v.last].filter(Boolean).join(" ") },
+  mobile: num("mobile", ["What is your mobile number?", "आपका मोबाइल नंबर क्या है?"], /mobile|phone|मोबाइल|फ़ोन|फोन/i, 10), email: one("email", ["What is your email address?", "आपका ईमेल पता क्या है?"], /e-?mail|ईमेल/i, { as: V.email, read: (v) => spell(v.email), hint: ["Say it like ramesh at gmail dot com.", "ऐसे बोलिए: ramesh at gmail dot com।"] }),
+  trade: one("trade", ["What is your shop called? If it has no name, say skip.", "आपकी दुकान का नाम क्या है? नाम न हो तो छोड़ो बोलिए।"], /shop('s)? name|trade|दुकान का नाम/i, { free: true }),
+  father: one("father", ["What is your father's full name?", "आपके पिता का पूरा नाम क्या है?"], /father|papa|pita|पिता/i, { as: V.name }), born: when("born", ["What is your date of birth?", "आपकी जन्म तारीख़ क्या है?"], /birth|janm|जन्म/i),
+  gender: one("gender", ["What is your gender: male, female or other?", "आपका लिंग क्या है: पुरुष, महिला या अन्य?"], /gender|लिंग/i, { as: V.gender, english: false }),
+  building: one("building", ["Now the shop's address. What is the shop or building number?", "अब दुकान का पता। दुकान या मकान नंबर क्या है?"], /building|shop number|दुकान नंबर|मकान/i), road: one("road", ["Which road or street is it on?", "किस सड़क या गली में है?"], /road|street|सड़क|गली/i),
+  town: one("town", ["Which town, village or area?", "कौन सा शहर, गाँव या मोहल्ला?"], /town|village|area|city|शहर|गाँव|मोहल्ला/i), district: one("district", ["Which district?", "कौन सा ज़िला?"], /district|zila|ज़िला|जिला/i),
+  state: one("state", ["Which State is your shop in?", "आपकी दुकान किस राज्य में है?"], /state|राज्य/i, { as: V.state, english: false }), pin: num("pin", ["What is the PIN code?", "PIN कोड क्या है?"], /pin|पिन/i, 6),
+  homeSame: { ks: ["homeSame"], yn: true, ask: ["Is your home at the same address as the shop? Say yes or no.", "क्या आपका घर भी दुकान के पते पर है? हाँ या नहीं बोलिए।"], what: /home|house|घर/i, take: (x) => { const a = V.yesNo(x) || (/\bsame\b|वही|इसी/.test(x) ? "yes" : /different|other|अलग|दूसर/.test(x) ? "no" : null); return a ? { homeSame: a === "yes" ? "Yes" : "No" } : null; } },
+  h_building: one("h_building", ["Now your home address. What is the house number?", "अब घर का पता। मकान नंबर क्या है?"]), h_road: one("h_road", ["Which road or street is your home on?", "घर किस सड़क या गली में है?"]), h_town: one("h_town", ["Which town, village or area is your home in?", "घर किस शहर, गाँव या मोहल्ले में है?"]),
+  h_district: one("h_district", ["Which district is your home in?", "घर किस ज़िले में है?"]), hState: one("hState", ["Which State is your home in?", "घर किस राज्य में है?"], null, { as: V.state, english: false }), h_pin: num("h_pin", ["What is your home's PIN code?", "घर का PIN कोड क्या है?"], null, 6),
+  began: when("began", ["On which date did the business start?", "कारोबार किस तारीख़ को शुरू हुआ?"], /start|began|शुरू/i), liable: when("liable", ["On which date did you cross the sales limit, or begin the sale that needs registration?", "किस तारीख़ को बिक्री सीमा से ऊपर गई, या वह बिक्री शुरू हुई जिसके लिए रजिस्ट्रेशन चाहिए?"], /necessary|limit|registration|सीमा|रजिस्ट्रेशन/i),
+  goods: { ks: ["goods1", "goods2", "goods3", "goods4", "goods5"], english: true, ask: ["What do you sell the most? Say up to five items, like biscuits, soap and tea.", "सबसे ज़्यादा क्या बिकता है? पाँच तक सामान बोलिए, जैसे बिस्कुट, साबुन और चाय।"], what: /goods|item|sell|सामान|बिक/i, take: (x) => { const v = V.items(x); return v.length ? Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`goods${n}`, v[n - 1] || ""])) : null; }, read: (v) => Object.values(v).filter(Boolean).join(", ") },
+};
+const STEP = { name: ["name"], contact: ["mobile", "email"], trade: ["trade"], person: ["father", "born", "gender"], shop: ["building", "road", "town", "district", "state", "pin"], home: ["homeSame"], dates: ["began", "liable"], goods: ["goods"] };
+const HOME = ["h_building", "h_road", "h_town", "h_district", "hState", "h_pin"];
+const W = {
+  hello: ["I'll ask, and you answer aloud. If I write something wrong, say no.", "मैं पूछूँगा, आप बोलकर जवाब दीजिए। कुछ ग़लत लिखूँ तो नहीं बोलिए।"], sorry: ["Let's fix that.", "इसे ठीक करते हैं।"], miss: ["I didn't get that.", "यह समझ नहीं आया।"], need: ["The form needs this one.", "फ़ॉर्म में यह ज़रूरी है।"],
+  rest: ["Say the remaining digits.", "बाकी अंक बोलिए।"], keep: ["Say yes to keep it, or say it again.", "ऐसे ही रखना है तो हाँ बोलिए, या फिर से बताइए।"], check: ["Let me read it back.", "एक बार पढ़कर सुनाता हूँ।"], known: ["as you told me", "जैसा आपने बताया"],
+  sure: ["Does all of this match your papers? Say yes, or say what to change, like mobile number.", "क्या यह सब आपके कागज़ों से मिलता है? हाँ बोलिए, या बताइए क्या बदलना है, जैसे मोबाइल नंबर।"], which: ["Which one should I change? Say its name, like date of birth. Say yes if all is right.", "क्या बदलना है? नाम बोलिए, जैसे जन्म तारीख़। सब सही हो तो हाँ बोलिए।"], typeIt: ["You can also type this one.", "इसे लिख भी सकते हैं।"],
+};
+
+/** `f` is the form: at(), ids, d(), put(values), problem(k), label(k), mark(k), jump(step), finish(), today(). `see` speaks and listens. */
+export function interview(f, see) {
+  let on = false, turn = 0, greeted = false, fixing = false, trail = [];
+  const lang = () => see.lang(), w = (p) => p[lang() === "hi" ? 1 : 0], t = (k) => w(W[k]);
+  const list = (i = f.at()) => { const id = f.ids[i]; return id ? [...STEP[id], ...(id === "home" && f.d().homeSame === "No" ? HOME : [])] : []; };
+  const open = (n) => Q[n].ks.every((k) => !f.d()[k]) || f.problem(Q[n].ks[0], true), stepOf = (n) => f.ids.findIndex((id, i) => STEP[id].includes(n) || (id === "home" && HOME.includes(n)));
+  const read = (n) => { const v = Object.fromEntries(Q[n].ks.map((k) => [k, f.d()[k] || ""])); return Q[n].read ? Q[n].read(v, lang()) : f.shown(Q[n].ks[0]) || ""; };
+  const join = (...x) => x.filter(Boolean).map((v) => (/[.?!।:]$/.test(v) ? v : `${v}${lang() === "hi" ? "।" : "."}`)).join(" ");
+  function pause() { on = false; turn += 1; see.stop(); f.status("off"); }
+
+  /** The question after `n`: the rest of this step, then the next step, then the review. */
+  function after(n) {
+    const l = list(), from = n ? l.indexOf(n) + 1 : 0, next = l.slice(from).find((x) => open(x) && !(fixing && Q[x].free)); if (next) return next;
+    if (fixing) { fixing = false; f.jump(f.ids.length); return "again"; }
+    for (let i = f.at() + 1; i < f.ids.length; i++) { const x = list(i).find(open); if (x) { f.jump(i); return x; } }
+    f.jump(f.ids.length); return "review";
+  }
+  const everything = () => f.ids.flatMap((_, i) => list(i)).filter((n) => read(n)).map((n) => `${f.label(n === "name" ? "name" : n === "goods" ? "goods" : Q[n].ks[0])}: ${read(n)}`);
+  const question = (n) => (n === "review" ? join(t("check"), ...everything(), t("sure")) : n === "again" ? t("sure") : w(Q[n].ask));
+
+  async function go(start) {
+    const me = turn += 1; on = true; see.stop(); const alive = () => on && me === turn;
+    fixing = !!(start && start.fixing) || (fixing && f.at() < f.ids.length);
+    let name = f.at() >= f.ids.length ? "review" : start && start.fixing ? list()[0] : after(null), lead = greeted ? "" : t("hello"), line = question(name), part = "", keep = false, silent = 0, misses = 0, redo = null; greeted = true;
+    const move = (to) => { name = to; part = ""; keep = false; misses = 0; line = question(name); };
+    while (alive()) {
+      const q = Q[name]; f.mark(q ? q.ks[0] : null); f.status("speaking");
+      if (!redo) {
+        if ((lead || line) && !await see.tell(join(lead, line))) return; if (!alive()) return; lead = "";
+        f.status("listening"); const got = await see.listen(q && q.english ? "en" : lang(), (x) => { if (alive()) f.status("listening", x); }); if (!alive()) return;
+        if (got.problem) { pause(); f.status("off", got.problem); return; }
+        if (!got.text) { silent += 1; if (silent >= 5) return pause(); line = silent % 2 ? "" : name === "review" ? t("sure") : question(name); continue; }      // wait once in silence, then ask again
+        silent = 0; redo = [got.text, ...(got.others || [])];
+      }
+      const said = redo, text = said[0], cmd = V.command(text), yn = V.yesNo(text); redo = null; f.status("thinking", text);
+      if (cmd === "stop") return pause();
+      if (cmd === "repeat") { line = question(name); continue; }
+      const wrong = q && !keep && (q.yn ? /^(wrong|galat|गलत|ग़लत)/i.test(text) : yn === "no") && !V.command(V.afterNo(text));
+      if (cmd === "back" || wrong) {                      // "no" right after an answer was read back means that answer
+        const last = trail.pop(); if (!last) { line = q ? question(name) : t("which"); continue; }
+        if (stepOf(last) !== f.at()) f.jump(stepOf(last)); const fix = cmd ? "" : V.afterNo(text); move(last); lead = t("sorry"); if (fix) redo = [fix]; continue;
+      }
+      if (!q) {                                           // the review
+        if (yn === "yes") { on = false; turn += 1; f.finish(); return; }
+        const at = Object.keys(Q).filter((n) => Q[n].what && n !== "name").find((n) => Q[n].what.test(text)) || (Q.name.what.test(text) ? "name" : null);
+        if (at) { fixing = true; f.jump(stepOf(at)); trail = []; move(at); } else line = t("which"); continue;
+      }
+      if (keep && yn) { if (yn === "yes") { trail.push(name); move(after(name)); } else { keep = false; const fix = V.afterNo(text); if (fix) redo = [fix]; else line = question(name); } continue; }
+      if (cmd === "skip") { if (q.free) { f.put({ [q.ks[0]]: "" }); trail.push(name); move(after(name)); } else { lead = t("need"); line = question(name); } continue; }
+      if (yn === "yes" && !q.yn) { line = ""; continue; }  // a "yes" to what was read back: go on listening
+
+      let best = null;
+      for (const x of said) {
+        let v = q.take(x, f.today()); if (!v) continue; const k = q.ks[0];
+        if (q.len) { let n = q.len === 10 ? v[k].replace(/^(?:91|0)(?=\d{10}$)/, "") : v[k]; if (part && n.length !== q.len) n = part + n; v = { [k]: n }; if (n.length < q.len) { if (!best) best = { v, short: n }; continue; } }
+        const p = q.ks.map((key) => (v[key] ? f.trial(key, v) : null)).find(Boolean) || null; if (!best || best.short || (best.p && best.p.bad && !(p && p.bad))) best = { v, p }; if (!p) break;
+      }
+      if (!best) { misses += 1; lead = t("miss"); line = join(q.hint ? w(q.hint) : question(name), misses > 2 ? t("typeIt") : ""); continue; }
+      if (best.short) { part = best.short; f.put(best.v, true); lead = spaced(part); line = t("rest"); continue; }
+      part = ""; f.put(best.v);
+      if (best.p && best.p.bad) { misses += 1; lead = w(best.p.bad); line = join(q.hint ? w(q.hint) : question(name), misses > 2 ? t("typeIt") : ""); keep = false; continue; }
+      if (best.p) { lead = join(read(name), w(best.p.warn)); line = t("keep"); keep = true; continue; }
+      const done = name; trail.push(done); lead = read(done); move(after(done));
+    }
+  }
+  return { go, pause, on: () => on, fresh() { greeted = false; fixing = false; trail = []; }, leave() { on = false; turn += 1; see.stop(); }, hold() { turn += 1; see.stop(); f.status("held"); } };
+}

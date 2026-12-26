@@ -77,13 +77,20 @@ def start(lang: str = "hi") -> dict:
 
 
 def _best(sid: str, text: str, others: list[str]) -> str:
-    """Speech engines offer several guesses. Take the first one that answers the question, else the first one."""
-    asked = dialog.SESSIONS[sid].asked
+    """Speech engines offer several guesses. Take the first one that answers the question. A later guess wins only when it
+    says everything the first one says and also gives what was asked: "Behar" lost the State, "Bihar" has it."""
+    asked, first = dialog.SESSIONS[sid].asked, None
     for guess in [text, *others[:4]]:
         h = hear(str(guess)[:1000], asked)
-        if h.facts or h.yes or h.no or h.docs_have or h.docs_missing or h.premises or h.unknown or h.question or h.otp:
+        if not (h.facts or h.yes or h.no or h.docs_have or h.docs_missing or h.premises or h.unknown or h.question or h.otp):
+            continue
+        if first is None:
+            first = (str(guess), h)
+            if asked in h.facts or h.yes or h.no or h.question or h.otp:
+                break
+        elif asked in h.facts and first[1].facts.items() <= h.facts.items():
             return str(guess)
-    return text
+    return first[0] if first else text
 
 
 def turn(sid: str, text: str, source: str = "typed", confidence: float | None = None, others: list | None = None) -> dict:

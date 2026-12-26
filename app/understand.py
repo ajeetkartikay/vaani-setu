@@ -5,14 +5,17 @@ Reuses khata-vaani's normaliser and Indian number parser ("saadhe teen lakh", "d
 from __future__ import annotations
 
 import difflib
+import json
+import os
 import re
+from functools import lru_cache
 from dataclasses import dataclass, field
 
 from .rules import LAKH, NO_UPPER, STATES
 from .voice import regional as G
 from .voice.lexicon import MULTIPLIERS, NO_WORDS, NUMBER_WORDS, YES_WORDS
 from .voice.numbers import parse_numbers
-from .voice.textnorm import has_bengali, has_devanagari, has_tamil, normalize, tokens
+from .voice.textnorm import has_bengali, has_devanagari, has_tamil, normalize, phonetic_key, tokens
 
 
 def _n(words) -> set[str]:
@@ -39,7 +42,8 @@ STATE_ALIASES = {
     "agartala": "tripura", "mizoram": "mizoram", "nagaland": "nagaland", "meghalaya": "meghalaya", "sikkim": "sikkim",
     "arunachal": "arunachal pradesh", "goa": "goa", "puducherry": "puducherry", "pondicherry": "puducherry",
     "himachal": "himachal pradesh", "हिमाचल": "himachal pradesh", "andhra": "andhra pradesh", "jammu": "jammu and kashmir",
-    "kashmir": "jammu and kashmir", "chandigarh": "chandigarh",
+    "kashmir": "jammu and kashmir", "chandigarh": "chandigarh", "bombay": "maharashtra", "calcutta": "west bengal", "bangluru": "karnataka",
+    "banglore": "karnataka", "lakhnau": "uttar pradesh", "lukhnow": "uttar pradesh",
 }
 STATE_ALIASES.update({s: s for s in STATES})
 STATE_ALIASES.update(G.STATE_WORDS)
@@ -206,6 +210,7 @@ class Heard:
     unclear_number: bool = False                        # heard "... lakh" but not how many
     loanwords: list[str] = field(default_factory=list)  # English business words inside Indian-language speech
     code_mixed: bool = False
+    place_unknown: str | None = None                    # a place was named, and it is not one we know
     need_question: bool = False                         # "do I need GST?"
     no_agreement: bool = False
     warehouse: bool = False
@@ -345,21 +350,81 @@ NEED_CUES = _n(["lena padega", "lena hoga", "lena chahiye", "zaroorat", "zarurat
 
 MINE = _n(["i", "i'm", "my", "we", "our", "mine", "main", "mai", "mera", "meri", "mere", "hum", "hamara", "hamari", "hamare", "hoon", "hu", "मैं", "मेरा", "मेरी",
            "मेरे", "हम", "हमारा", "हमारी", "हमारे", "हूं", "हूँ", "mujhe", "मुझे", "humein", "हमें"])
-_STATE_SPELLINGS = [k for k, _ in _STATE_KEYS if k.isascii() and len(k) >= 5]
 
 
-def _near_state(toks: list[str]) -> str | None:
-    """'maharastra', 'bihaar', 'tamilnadu': a State's name with a slip in the spelling. It is read back before it counts."""
-    known = dict(_STATE_KEYS)
+def _sound(words: str) -> str:
+    """How a name sounds, in any script: 'Behar', 'Bihaar' and 'बेहार' all give the key of 'Bihar'."""
+    return re.sub(r"(.)\1+", r"\1", phonetic_key(words).replace(" ", "").replace("e", "i").replace("o", "u"))
+
+
+_PLACE_SOUNDS: dict[str, str] = {}
+for _k, _v in _STATE_KEYS:
+    if len(_sound(_k)) >= 4:
+        _PLACE_SOUNDS.setdefault(_sound(_k), _v)
+# only these may also be reached by a near miss ("telegana"); smaller towns need the right sound, or "Rampur" would become Raipur
+_BIG_PLACES = {k: v for k, v in _PLACE_SOUNDS.items() if k in {_sound(x) for x in (*STATES, "arunachal", "himachal", "bengaluru", "kolkata", "mumbai", "hyderabad", "lucknow", "chennai", "ahmedabad", "chhattisgarh")}}
+BEFORE_PLACE = _n(["in", "at", "from", "near"])
+LIKE_BIHAR = _n(["bahar", "baahar", "vihar", "bihara", "बाहर", "बहार", "विहार"])
+AFTER_PLACE = _n(["mein", "me", "mai", "se", "ka", "ki", "में", "मे", "से", "का", "की"])
+# words that stand where a place could stand, or sound like one, and are not one
+NOT_A_PLACE = _n("""a an the my our your his her this that and or i we is am are it here there near bahar baahar बाहर ghar घर home house shop store dukaan dukan दुकान market bazaar bazar bazaar बाजार
+    city town village state area gaon gaanv गांव shahar shehar शहर rajya राज्य स्टेट india bharat भारत year years month months april march last next saal साल mahine महीने lakh लाख crore करोड़ hazar हजार total cash online
+    business work trade kaam काम retail wholesale general goods services saamaan saman सामान maal माल main mein mera meri mere hum ham मैं मेरा मेरी मेरे हम kirana किराना grocery one two rent kiraye किराये
+    between short time future fact case addition order full part charge हिंदी hindi english yahan yahin wahan यहां यहीं वहां isme usme इसमें उसमें kab kahan कहां pehle पहले baad बाद kisi किसी sab सब ek एक apne अपने apni अपनी
+    amazon flipkart meesho website gst जीएसटी tax pan aadhaar april government sarkar सरकार portal bank customer customers grahak ग्राहक""".split())
+
+
+@lru_cache(maxsize=1)
+def _everyday_words() -> frozenset[str]:
+    """Every word our own questions, answers and word lists use. None of them is a misspelled place."""
+    with open(os.path.join(os.path.dirname(__file__), "knowledge", "faq.json"), encoding="utf-8") as fh:
+        book = json.load(fh)
+    texts = [w for v in book["ideas"].values() for w in v] + [w for i in book["items"] for w in i["words"]] + [t.get(k, "") for t in book["topics"] for k in ("en", "hi")]
+    texts += [w for v in list(globals().values()) if isinstance(v, set) for w in v if isinstance(w, str)]
+    places = {w for k, _ in _STATE_KEYS for w in k.split()}
+    return frozenset(w for x in texts for w in normalize(x).split()) - places
+
+
+def find_place(toks: list[str], asked: bool) -> tuple[str | None, str | None]:
+    """A State or town whose name is spelled or heard a little wrong: (State, None). A name said where a place belongs that
+    is not known here: (None, the name). It is always read back before it counts."""
     if " ".join(toks) in ("gaya", "गया", "gaya bihar"):       # the town, not the verb
-        return "bihar"
-    for size in (3, 2, 1):
-        for i in range(len(toks) - size + 1):
-            words = "".join(toks[i:i + size])
-            hit = difflib.get_close_matches(words, _STATE_SPELLINGS, n=1, cutoff=0.86) if len(words) >= 5 else []
-            if hit:
-                return known[hit[0]]
-    return None
+        return "bihar", None
+    spots: list[list[str]] = []
+    for i, w in enumerate(toks):
+        if w in BEFORE_PLACE:
+            spots.append(toks[i + 1:i + 4])
+        elif w in AFTER_PLACE and i:
+            spots += [toks[max(0, i - n):i] for n in (3, 2, 1)]
+    if asked and len(toks) <= 6:
+        spots.append(toks)
+    best = (0.0, None)
+    for spot in spots:
+        for size in (3, 2, 1):
+            for i in range(len(spot) - size + 1):
+                part = spot[i:i + size]
+                if set(part) & (NOT_A_PLACE | _everyday_words()):
+                    continue
+                key = _sound(" ".join(part))
+                if len(key) < 4:
+                    continue
+                if key in _PLACE_SOUNDS:
+                    return _PLACE_SOUNDS[key], None
+                if not asked:
+                    continue
+                for hit in difflib.get_close_matches(key, _BIG_PLACES, n=1, cutoff=0.8):
+                    ratio = difflib.SequenceMatcher(None, key, hit).ratio()
+                    if hit[0] == key[0] and ratio > best[0]:
+                        best = (ratio, _BIG_PLACES[hit])
+    if best[1]:
+        return best[1], None
+    if asked and (len(toks) == 1 and toks[0] in LIKE_BIHAR or any(a in ("in", "from") and b in LIKE_BIHAR for a, b in zip(toks, toks[1:]))):
+        return "bihar", None                                # "bahar" (outside) is how the microphone often writes Bihar
+    for spot in spots if asked else []:
+        name = [w for w in spot[:1] if w.isalpha() or not w.isascii()] if len(toks) > 1 else []
+        if name and len(name[0]) >= 3 and name[0] not in NOT_A_PLACE | _everyday_words() and not any(c.isdigit() for c in name[0]):
+            return None, name[0]
+    return None, None
 
 
 # "fees 5000 hai na", "hai na?": asks to agree, and the "na" is not a no
@@ -434,8 +499,8 @@ def hear(text: str, expecting: str | None = None) -> Heard:
             h.facts["state"] = state
             break
     else:
-        near = _near_state(toks) if expecting == "state" and len(toks) <= 6 else None
-        if near and not h.abroad:
+        near, h.place_unknown = find_place(toks, expecting == "state") if not h.abroad else (None, None)
+        if near:
             h.facts["state"] = near
 
     # supply kind

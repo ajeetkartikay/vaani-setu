@@ -29,6 +29,8 @@ const T = {
   formEmpty: ["This fills in as you talk.", "बातचीत के साथ यह भरता जाएगा।"], print: ["Print or save as PDF", "प्रिंट या PDF"], share: ["Share with a CA", "CA को भेजिए"], copied: ["Copied. Paste it into any message.", "कॉपी हो गया। किसी भी मैसेज में पेस्ट कीजिए।"],
   fillNow: ["Fill my form", "मेरा फ़ॉर्म भरें"], seeForm: ["See my form", "मेरा फ़ॉर्म देखें"], shareLess: ["Sharing leaves out your personal details. Printing includes them.", "भेजने पर आपकी निजी जानकारी नहीं जाती। प्रिंट में वह होती है।"],
   open: ["Open the source page", "मूल पन्ना खोलिए"], ok: ["Continue", "आगे बढ़ें"], useType: ["Type instead", "लिखकर पूछें"], micHead: ["Before you speak", "बोलने से पहले"],
+  formMicNote: ["To fill the form by voice, Chrome sends the sound of your answers (name, phone number, address) to Google, which turns it into words. It may also use Google's voice to read them back. Nothing goes to our server or to an AI model.", "बोलकर फ़ॉर्म भरने के लिए Chrome आपके जवाबों की आवाज़ (नाम, फ़ोन नंबर, पता) Google को भेजता है, जो उसे शब्दों में बदलता है। पढ़कर सुनाने में भी Google की आवाज़ लग सकती है। हमारे सर्वर या किसी AI मॉडल को कुछ नहीं जाता।"],
+  formMicHands: ["Never say your PAN, Aadhaar, OTP, password or bank account. I won't ask for them. To keep any detail off Google, type it instead.", "PAN, आधार, OTP, पासवर्ड या बैंक खाता कभी मत बोलिए। मैं ये पूछूँगा भी नहीं। जो जानकारी Google को नहीं देनी, उसे लिखिए।"],
   micNote: ["Your browser turns speech into text, and Chrome sends the sound to Google to do it. Never say an OTP, password or ID number. If you'd rather not send sound, type.", "आवाज़ को शब्दों में आपका ब्राउज़र बदलता है, और Chrome इसके लिए आवाज़ Google को भेजता है। OTP, पासवर्ड या कोई ID नंबर मत बोलिए। आवाज़ नहीं भेजनी तो लिखकर पूछिए।"], micHands: ["After each reply I start listening again by myself. Tap the mic any time to pause.", "हर जवाब के बाद मैं खुद फिर सुनने लगता हूँ। रोकना हो तो कभी भी माइक दबाइए।"],
   askNote: ["The note for a CA is ready, with the exact question to ask.", "CA के लिए नोट तैयार है, उसमें पूछने का सही सवाल लिखा है।"], noForm: ["No form is needed now.", "अभी किसी फ़ॉर्म की ज़रूरत नहीं।"], formLang: ["", "असली फ़ॉर्म अंग्रेज़ी में होता है, इसलिए यह नमूना भी अंग्रेज़ी में है।"], noteLang: ["", "यह नोट CA के पढ़ने के लिए अंग्रेज़ी में है।"],
   summary: ["This is a short summary, not the full legal text.", "यह छोटा सार है, पूरा कानूनी पाठ नहीं।"], checkedOn: ["Checked on", "जाँच की तारीख़:"], unchecked: ["Not yet compared line by line with the official text.", "सरकारी पाठ से पंक्ति-दर-पंक्ति मिलान बाकी है।"], copy: ["Open the copy we read", "जो कॉपी हमने पढ़ी, वह खोलिए"],
@@ -249,7 +251,7 @@ async function drawForm(s) {
   if (p.mock_reg01) {
     fill.keep(s.id, p.mock_reg01["Part A"].State); const full = fill.filled(), m = full ? fill.merge(p.mock_reg01) : p.mock_reg01;
     box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formLang")), fill.card(), actions, ...(full ? [el("p", { class: "muted" }, t("shareLess"))] : []), el("div", { class: "form" }, el("span", { class: "stamp" }, full && fill.sample() ? "SAMPLE · NOT FILED" : "MOCK · NOT FILED"), el("p", { class: "muted" }, m.form), el("h4", {}, "Part A"), dl(m["Part A"], m.mine), el("h4", {}, "Part B"), dl(m["Part B"], m.mine),
-      el("h4", {}, "Next steps, which you do yourself"), el("ul", {}, p.next_steps.map((x) => el("li", {}, x))), el("p", { class: "muted" }, p.disclaimer)));
+      el("h4", {}, "Next steps, which you do yourself"), el("ul", {}, p.next_steps.map((x) => el("li", {}, x)))));
   } else if (p.escalation) {
     const e = p.escalation;
     box.replaceChildren(el("h3", {}, t("tNote")), el("p", { class: "muted" }, t("noteLang")), actions, el("div", { class: "form note" }, el("p", { class: "muted" }, `For: ${e.for}`), el("h4", {}, "Question to ask"), el("p", { class: "big-q" }, e.question_for_the_expert),
@@ -259,7 +261,8 @@ async function drawForm(s) {
   else box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formEmpty")), art(papersArt()));
 }
 /** The person's own details live in form.js, in this tab only. The engine never sees them. */
-const fill = draftForm({ el, icon, lang: () => ui, say: (x) => { if (voiced()) speak(x); }, hushed: () => { hands = false; cut(); quiet(); handsLine(); },
+const fill = draftForm({ el, icon, lang: () => ui, say: (x) => { if (voiced()) speak(x); }, canHear: () => !!SR, agreed: () => micAgreed("form"), stop: () => { cut(); quiet(); }, example: () => !!last && last.session.id === exampleSid,
+  tell: async (x) => { if (voiced()) { if (!await speak(x, true)) return false; await wait(280); } else await wait(700); return true; }, listen: hearOnce, hushed: () => { hands = false; cut(); quiet(); handsLine(); },
   stateName: (lang) => { const s = last.session.facts.state; return (lang || ui) === "hi" ? both(last.session.fact_rows.find((r) => r.fact === "state") || {}, "value") || s : s.replace(/\b(?!and\b)[a-z]/g, (x) => x.toUpperCase()); },
   changed: (show) => { if (!last) return; drawForm(last.session); drawQuick(last.session); if (show) { if (tab !== "form") openTab("form"); else $("#p-form").scrollTop = 0; } } });
 async function share(btn, sid) {
@@ -269,6 +272,10 @@ async function share(btn, sid) {
 }
 
 
+/** A form is offered only when one is needed and every question is settled. */
+const canFill = (s) => !play && !Object.keys(s.pending).length && !s.choices.length && s.premises && s.phase === "done" && s.decision && s.decision.status === "REQUIRED";
+const FILL = /\b(fill|bhar\w*|start)\b.*\bform\b|\bform\b.*\b(fill|bhar\w*|start)\b|फ़?़?ॉ?र्म.*भर/i;
+async function openForm(aloud) { await drawForm(last.session); openTab("form"); if (!fill.filled()) fill.open(aloud); }
 /** Buttons for the answers that fit the question. The engine says which ones: Yes and No only come with a yes/no question. */
 function drawQuick(s) {
   const pending = Object.keys(s.pending).length, settled = !play && !pending && !s.rechecking && s.phase === "done" && s.decision && s.decision.status === "AMBIGUOUS";
@@ -278,9 +285,8 @@ function drawQuick(s) {
     return;
   }
   const list = play || settled ? [] : s.choices, yn = list.some((c) => c.kind === "yes");
-  const canFill = !play && !pending && !list.length && s.premises && s.phase === "done" && s.decision && s.decision.status === "REQUIRED";
   $("#quick").classList.toggle("many", list.length > 4); $("#quick").classList.toggle("chips", list.length > 0 && !yn); $("#quick").scrollLeft = 0;
-  $("#quick").replaceChildren(...(canFill ? [el("button", { class: "note", id: "fillNow", onclick: () => { if (fill.filled()) openTab("form"); else { openTab("form"); fill.open(); } } }, t(fill.filled() ? "seeForm" : "fillNow"))] : []), ...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
+  $("#quick").replaceChildren(...(canFill(s) ? [el("button", { class: "note", id: "fillNow", onclick: () => openForm(hands) }, t(fill.filled() ? "seeForm" : "fillNow"))] : []), ...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
     ...(yn ? [el("button", { class: "keys", id: "keys", "aria-label": t("useType"), "aria-expanded": String(typing), onclick: () => { if (typing) { typing = false; drawQuick(last.session); } else showType(); } }, icon("keys"))] : []));
   $("#typebar").hidden = !!play || !(typing || !yn);
 }
@@ -376,7 +382,9 @@ async function begin(lang) {
 let hush = 0;
 function talkFor(text) { mood("speaking"); clearTimeout(hush); hush = setTimeout(() => { if ($("#stage").dataset.mood === "speaking" && !(window.speechSynthesis && speechSynthesis.speaking)) mood("idle"); }, Math.min(3600, 700 + text.length * 14)); }
 async function send(text, source = "typed", confidence = null, shown = null, caption = null, others = []) {
-  if (!text.trim() || !last) return; const me = run, was = last.session, status = was.decision && was.decision.status, seen = was.impact && was.impact.t;
+  if (!text.trim() || !last) return;
+  if (canFill(last.session) && FILL.test(text) && !/\?|\b(how|kaise|why|kyon)\b|कैसे|क्यों/i.test(text)) { const aloud = source === "voice"; quiet(); cut(); bubble("me", text); return openForm(aloud); }
+  const me = run, was = last.session, status = was.decision && was.decision.status, seen = was.impact && was.impact.t;
   quiet(); cut(); typing = false; if (tab !== "talk" && !wide.matches && !play) openTab("talk"); $("#quick").replaceChildren(); const mine = bubble("me", shown || text, null, caption); mood("thinking"); if (!sized) chatSize(LOW);
   $("#chat").lastElementChild.append(dots());
   try {
@@ -391,11 +399,12 @@ async function act(name, args) { const me = run, r = await engine.call(name, { s
 // ------------------------------------------------------------------ the voice: the browser's own, one sentence at a time
 let saying = 0, talking = false;
 const voices = () => ("speechSynthesis" in window ? speechSynthesis.getVoices() : []); voices();
-function voiceFor(lang) { const fit = voices().filter((v) => v.lang.replace("_", "-").startsWith(lang)); return fit.find((v) => v.lang.endsWith("IN") && /google|natural|online/i.test(v.name)) || fit.find((v) => v.lang.endsWith("IN")) || fit[0]; }
+/** Personal details are read back with a voice that works on the device, when there is one. */
+function voiceFor(lang, personal) { let fit = voices().filter((v) => v.lang.replace("_", "-").startsWith(lang)); if (personal && fit.some((v) => v.localService)) fit = fit.filter((v) => v.localService); return fit.find((v) => v.lang.endsWith("IN") && /google|natural|online/i.test(v.name)) || fit.find((v) => v.lang.endsWith("IN")) || fit[0]; }
 /** Says a reply. Resolves to true when it is finished, false when something cut it off. Browsers stop long speech midway, so it goes in short pieces. */
-async function speak(text) {
+async function speak(text, personal) {
   quiet(); if (!("speechSynthesis" in window) || !text) return true;
-  const me = saying, hi = /[\u0900-\u097f]/.test(text), voice = voiceFor(hi ? "hi" : "en");
+  const me = saying, hi = /[\u0900-\u097f]/.test(text), voice = voiceFor(hi ? "hi" : "en", personal);
   if (!voice && voices().length) { live(t("noVoice")); return true; }
   const aloud = text.replace(/₹([\d.,]*\d)(\s*(?:लाख|करोड़|हज़ार|lakh|crore))?/g, (_, n, unit = "") => `${n}${unit} ${hi ? "रुपये" : "rupees"}`), parts = [];
   for (const x of aloud.split(/(?<=[।!?;:])\s+|(?<=\D\.)\s+/)) { if (parts.length && (parts.at(-1) + x).length < 90) parts[parts.length - 1] += ` ${x}`; else parts.push(x); }
@@ -447,11 +456,11 @@ async function listen() {
   hands = true; silent = 0; quiet(); live(""); hear();
 }
 /** Where the sound goes, shown once before the first use. */
-function micAgreed() {
-  if (store.get("mic-ok")) return true;
+function micAgreed(kind) {
+  const key = kind === "form" ? "form-mic-ok" : "mic-ok"; if (store.get(key)) return true;
   return new Promise((pick) => {
     const sheet = $("#sheet"); let yes = false;
-    openSheet(el("h3", {}, t("micHead")), el("blockquote", {}, el("p", {}, t("micNote")), el("p", {}, t("micHands"))), el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => { yes = true; store.set("mic-ok", "1"); sheet.close(); } }, t("ok")), el("button", { class: "btn alt", onclick: () => { sheet.close(); showType(); } }, t("useType"))));
+    openSheet(el("h3", {}, t("micHead")), el("blockquote", {}, el("p", {}, t(kind ? "formMicNote" : "micNote")), el("p", {}, t(kind ? "formMicHands" : "micHands"))), el("div", { class: "actions" }, el("button", { class: "btn", onclick: () => { yes = true; store.set(key, "1"); sheet.close(); } }, t("ok")), el("button", { class: "btn alt", onclick: () => { sheet.close(); if (!kind) showType(); } }, t("useType"))));
     sheet.addEventListener("close", () => pick(yes), { once: true });
   });
 }
@@ -462,7 +471,7 @@ function hear() {
   mine.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; conf = x[0].confidence || null; others = [...x].slice(1).map((o) => o.transcript); } else now += x[0].transcript; } mine.said = final || now; handsLine(mine.said); };
   mine.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "audio-capture": "micBlocked" }[e.error] || null; };
   mine.onend = () => {
-    micOff(); const heard = plain(final);
+    final = final || mine.said || ""; micOff(); const heard = plain(final);          // some phones stop without ever marking the words as final
     if (heard && !(heard.length > 14 && plain(last.say || "").includes(heard))) { silent = 0; send(final, "voice", conf, null, null, others); return; }      // our own voice, picked up by the microphone, is not an answer
     if (problem) return pauseHands(problem === "micBlocked" && hear.worked ? "paused" : problem);
     silent += 1; if (hands && silent < 4) setTimeout(again, 250); else pauseHands("paused");
@@ -471,13 +480,24 @@ function hear() {
   try { mine.start(); } catch { micOff(); return pauseHands("paused"); }
   if (!silent) buzz(15); mood("listening"); $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", t("pause")); handsLine();
 }
+/** One answer for the draft form. Resolves with the words and the other guesses, or with why there are none. */
+function hearOnce(lang, words) {
+  cut(); return new Promise((done) => {
+    let final = "", others = [], problem = null; const mine = rec = new SR(); mine.lang = lang === "hi" ? "hi-IN" : "en-IN"; mine.interimResults = true; mine.maxAlternatives = 4;
+    mine.onresult = (e) => { let now = ""; for (const x of e.results) { if (x.isFinal) { final = x[0].transcript; others = [...x].slice(1).map((o) => o.transcript); } else now += x[0].transcript; } mine.said = final || now; words(mine.said); };
+    mine.onerror = (e) => { problem = { "not-allowed": "micBlocked", "service-not-allowed": "micBlocked", network: "netMic", "audio-capture": "micBlocked" }[e.error] || null; };
+    mine.onend = () => { micOff(); const text = (final || mine.said || "").trim(); done(text ? { text, others } : { problem: problem && t(problem) }); };
+    try { mine.start(); mood("listening"); } catch { micOff(); done({ problem: t("micBlocked") }); }
+  });
+}
 function showType() { typing = true; hands = false; cut(); handsLine(); if (last) drawQuick(last.session); $("#text").focus(); }
 
 // ------------------------------------------------------------------ the five situations
+let exampleSid = null;          // the conversation that came from an example, whose answers are not the person's own
 async function playDemo(d) {
   const me = play = { id: d.id, paused: false, fast: false, sound: false }; stopSpeechOnly(); soundIcon();
   $("#talkControls").hidden = true; $("#playControls").hidden = false; $("#playPause use").setAttribute("href", "#i-pause"); $("#playTitle").textContent = both(d, "title"); $("#playBar").style.width = "0";
-  if (!await begin(ui)) { if (play === me) endDemo(); return; } if (play !== me) return;
+  if (!await begin(ui)) { if (play === me) endDemo(); return; } if (play !== me) return; exampleSid = last.session.id;
   const pace = async (ms) => { let n = 0; while (play === me && (me.paused || (!me.fast && (n < ms || talking)))) { await wait(60); if (!me.paused) n += 60; } };
   await pace(1900);
   for (const [i, x] of d.turns.entries()) {

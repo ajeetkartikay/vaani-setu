@@ -43,7 +43,7 @@ def build(pyodide: str, out: str) -> None:
 # Where one of our files names another. Each name gets the build's stamp, so a browser can never pair a new page with an old
 # script or stylesheet it still has saved (GitHub Pages lets browsers keep files for ten minutes).
 LINKS = {"index.html": ['href="app.css"', 'src="app.js"', 'href="manifest.webmanifest"'], "app.js": ['"./art.js"', '"./form.js"', '"engine-worker.js"'],
-         "form.js": ['"./form-checks.js"'], "engine-worker.js": ['"engine.zip"']}
+         "form.js": ['"./form-checks.js"', '"./form-voice.js"', '"./form-talk.js"'], "form-talk.js": ['"./form-voice.js"'], "form-voice.js": ['"./form-checks.js"'], "engine-worker.js": ['"engine.zip"']}
 
 
 def stamp(out: str) -> str:

@@ -94,6 +94,7 @@ T: dict[str, dict[str, str]] = {
     "lets_check": {"en": "That depends on a few facts about your shop. Let's check together; it takes about two minutes.",
                    "hi": "यह आपकी दुकान की कुछ बातों पर निर्भर है। चलिए साथ में देखते हैं, लगभग दो मिनट लगेंगे।"},
     "readback": {"en": "I heard: {what}. Correct?", "hi": "मैंने सुना: {what}। सही है?"},
+    "place_unknown": {"en": "I didn't recognise the place \"{name}\", so I'll ask for the State next.", "hi": "\"{name}\" जगह मैं पहचान नहीं पाया, इसलिए राज्य आगे पूछूँगा।"},
     "readback_again": {"en": "Okay, tell me the right value.", "hi": "ठीक है, सही बात बताइए।"},
     "didnt_get": {"en": "Sorry, I didn't catch that. {ask}", "hi": "माफ़ कीजिए, समझ नहीं पाया। {ask}"},
     "changed": {"en": "Updated. Because of this change, my answer changed: {what}.",

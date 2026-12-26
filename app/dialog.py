@@ -399,6 +399,9 @@ def _readback(s: Session, h: Heard, doubt: list[str]) -> str:
         text = R.say("readback_conflict", lang, old=old, new=new)
     else:
         text = R.readback(s.pending, lang, s.pending_bounds)
+    if h.place_unknown and "state" not in s.pending:          # never drop part of an answer without saying so
+        name = h.place_unknown
+        text += " " + R.say("place_unknown", lang, name=name.title() if name.isascii() else name)
     if doubt:
         text = R.say("readback_unsure", lang, words=", ".join(doubt[:3])) + " " + text
     return text

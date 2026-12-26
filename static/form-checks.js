@@ -23,7 +23,7 @@ export function email(v) {
 
 const day = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d); };
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(day(v)).toISOString().slice(0, 10) === v;
-const notDate = () => bad("Choose the full date.", "पूरी तारीख़ चुनिए।"), ahead = () => bad("This date has not come yet.", "यह तारीख़ अभी आई नहीं है।");
+const notDate = () => bad("Check the date. It needs a day, a month and a four-digit year.", "तारीख़ देखिए। दिन, महीना और चार अंकों का साल चाहिए।"), ahead = () => bad("This date has not come yet.", "यह तारीख़ अभी आई नहीं है।");
 export function age(born, today) { const [a, b, c] = born.split("-").map(Number), [x, y, z] = today.split("-").map(Number); return x - a - (y < b || (y === b && z < c) ? 1 : 0); }
 export function born(v, d, now) {
   if (!isDate(v)) return notDate(); if (day(v) > day(now.today)) return ahead();
