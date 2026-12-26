@@ -11,8 +11,11 @@ import json
 import os
 import time
 from functools import lru_cache
+from urllib.parse import urlparse
 
 import httpx
+
+from .. import llm
 
 SARVAM_BASE = "https://api.sarvam.ai"
 LANG_CODES = {"hi": "hi-IN", "en": "en-IN", "ta": "ta-IN", "mr": "mr-IN", "bn": "bn-IN"}
@@ -25,7 +28,7 @@ class KeyNotSet(RuntimeError):
 def _find_key() -> str:
     """SARVAM_API_KEY, or the language model's key when that is a Sarvam key too (one account, one key)."""
     key = os.environ.get("SARVAM_API_KEY", "").strip()
-    if not key and "api.sarvam.ai" in os.environ.get("LLM_BASE_URL", ""):
+    if not key and urlparse(llm.config()["base"]).hostname == "api.sarvam.ai":
         key = os.environ.get("LLM_API_KEY", "").strip()
     return key
 

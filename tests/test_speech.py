@@ -66,9 +66,10 @@ def test_too_long_or_empty_sound_is_refused(sarvam):
 def test_one_sarvam_key_is_enough_but_another_company_s_key_is_never_sent(sarvam, monkeypatch):
     monkeypatch.delenv("SARVAM_API_KEY")
     monkeypatch.setenv("LLM_API_KEY", "llm-key")
-    assert not speech.stt_enabled()
-    monkeypatch.setenv("LLM_BASE_URL", "https://api.example.com/v1")
-    assert not speech.stt_enabled()
+    assert speech.stt_enabled()                          # Sarvam is the language model unless another is set
+    for other in ("https://api.example.com/v1", "https://example.com/api.sarvam.ai"):
+        monkeypatch.setenv("LLM_BASE_URL", other)
+        assert not speech.stt_enabled()
     monkeypatch.setenv("LLM_BASE_URL", "https://api.sarvam.ai/v2")
     assert speech.stt_enabled()
     monkeypatch.setenv("SARVAM_STT", "off")
