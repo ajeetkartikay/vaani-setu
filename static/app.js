@@ -11,12 +11,12 @@ const browserEngine = $("meta[name=engine]").content === "browser";
 // ------------------------------------------------------------------ words on the screen
 const T = {
   brandSub: ["GST helper for shops", "वाणी सेतु"],
-  h1: ["Does my shop need GST? Just ask.", "मेरी दुकान को GST चाहिए क्या? बोलकर पूछिए।"],
-  lead: ["Speak in Hindi, Hinglish or English. Get a clear answer, with the official rule behind it.", "हिंदी, हिंग्लिश या अंग्रेज़ी में बोलिए। साफ़ जवाब मिलेगा, सरकारी नियम के साथ।"],
+  h1: ["Does my shop need GST?", "मेरी दुकान को GST चाहिए क्या?"],
+  lead: ["Tell it about your shop. It asks a few questions and shows the rule it used.", "अपनी दुकान के बारे में बताइए। कुछ सवाल होंगे, और जो नियम लगा वह भी दिखेगा।"],
   speak: ["Tap and speak", "दबाइए और बोलिए"], orType: ["Type", "लिखकर पूछिए"], kindsHead: ["What do you sell?", "आप क्या बेचते हैं?"],
   sDone: ["Answer", "जवाब"], sPapers: ["Papers", "कागज़"], sForm: ["Form", "फ़ॉर्म"], sFile: ["You file it", "आप भरें"], steps: ["Your steps", "आपके कदम"],
-  casesHead: ["Watch a shopkeeper ask", "देखिए, दुकानदार कैसे पूछते हैं"],
-  casesSub: ["Five situations. The shopkeeper's lines are scripted; the answers are worked out live.", "दुकानदार की बातें पहले से लिखी हैं; जवाब उसी समय निकाले जाते हैं।"],
+  casesHead: ["Five example shops", "पाँच दुकानों के उदाहरण"],
+  casesSub: ["The shopkeeper's lines are scripted; the answers are worked out live.", "दुकानदार की बातें पहले से लिखी हैं; जवाब उसी समय निकाले जाते हैं।"],
   p1: ["Fixed rules decide, never a chatbot", "फ़ैसला तय नियम करते हैं, चैटबॉट नहीं"], p2: ["Nothing is filed for you", "आपकी तरफ़ से कुछ फाइल नहीं होता"], p3: ["Never asks for an OTP or password", "OTP या पासवर्ड कभी नहीं माँगता"],
   tTalk: ["Talk", "बातचीत"], tRules: ["Rules", "नियम"], tPapers: ["Papers", "कागज़"], tForm: ["Mock form", "नमूना फ़ॉर्म"], tNote: ["Note for a CA", "CA के लिए नोट"], tFormS: ["Form", "फ़ॉर्म"], tNoteS: ["CA note", "CA नोट"],
   seeNote: ["See the CA note", "CA का नोट देखें"], change: ["Change an answer", "जवाब बदलें"], changeSub: ["Tap the answer you want to change. I'll ask that question again.", "जो जवाब बदलना है उस पर दबाइए। मैं वही सवाल फिर पूछूँगा।"], watch: ["Watch an example", "उदाहरण देखिए"],
