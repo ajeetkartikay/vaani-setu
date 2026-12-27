@@ -156,13 +156,13 @@ def search(q: str):
 
 
 @app.post("/api/stt")
-def stt(audio: UploadFile = File(...), kind: str = Form("chat"), terms: str = Form("[]")):
+def stt(audio: UploadFile = File(...), kind: str = Form("chat"), terms: str = Form("[]"), lang: str = Form("")):
     """One spoken answer to words. The sound is passed on to Sarvam and is not stored or logged here."""
     if not speech.stt_enabled():
         raise HTTPException(503, "server speech is not set up; the browser's own recognition is used instead")
     t0 = time.perf_counter()
     try:
-        r = speech.transcribe(audio.file.read(speech.MAX_AUDIO + 1), kind, terms)
+        r = speech.transcribe(audio.file.read(speech.MAX_AUDIO + 1), kind, terms, lang)
     except ValueError as e:
         raise HTTPException(400, str(e)) from None
     except Exception as e:  # noqa: BLE001

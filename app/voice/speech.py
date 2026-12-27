@@ -79,12 +79,12 @@ def clean_terms(kind: str, terms: str) -> list[str]:
     return list(dict.fromkeys(x for x in [*sent, *TERMS.get(kind, [])] if 1 < len(x) <= 64))[:50]
 
 
-def transcribe(audio: bytes, kind: str = "chat", terms: str = "[]") -> dict:
+def transcribe(audio: bytes, kind: str = "chat", terms: str = "[]", lang: str = "") -> dict:
     if not audio or len(audio) > MAX_AUDIO:
         raise ValueError("no sound, or more than 30 seconds of it")
     _spend()
     model = os.environ.get("SARVAM_STT_MODEL", "saaras:v4").strip()
-    data = {"model": model, "mode": MODES.get(kind, "codemix"), "language_code": "unknown"}          # people mix languages in one sentence
+    data = {"model": model, "mode": MODES.get(kind, "codemix"), "language_code": LANG_CODES.get(lang, "unknown")}
     words = clean_terms(kind, terms)
     if words and model == "saaras:v4":
         data["keyterms"] = json.dumps(words, ensure_ascii=False)
