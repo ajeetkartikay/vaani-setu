@@ -254,3 +254,4 @@ dialog { color: var(--ink); border: 0; }
   .answer-art { width: 210px; right: 18px; } .stage:not([data-s=INCOMPLETE]) .verdict { max-width: calc(100% - 200px); min-height: 130px; } .stage:not([data-s=INCOMPLETE]) { padding-top: 70px; } .panel:not(.talk) { background: #fffdf8; } .tabs { box-shadow: 0 0 0 1px var(--line); } .split i { box-shadow: 0 0 0 3px #fffdf8; } .stage.low { min-height: 0; }
 }
 @media (max-height: 700px) and (max-width: 979px) { .guide { width: 52px !important; height: 52px !important; } .guide .munim { width: 84px; left: -16px; top: -8px; } .verdict[data-s=INCOMPLETE] { left: calc(var(--pad) + 66px); bottom: 48px; } }
+@media (max-height: 720px) and (max-width: 979px) { .dock:has(.hearing[data-now=listening]:not([hidden])) .typebar { display: none; } }      /* a short phone needs the room for the question */

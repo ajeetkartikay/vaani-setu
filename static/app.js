@@ -370,6 +370,12 @@ function follow(jump) {
     p.scrollTo({ top: Math.max(0, Math.min(p.scrollHeight - p.clientHeight, top)), behavior: jump || calm.matches ? "auto" : "smooth" }); });
 }
 
+/** While the microphone is open the question itself has to be readable, even when the reply is longer than the window. */
+function showAsked() {
+  requestAnimationFrame(() => { const p = $("#p-talk"), q = $("#chat").lastElementChild?.querySelector(".asks"); if (!q || p.hidden) return;
+    const box = p.getBoundingClientRect(), r = q.getBoundingClientRect(), under = r.bottom + 10 - box.bottom; if (under > 0) p.scrollTop += Math.min(under, r.top - box.top - 8); });
+}
+
 // ------------------------------------------------------------------ the chat window slides up and down
 let sized = false;   // the person set the size, so leave it alone
 const LOW = 138;
@@ -472,6 +478,7 @@ function soundIcon() { const on = voiced(); $("#sound use").setAttribute("href",
 let hands = false, silent = 0;
 function handsLine(words) {
   const box = $("#hearing"), on = hands || !!rec; box.hidden = !on; if (!on) return; const now = rec ? "listening" : talking ? "speaking" : "thinking";
+  if (now === "listening" && box.dataset.now !== now) showAsked();
   box.dataset.now = now; $("#heard").textContent = words || t(now); $("#heard").classList.toggle("words", !!words); $("#hint").textContent = rec ? t("pause") : ""; $("#hint").hidden = !rec || !!words;
 }
 /** After a reply is shown: say it if the sound is on, then listen again. */
