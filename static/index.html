@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#a9dfe0">
+<meta name="theme-color" content="#0c0b0a">
 <meta name="description" content="Ask in Hindi, Hinglish or English whether your shop needs GST registration. Fixed rules decide, and every answer shows its official clause.">
 <meta name="engine" content="server">
 <title>Vaani Setu: does my shop need GST?</title>
@@ -38,7 +38,7 @@
 </svg>
 <header class="top">
   <button class="round" id="back" aria-label="Back to start"><svg><use href="#i-back"/></svg></button>
-  <a class="brand" href="./" id="brand" aria-label="Vaani Setu"><img src="icon.svg" alt="" width="38" height="38"><span><b>Vaani Setu</b><i data-t="brandSub"></i></span></a>
+  <a class="brand" href="./" id="brand" aria-label="Vaani Setu"><span data-t="brand">Vaani Setu</span></a>
   <button class="round" id="sound"><svg><use href="#i-mute"/></svg></button>
   <div class="seg" role="group" aria-label="Screen language">
     <button data-ui="hi" lang="hi">हिंदी</button><button data-ui="en">English</button>
@@ -47,26 +47,23 @@
 
 <main id="home" class="home">
   <section class="hero">
-    <div class="copy"><h1 data-t="h1"></h1><p class="lead" data-t="lead"></p></div>
-    <div class="picture" id="picture"></div>
-    <div class="ask">
-      <button class="mic hero-mic" id="heroMic"><svg><use href="#i-mic"/></svg></button>
-      <p class="mic-label" data-t="speak"></p>
+    <div class="copy">
+      <h1 data-t="h1"></h1>
       <p class="say" id="say"></p>
-      <div class="or"><button class="ghost" id="heroType"><svg><use href="#i-keys"/></svg><span data-t="orType"></span></button><button class="ghost" id="watch"><svg><use href="#i-play"/></svg><span data-t="watch"></span></button></div>
+      <div class="or"><button class="btn" id="heroMic"><svg><use href="#i-mic"/></svg><span data-t="speak"></span></button><button class="btn alt" id="heroType" data-t="orType"></button></div>
     </div>
   </section>
+  <section class="cases" aria-labelledby="casesHead">
+    <div class="row-head"><h2 id="casesHead" data-t="casesHead"></h2><button class="ghost" id="watch"><svg><use href="#i-play"/></svg><span data-t="watch"></span></button></div>
+    <ol id="demoList"></ol>
+    <p class="muted" data-t="casesSub"></p>
+  </section>
   <section class="kinds" aria-labelledby="kindsHead">
-    <h2 id="kindsHead" data-t="kindsHead"></h2>
+    <div class="row-head"><h2 id="kindsHead" data-t="kindsHead"></h2></div>
     <div class="rail-x" id="kinds"></div>
   </section>
-  <section class="cases" aria-labelledby="casesHead">
-    <h2 id="casesHead" data-t="casesHead"></h2>
-    <p class="muted" data-t="casesSub"></p>
-    <ol id="demoList"></ol>
-  </section>
   <section class="promise">
-    <ul><li><svg><use href="#i-rules"/></svg><span data-t="p1"></span></li><li><svg><use href="#i-form"/></svg><span data-t="p2"></span></li><li><svg><use href="#i-check"/></svg><span data-t="p3"></span></li></ul>
+    <p data-t="promise"></p>
     <button class="btn alt" id="install" data-t="install" hidden></button>
     <p class="muted" id="engineLine" role="status"></p>
   </section>
@@ -74,22 +71,19 @@
 
 <main id="case" class="case" hidden>
   <section class="stage" id="stage" data-s="INCOMPLETE" data-mood="idle">
-    <div class="crossing" id="crossing"></div>
+    <div class="segs" id="segs" aria-hidden="true"></div>
     <div id="verdict" class="verdict" aria-live="polite"></div>
-    <div class="answer-art" id="answerArt"></div>
-    <div class="guide" id="guide"></div>
-    <div class="steps" id="steps" role="group" hidden></div>
   </section>
   <button class="grab" id="grab"><i></i></button>
   <div class="panels" id="panels">
-    <section id="p-talk" class="panel talk"><div id="chat" class="chat"></div></section>
+    <section id="p-talk" class="panel talk"><div id="chat" class="chat"></div><section class="next" id="steps" hidden></section></section>
     <section id="p-rules" class="panel" hidden></section>
     <section id="p-papers" class="panel" hidden></section>
     <section id="p-form" class="panel" hidden></section>
   </div>
   <div class="dock" id="dock">
     <div class="live" id="live" role="status" hidden></div>
-    <div class="hearing" id="hearing" hidden><div class="wave-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p><b id="heard" role="status"></b><span id="hint"></span></p></div>
+    <div class="hearing" id="hearing" hidden><div class="wave-bars" aria-hidden="true"><i style="--h:24"></i><i style="--h:42"></i><i style="--h:62"></i><i style="--h:34"></i><i style="--h:72"></i><i style="--h:92"></i><i style="--h:52"></i><i style="--h:80"></i><i style="--h:44"></i><i style="--h:64"></i><i style="--h:100"></i><i style="--h:70"></i><i style="--h:40"></i><i style="--h:58"></i><i style="--h:84"></i><i style="--h:48"></i><i style="--h:28"></i><i style="--h:44"></i><i style="--h:24"></i></div><p><b id="heard" role="status"></b><span id="hint"></span></p></div>
     <div class="quick" id="quick"></div>
     <form class="typebar" id="typebar" hidden>
       <input id="text" autocomplete="off" maxlength="400" enterkeyhint="send"><button class="send" aria-label="Send"><svg><use href="#i-send"/></svg></button>
