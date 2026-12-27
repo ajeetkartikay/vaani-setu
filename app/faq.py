@@ -16,6 +16,7 @@ from .voice.textnorm import normalize
 PATH = os.path.join(os.path.dirname(__file__), "knowledge", "faq.json")
 WEAK = {"what", "how", "how_much", "when", "why", "who", "where", "need", "gst", "register", "shop", "can", "without"}
 ABOUT_ITEM = re.compile(r" (par|pe|पर|पे) (kitna |कितना )?(gst|जीएसटी|tax|टैक्स) | (gst|tax) on ")      # "atta par gst"
+TAX_FREE = re.compile(r"(?<= )(tax free|टैक्स फ्री)(?= )")
 ENOUGH = 3          # one idea that is about something, not only "what" or "GST"
 
 
@@ -36,7 +37,10 @@ def topics() -> list[dict]:
 def ideas(text: str) -> set[str]:
     norm = f" {normalize(text)} "
     got = {k for k, words in _book()["ideas"].items() if any(f" {w} " in norm for w in words)}
-    return got | {"rate"} if ABOUT_ITEM.search(norm) else got
+    if {"fee", "exempt"} <= got:                         # the "free" in "tax free goods" is not about a fee
+        rest = TAX_FREE.sub(" ", norm)
+        got -= set() if any(f" {w} " in rest for w in _book()["ideas"]["fee"]) else {"fee"}
+    return got | {"rate"} if ABOUT_ITEM.search(norm) and not TAX_FREE.search(norm) else got
 
 
 def items(text: str) -> list[dict]:
@@ -51,6 +55,8 @@ def _weight(idea: str) -> int:
 def match(text: str) -> dict | None:
     """The topic whose ideas are all in the question and say the most about it."""
     got, best = ideas(text), None
+    if ABOUT_ITEM.search(f" {normalize(text)} ") and items(text) and not got & {"need", "can", "register", "limit"}:       # "GST on salon": its rate
+        return dict(next(t for t in topics() if t["id"] == "rates"), score=ENOUGH + 1, strong=True)
     for t in topics():
         for combo in t["when"]:
             need = combo.split()

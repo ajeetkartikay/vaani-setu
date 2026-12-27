@@ -40,6 +40,6 @@ test("an area and an email that came back a little wrong are put right, and aske
   assert.deepEqual([r.d.email, r.d.town, r.d.building], ["ramesh.verma@gmail.com", "Kankarbagh", "Dukan Number 12"], r.said);
 });
 test("a suggestion that was refused is not made again", async () => {
-  const r = await talk([["full name", "Ramesh Verma"], ["mobile", "9876543210"], ["email", "ramish@gmail.com"], ["ramesh at gmail", "no"], ["email", "ramish@gmail.com"], ["ramish at gmail", "yes"], ["shop called", "skip"]]);
+  const r = await talk([["full name", "Ramesh Verma"], ["mobile", "9876543210"], ["email", "ramish@gmail.com"], ["ramesh at gmail", "no"], ["email", "ramish@gmail.com"], ["r a m i s h at gmail", "yes"], ["shop called", "skip"]]);
   assert.equal(r.d.email, "ramish@gmail.com", r.said);
 });

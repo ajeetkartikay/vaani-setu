@@ -10,6 +10,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RENAME = {"Dadra And Nagar Haveli And Daman And Diu": "Dadra and Nagar Haveli and Daman and Diu", "The Dadra And Nagar Haveli And Daman And Diu": "Dadra and Nagar Haveli and Daman and Diu",
           "Andaman And Nicobar Islands": "Andaman and Nicobar Islands", "Jammu And Kashmir": "Jammu and Kashmir", "Andaman & Nicobar Islands": "Andaman and Nicobar Islands", "Jammu & Kashmir": "Jammu and Kashmir"}
+WRONG = {504346, 794116, 795160, 334002, 612906, 384316, 799001, 900056, 900099}          # filed under a State whose PIN codes start with other digits
+RIGHT = {("Tripura", "West Tripura"): [799001]}          # Agartala head office
 B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 
 
@@ -29,10 +31,10 @@ def main(path: str) -> None:
     for state, districts in sorted(data.items()):
         rows = out.setdefault(RENAME.get(state, state), {})
         for name, pins in sorted(districts.items()):
-            if name == state == "Bihar":          # a stray row in the data: there is no such district
+            if name == state and state in ("Assam", "Bihar"):          # a stray row in the data: there is no such district
                 continue
             last, parts = 0, []
-            for p in sorted({int(x) for x in pins}):
+            for p in sorted({int(x) for x in pins} - WRONG | set(RIGHT.get((state, name), []))):
                 parts.append(b36(p - last))
                 last = p
             rows[name] = " ".join(parts)

@@ -19,3 +19,37 @@ test("an email follows the person's own name only when it sounds the same", () =
 test("numbers at the end of a shop number, and an eight heard as H", () => { assert.equal(V.house("Shop number twelve."), "Shop Number 12"); assert.equal(V.house("Dukan number baarah."), "Dukan Number 12"); assert.equal(V.house("12"), "12"); assert.equal(V.digits("H03116"), "803116"); });
 test("today, however it was written", () => { for (const [x, want] of [["आज।", "2026-12-27"], ["Aaj.", "2026-12-27"], ["Today.", "2026-12-27"], ["आज से 10 दिन पहले।", "2026-12-17"], ["10 दिन पहले।", "2026-12-17"], ["15 अगस्त 1985।", "1985-08-15"]]) assert.equal(V.date(x, "2026-12-27"), want, x); });
 test("a gender heard short", () => { assert.equal(V.gender("पर"), "Male"); assert.equal(V.gender("MAIL"), "Male"); assert.equal(V.gender("महिला।"), "Female"); });
+// The person near the phone and somebody else in the shop, as loudness per 20 ms: words are bumps, pauses are near zero.
+import { nearest } from "../static/ear.js";
+const speech = (loud, seconds, start = 0) => Array.from({ length: seconds * 50 }, (_, i) => ((i + start) % 20 < 15 ? loud * (0.7 + 0.3 * Math.sin((i + start) / 3)) : loud * 0.05));
+function room(parts, known = 0) {          // each part is [whose, how loud, seconds]
+  const who = nearest(known), whose = [], near = []; for (const [name, loud, s] of parts) for (const e of speech(loud, s)) { whose.push(name); near.push(who.add(Math.max(e, 0.002), e > 0.01)); }
+  const g = who.gains(), share = (name) => { const l = g.filter((_, i) => whose[i] === name); return l.reduce((a, b) => a + b, 0) / l.length; }; return { share, near, whose, who };
+}
+for (const other of [0.02, 0.03, 0.04, 0.05]) for (const known of [0, 0.15]) test(`somebody else at ${Math.round(other / 0.0015)}% of the person's loudness is turned down (${known ? "later answer" : "first answer"})`, () => {
+  const r = room([["other", other, 1.5], ["own", 0.15, 2], ["other", other, 3]], known); assert.ok(r.share("own") > 0.97, `own ${r.share("own")}`); assert.ok(r.share("other") < 0.3, `other ${r.share("other")}`);
+  assert.ok(!r.near.slice(-100).includes(true), "their talk must not keep the answer open");
+});
+for (const own of [0.02, 0.05, 0.1, 0.3]) test(`in a quiet room nothing is changed, however softly the person speaks (${own})`, () => { const r = room([["silence", 0, 1], ["own", own, 2], ["own", own * 0.3, 1], ["silence", 0, 1]]); assert.equal(r.share("own"), 1); });
+test("a knock on the counter does not turn the person down", () => { const who = nearest(); for (const e of speech(0.1, 1)) who.add(e, e > 0.01); for (let i = 0; i < 3; i++) who.add(0.9, true); let n = 0; for (const e of speech(0.1, 1)) n += who.add(e, e > 0.01); assert.ok(n > 20, String(n)); });
+for (const [known, e, waited, want] of [[0, 0.02, 0, true], [0.15, 0.03, 1, false], [0.15, 0.07, 1, true], [0.15, 0.03, 5, true], [0.15, 0.01, 5, false]]) test(`who starts an answer: ${e} when the person is usually ${known}, after ${waited} s`, () => assert.equal(nearest(known).starts(e, waited), want));
+// The whole of hear(), with a made-up microphone and a made-up server.
+import { ear } from "../static/ear.js";
+async function listen(parts, { kind = "chat", reply = () => ({ ok: true, json: async () => ({ transcript: "Patna" }) }), patience = () => 300 } = {}) {
+  const port = {}, posts = [], real = { now: performance.now.bind(performance), url: URL.createObjectURL, off: URL.revokeObjectURL, fetch: globalThis.fetch }; let clock = 0;
+  globalThis.AudioContext = class { state = "running"; sampleRate = 16000; audioWorklet = { addModule: async () => {} }; createMediaStreamSource() { return { connect() {} }; } close() {} };
+  globalThis.AudioWorkletNode = class { port = port; };
+  Object.defineProperty(globalThis, "navigator", { configurable: true, value: { mediaDevices: { getUserMedia: async () => ({ active: true, getTracks: () => [] }) } } });
+  URL.createObjectURL = () => "blob:x"; URL.revokeObjectURL = () => {}; performance.now = () => clock; globalThis.fetch = async (u, o) => { posts.push(o.body); return reply(posts.length); };
+  try {
+    let done = null; const e = ear(), got = e.hear({ kind, terms: ["Patna"], lang: "hi", patience, ready() {}, level() {}, thinking() {} }).then((v) => { done = v; }); await new Promise((f) => setTimeout(f, 5));
+    for (const [loud, s] of parts) for (let i = 0; i < s * 50 && !done; i++) { clock += 20; port.onmessage({ data: Float32Array.from({ length: 320 }, (_, k) => loud * Math.sin(k / 3)) }); if (i % 10 === 0) await new Promise((f) => setTimeout(f, 0)); }
+    await Promise.race([got, new Promise((f) => setTimeout(f, 30))]); return { done, posts, at: clock / 1000 };
+  } finally { performance.now = real.now; URL.createObjectURL = real.url; URL.revokeObjectURL = real.off; globalThis.fetch = real.fetch; }
+}
+test("an answer is recorded, sent once and returned", async () => { const r = await listen([[0, 0.6], [0.2, 1], [0, 2]]); assert.deepEqual(r.done, { text: "Patna" }); assert.equal(r.posts.length, 1); assert.equal(r.posts[0].get("kind"), "chat"); assert.equal(r.posts[0].get("terms"), '["Patna"]'); assert.ok(r.posts[0].get("audio").size > 32000); });
+test("silence ends by itself and nothing is sent", async () => { const r = await listen([[0, 9]]); assert.deepEqual(r.done, {}); assert.equal(r.posts.length, 0); });
+test("going on after a short pause gives one answer from the whole recording", async () => { const r = await listen([[0, 0.5], [0.2, 0.8], [0, 0.6], [0.2, 0.8], [0, 3]], { patience: () => 1200 }); assert.deepEqual(r.done, { text: "Patna" }); assert.equal(r.posts.length, 2); assert.ok(r.posts[1].get("audio").size > r.posts[0].get("audio").size); });
+test("someone who goes on talking does not keep the answer open", async () => { const r = await listen([[0.003, 0.5], [0.2, 1], [0.04, 9]]); assert.deepEqual(r.done, { text: "Patna" }); assert.ok(r.at < 4, `ended after ${r.at} s`); });
+test("a yes is never waited for longer than a few seconds", async () => { const r = await listen([[0, 0.5], [0.2, 20]], { kind: "yesno" }); assert.ok(r.done && r.at < 10, `ended after ${r.at} s`); });
+for (const status of [402, 429, 500, 503]) test(`the server says ${status}: the caller is told, so the browser can listen`, async () => { const r = await listen([[0, 0.5], [0.2, 1], [0, 3]], { reply: () => ({ ok: false, status }) }); assert.deepEqual(r.done, { failed: true }); });

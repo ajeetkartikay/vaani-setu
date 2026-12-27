@@ -11,6 +11,7 @@ import re
 from functools import lru_cache
 from dataclasses import dataclass, field
 
+from .replies import STATE_HI
 from .rules import LAKH, NO_UPPER, STATES
 from .sounds import core, states_like
 from .voice import regional as G
@@ -47,6 +48,8 @@ STATE_ALIASES = {
     "banglore": "karnataka", "lakhnau": "uttar pradesh", "lukhnow": "uttar pradesh",
 }
 STATE_ALIASES.update({s: s for s in STATES})
+STATE_ALIASES.update({hi: s for s, hi in STATE_HI.items()} | {"अंडमान निकोबार": "andaman and nicobar islands", "andaman and nicobar": "andaman and nicobar islands",
+                      "दादरा और नगर हवेली": "dadra and nagar haveli and daman and diu", "दमन और दीव": "dadra and nagar haveli and daman and diu"})
 STATE_ALIASES.update(G.STATE_WORDS)
 # larger towns, so that "Gaya" or "मेरठ" is enough. Names shared by towns in two States are left out.
 for _state, _towns in {
@@ -169,6 +172,9 @@ NO = NO_WORDS | G.NO | _n(["not", "don't", "dont", "नहिं"])
 for _k, _v in G.DOCS.items():
     DOC_WORDS.setdefault(_k, set()).update(_v)
 PREMISES = {"inherited": G.INHERITED} | PREMISES
+PREMISES["consent"] |= _n(f"{who} {of} {name}" for whos, of, name in (("papa pitaji pita mummy maa bhai biwi patni pati wife husband chacha", "ke", "naam"),
+                                                                     ("पापा पिताजी पिता मम्मी माँ मां माताजी भाई पत्नी बीवी पति चाचा", "के", "नाम")) for who in whos.split())
+PREMISES["own"] |= _n(["mere naam", "मेरे नाम", "my name"])
 PREMISES["rented"] |= G.RENTED; PREMISES["consent"] |= G.CONSENT; PREMISES["own"] |= G.OWN  # noqa: E702
 ALL_NUMBERS = dict(G.NUMBERS) | dict(NUMBER_WORDS)
 MONEY = set(MULTIPLIERS) | set(G.MULTIPLIERS)
@@ -181,6 +187,7 @@ BETWEEN = _n(["se", "से", "to", "ते", "থেকে", "முதல்",
 BETWEEN_CUE = _n(["ke beech", "के बीच", "between", "beech", "बीच", "दरम्यान", "মধ্যে", "இடையில்"])
 MONTHLY = _n(["har mahine", "हर महीने", "mahine ka", "महीने का", "mahine ki", "महीने की", "mahine mein", "महीने में", "a month", "per month", "every month", "monthly",
               "दर महिन्याला", "महिन्याला", "মাসে", "প্রতি মাসে", "மாதம்", "மாதத்துக்கு"])
+DAILY = _n(["a day", "per day", "every day", "daily", "one day", "roz", "rozana", "roz ka", "har din", "ek din", "din ka", "रोज़", "रोज", "रोज़ाना", "रोजाना", "हर दिन", "एक दिन", "दिन का", "दिन में", "दिन की"])
 NOT_MONEY = _n(["percent", "%", "परसेंट", "प्रतिशत", "फीसदी", "फ़ीसदी", "per cent", "टक्के", "শতাংশ", "சதவீதம்", "saal", "साल", "years", "year", "mahine", "months",
                 "महीने", "din", "दिन", "days", "dukaan", "dukan", "दुकान", "दुकानें", "shops", "shop", "log", "लोग", "people", "baje", "बजे", "number", "नंबर"])
 MONEY_WORDS = _n(["turnover", "टर्नओवर", "टर्न ओवर", "bikri", "बिक्री", "sale", "sales", "सेल", "सेल्स", "dhanda", "धंधा", "विक्री", "उलाढाल", "বিক্রি", "টার্নওভার",
@@ -333,6 +340,10 @@ def canon_numbers(toks: list[str]) -> list[str]:
     while i < len(toks):
         t = toks[i]
         i += 1
+        if t in HALF and (toks[i:i + 1] == ["crore"] or toks[i:i + 1] == ["करोड"] or toks[i:i + 2] == ["a", "crore"]):
+            out += ["50", "lakh"]
+            i += 2 if toks[i] == "a" else 1
+            continue
         if t in G.TENS and i < len(toks) and toks[i] in G.UNITS_1_9:
             out.append(str(G.TENS[t] + G.UNITS_1_9[toks[i]]))
             i += 1
@@ -352,6 +363,7 @@ def canon_numbers(toks: list[str]) -> list[str]:
     return out
 
 
+HALF = _n(["half", "aadha", "adha", "आधा"])
 _COMMON = _n(["एक", "दोन", "তিন", "দুই", "এক", "नऊ", "सहा", "दहा", "वीस", "না"])
 
 
@@ -497,7 +509,7 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     h.question = _has(norm, QUESTION) or text.strip().endswith("?") or bool(TAG_QUESTION.search(norm)) or bool(ASKS.match(norm)) \
         or _has(norm, HEARSAY) or bool(ABOUT_ITEM.search(norm)) or (_has(norm, SCHEME_COMP) and _has(norm, SCHEME_REG))
     h.otp = _has(norm, OTP_PASS)
-    h.aadhaar_number = bool(re.search(r"(?<!\d)\d{4}\s?\d{4}\s?\d{4}(?!\d)", text)) and _has(norm, DOC_WORDS["aadhaar"]) \
+    h.aadhaar_number = bool(re.search(r"(?<!\d)\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)", text)) and _has(norm, DOC_WORDS["aadhaar"]) \
         or bool(re.search(r"(?<!\d)\d{12}(?!\d)", re.sub(r"\s", "", text)))
     h.file_request = _has(norm, FILE_FOR_ME)
     h.approval_request = _has(norm, APPROVAL)
@@ -509,6 +521,8 @@ def hear(text: str, expecting: str | None = None) -> Heard:
                 continue
             if k == "not_proprietor" and (SUPPLIER.search(norm) or not _has(norm, SELF) and len(toks) > 4):
                 continue      # "company se maal lete hain": a supplier, not the shop
+            if k == "human_request" and re.match(r"(kya|क्या) (ca|सीए) (chahiye|चाहिए)", norm):
+                continue      # "do I need a CA?" is a question, "I want a CA" asks for one
             h.escalate.append(k)
 
     h.first_person = _has(norm, MINE - _n(["i", "i'm", "main", "मैं"]) if _has(norm, HEARSAY) else MINE)      # "I heard ..." is not about the shop
@@ -605,6 +619,7 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         merged.append(sp)
         i += 1
     spans = merged
+    spans = [sp for sp in spans if sp.value < 1e13]             # a long run of digits is not an amount
     h.numbers = [sp.value for sp in spans]
     if spans and not h.aadhaar_number:
         cues = [(a, b, "turnover_last") for a, b in _find(toks, LAST_FY)] + \
@@ -634,6 +649,10 @@ def hear(text: str, expecting: str | None = None) -> Heard:
                 h.facts[slot] = v
                 h.bounds[slot] = [round(v * 0.9), round(v * 1.1)]
                 continue
+            if slot in ("turnover_current", "turnover_last") and _has(near, DAILY) and sp.value >= 100:
+                h.facts[slot] = sp.value * 330         # a shop opens 300 to 365 days a year, so this too is an estimate
+                h.bounds[slot] = [sp.value * 300, sp.value * 365]
+                continue
             h.facts[slot] = v
             if idx in ranged:
                 h.bounds[slot] = [scale(ranged[idx][0]), v]
@@ -649,7 +668,9 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     if expecting in ("turnover_last", "service_income", "b2b_monthly_tax") and expecting not in h.facts \
             and _has(norm, _n(["0", "kuch nahi", "कुछ नहीं", "zero", "शनि", "shani", "शून्या", "सुनिए", "nil", "none", "shunya", "शून्य", "nahi tha", "नहीं था", "ज़ीरो", "जीरो", "निल", "শূন্য", "பூஜ்யம்", "শূণ্য", "शून्य है"])):
         h.facts[expecting] = 0.0
-    if expecting == "b2b_monthly_tax" and h.no and not h.question and len(toks) <= 3 and expecting not in h.facts:
+    if expecting == "turnover_current" and expecting not in h.facts and len(toks) <= 4 and _has(norm, _n(["0", "zero", "nil", "shunya", "शून्य", "ज़ीरो", "जीरो"])):
+        h.facts[expecting] = 0.0
+    if expecting == "b2b_monthly_tax" and h.no and not h.question and not h.unknown and len(toks) <= 3 and expecting not in h.facts:
         h.facts[expecting] = 0.0                       # "no": none of the buyers ask for a GST bill
 
     # documents

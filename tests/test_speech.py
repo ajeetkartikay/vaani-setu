@@ -22,6 +22,7 @@ def sarvam(monkeypatch):
     client = httpx.Client(transport=httpx.MockTransport(answer))
     monkeypatch.setattr(speech, "_client", lambda: client)
     monkeypatch.setattr(speech, "_used", {"day": "", "n": 0})
+    monkeypatch.setattr(speech, "_refused", {"until": 0.0})
     for k in ("SARVAM_API_KEY", "LLM_API_KEY", "LLM_BASE_URL", "SARVAM_STT"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("SARVAM_API_KEY", "test-key")
@@ -99,3 +100,17 @@ def test_a_short_refusal_is_tried_once_more(sarvam, monkeypatch):
     monkeypatch.setattr(speech.time, "sleep", lambda s: sarvam[1].update(status=200))
     sarvam[1]["status"] = 429
     assert post().json()["transcript"] == "Navin Kumar Singh" and len(sarvam[0]) == 2
+
+
+@pytest.mark.parametrize("status,rests", [(401, True), (402, True), (403, True), (429, False), (500, False), (503, False)])
+def test_when_the_credit_is_used_up_pages_go_straight_to_the_browser(sarvam, monkeypatch, status, rests):
+    sarvam[1]["status"] = status
+    monkeypatch.setattr(speech.time, "sleep", lambda s: None)
+    assert post().status_code == 502
+    asked = len(sarvam[0])
+    assert speech.stt_enabled() is not rests
+    assert TestClient(main.app).post("/api/call/about", json={}).json()["ear"] is not rests
+    if rests:
+        assert post().status_code == 503 and len(sarvam[0]) == asked, "Sarvam was asked again although it cannot help"
+        monkeypatch.setitem(speech._refused, "until", 1.0)          # ten minutes later, credit may have been added
+        assert speech.stt_enabled()

@@ -191,6 +191,8 @@ class Screens(StaticFiles):
     def file_response(self, *args, **kwargs):
         r = super().file_response(*args, **kwargs)
         r.headers["Cache-Control"] = "no-cache"
+        r.headers["X-Content-Type-Options"] = "nosniff"
+        r.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         r.headers["X-Vaani-Setu"] = "1"          # tells sw-live.js that the app itself answered, not the host's error page
         return r
 

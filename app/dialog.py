@@ -122,7 +122,7 @@ def new_session(lang: str = "hi") -> tuple[Session, dict]:
 
 def _redact(text: str) -> str:
     """Take identity and contact details out before a sentence is stored or shown to a language model."""
-    text = re.sub(r"\d{4}\s?\d{4}\s?\d{4}", "[redacted]", text)
+    text = re.sub(r"\d{4}[\s-]?\d{4}[\s-]?\d{4}", "[redacted]", text)
     text = re.sub(r"(?i)(?<![a-z0-9])[a-z]{5}\s?\d{4}\s?[a-z](?![a-z0-9])", "[PAN removed]", text)
     text = re.sub(r"[^\s@,;]+@[^\s@,;]+\.[A-Za-z]{2,}", "[email removed]", text)
     text = re.sub(r"(?<!\d)(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)", "[phone removed]", text)
@@ -432,6 +432,9 @@ REFERS_BACK = re.compile(r"(?i)\b(it|its|that|this|those|these|they|them|same|th
                          r"|(?<![\u0900-\u097f])(यह|ये|वह|वो|वे|इस|इसका|इसकी|इसके|इसमें|इससे|उस|उसका|उसकी|उसके|उसमें|उससे|तो|फिर|और|वही|यही)(?![\u0900-\u097f])")
 
 
+ASKS_THE_LAW = re.compile(r"(?i)^\s*(do|does|should|must|will|what if) (i|we|a|my)\b.*\b(to sell|for|if)\b")          # "Do I need GST to sell online?" is not "I sell online"
+
+
 def _ask_llm(s: Session, text: str, checked: str = "", ids: list[str] | None = None) -> tuple[str | None, list[str], dict]:
     """The language model's words for a free question, if this server has one and the person agreed. It decides nothing,
     and it is not told the shop's figures, so it cannot be tempted to."""
@@ -663,7 +666,7 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         ask_on()
         return finish()
     about_law = topic and topic["strong"] and h.question and not say \
-        and (not h.first_person or not h.facts or "can" in faq.ideas(text)) and not (h.escalate and topic["id"] not in ("penalty", "rcm"))
+        and (not h.first_person or not h.facts or "can" in faq.ideas(text) or (ASKS_THE_LAW.search(text) and not h.numbers)) and not (h.escalate and topic["id"] not in ("penalty", "rcm"))
     remark = topic and topic.get("statement") and not say and not (s.pending and (h.yes or h.no)) \
         and (topic["id"] == "evade" or not _has(normalize(text), MONEY_WORDS)) and not (h.facts and topic["id"] in ("language", "anxious")) \
         and not (topic["id"] == "later" and len(normalize(text).split()) > 5)

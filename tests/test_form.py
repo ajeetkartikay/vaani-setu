@@ -19,7 +19,7 @@ def read(*path):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
-@pytest.mark.parametrize("name", ["form-checks", "form-voice", "form-talk", "ear"])
+@pytest.mark.parametrize("name", ["form-checks", "form-voice", "form-talk", "ear", "form-everything"])
 def test_each_detail_typed_or_spoken(name):
     r = subprocess.run(["node", "--test", f"tests/{name}.test.mjs"], cwd=ROOT, capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stdout[-3000:] + r.stderr[-1000:]

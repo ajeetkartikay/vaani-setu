@@ -4,13 +4,15 @@
 import * as V from "./form-voice.js";
 
 const spaced = (x) => x.split("").join(" "), spell = (x) => x.replace(/@/g, " at ").replace(/\./g, " dot ").replace(/_/g, " underscore ").replace(/-/g, " dash ");
+/** An email read back so that a wrong letter is heard: "r a m i s h at gmail dot com". The person's own name, already checked, is said as a word. */
+const mail = (x, d) => { const [local, host] = x.split("@"), own = ["first", "middle", "last"].map((k) => (d[k] || "").toLowerCase()).filter((w) => w.length > 2); return spell(`${local.replace(/[a-z]+/g, (w) => (w.length < 3 || w.length > 14 || own.includes(w) || own.join("") === w ? w : spaced(w)))}@${host || ""}`); };
 const one = (k, ask, what, more = {}) => ({ ks: [k], ask, what, take: (x) => { const v = (more.as || V.text)(x); return v ? { [k]: v } : null; }, english: true, ...more });
 const num = (k, ask, what, len, more = {}) => one(k, ask, what, { len, as: V.digits, read: (v) => spaced(v[k]), ...more });
 const when = (k, ask, what) => ({ ks: [k], date: true, ask, what, take: (x, today) => { const v = V.date(x, today); return v ? { [k]: v } : null; }, read: (v, lang) => V.dateWords(v[k], lang), hint: ["Say the day, the month and the year, like 9 June 1999.", "दिन, महीना और साल बोलिए, जैसे 9 जून 1999।"] });
 // `english`: the real form is in English letters, so these answers are listened to in Indian English, which also writes Hindi names well.
 const Q = {
   name: { ks: ["first", "middle", "last"], english: true, ask: ["What is your full name, as printed on your PAN card?", "PAN कार्ड पर छपा आपका पूरा नाम क्या है?"], what: /\b(my |full )?name\b|नाम/i, person: true, take: V.fullName, read: (v) => [v.first, v.middle, v.last].filter(Boolean).join(" ") },
-  mobile: num("mobile", ["What is your mobile number?", "आपका मोबाइल नंबर क्या है?"], /mobile|phone|मोबाइल|फ़ोन|फोन/i, 10), email: one("email", ["What is your email address?", "आपका ईमेल पता क्या है?"], /e-?mail|ईमेल/i, { as: V.email, read: (v) => spell(v.email), hint: ["Say it like ramesh at gmail dot com.", "ऐसे बोलिए: ramesh at gmail dot com।"] }),
+  mobile: num("mobile", ["What is your mobile number?", "आपका मोबाइल नंबर क्या है?"], /mobile|phone|मोबाइल|फ़ोन|फोन/i, 10), email: one("email", ["What is your email address?", "आपका ईमेल पता क्या है?"], /e-?mail|ईमेल/i, { as: V.email, read: (v, lang, d) => mail(v.email, d), hint: ["Say it like ramesh at gmail dot com.", "ऐसे बोलिए: ramesh at gmail dot com।"] }),
   trade: one("trade", ["What is your shop called? If it has no name, say skip.", "आपकी दुकान का नाम क्या है? नाम न हो तो छोड़ो बोलिए।"], /shop('s)? name|trade|दुकान का नाम/i, { free: true }),
   father: one("father", ["What is your father's full name?", "आपके पिता का पूरा नाम क्या है?"], /father|papa|pita|पिता/i, { as: V.name, person: true }), born: when("born", ["What is your date of birth?", "आपकी जन्म तारीख़ क्या है?"], /birth|janm|जन्म/i),
   gender: one("gender", ["What is your gender: male, female or other?", "आपका लिंग क्या है: पुरुष, महिला या अन्य?"], /gender|लिंग/i, { as: V.gender, english: false }),
@@ -40,7 +42,7 @@ export function interview(f, see) {
   const lang = () => see.lang(), w = (p) => p[lang() === "hi" ? 1 : 0], t = (k) => w(W[k]);
   const list = (i = f.at()) => { const id = f.ids[i]; return id ? [...STEP[id], ...(id === "home" && f.d().homeSame === "No" ? HOME : [])] : []; };
   const open = (n) => (Q[n].ks.every((k) => !f.d()[k]) && !skipped.has(n)) || f.problem(Q[n].ks[0], true), stepOf = (n) => f.ids.findIndex((id, i) => STEP[id].includes(n) || (id === "home" && HOME.includes(n)));
-  const read = (n) => { const v = Object.fromEntries(Q[n].ks.map((k) => [k, f.d()[k] || ""])); return Q[n].read ? Q[n].read(v, lang()) : f.shown(Q[n].ks[0]) || ""; };
+  const read = (n) => { const v = Object.fromEntries(Q[n].ks.map((k) => [k, f.d()[k] || ""])); return Q[n].read ? Q[n].read(v, lang(), f.d()) : f.shown(Q[n].ks[0]) || ""; };
   /** What is read back: a PIN code comes with the State and district it stands for, so a wrong digit is noticed. */
   const back = (n) => { const p = Q[n].len === 6 && f.d()[Q[n].ks[0]] ? (n === "pin" ? ["district", "state"] : ["h_district", "hState"]).map((k) => f.d()[k]).filter(Boolean).join(", ") : ""; return p ? `${read(n)}: ${p}` : read(n); };
   const join = (...x) => x.filter(Boolean).map((v) => (/[.?!।:]$/.test(v) ? v : `${v}${lang() === "hi" ? "।" : "."}`)).join(" ");

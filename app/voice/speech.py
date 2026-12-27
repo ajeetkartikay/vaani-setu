@@ -43,7 +43,7 @@ def _key() -> str:
 
 def stt_enabled() -> bool:
     """Sarvam listens wherever its key is set, unless SARVAM_STT=off. The browser's own recognition is the backup."""
-    return bool(_find_key()) and os.environ.get("SARVAM_STT", "on").lower() not in ("off", "false", "0", "no")
+    return bool(_find_key()) and os.environ.get("SARVAM_STT", "on").lower() not in ("off", "false", "0", "no") and time.time() >= _refused["until"]
 
 
 def tts_enabled() -> bool:
@@ -53,6 +53,7 @@ def tts_enabled() -> bool:
 MAX_AUDIO = 1_000_000                                     # 30 seconds of 16 kHz sound, the most the service takes
 DAILY = int(os.environ.get("STT_DAILY_CALLS", "1500"))    # what one day may cost, whoever visits
 _used = {"day": "", "n": 0}
+_refused = {"until": 0.0}          # no credit left, or a wrong key: asking again at once cannot help, so pages go straight to the browser's ear
 
 
 def _spend() -> None:
@@ -109,6 +110,8 @@ def _ask(audio: bytes, data: dict) -> dict:
         if r.status_code not in (429, 503) or not wait:
             break
         time.sleep(wait)
+    if r.status_code in (401, 402, 403):
+        _refused["until"] = time.time() + 10 * 60
     if r.status_code >= 400:
         raise RuntimeError(f"Sarvam STT error {r.status_code}")
     return r.json()
