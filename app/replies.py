@@ -231,6 +231,7 @@ T: dict[str, dict[str, str]] = {
                   "hi": "मैं सिर्फ़ दुकान के GST रजिस्ट्रेशन में मदद कर सकता हूँ। आप सीमा, कागज़, फ़ीस, कितने दिन लगेंगे, पेनल्टी, रिटर्न या कंपोजीशन के बारे में पूछ सकते हैं।"},
     "abroad": {"en": "GST registration here is for shops in India, so I need an Indian State.", "hi": "यह GST रजिस्ट्रेशन भारत की दुकानों के लिए है, इसलिए मुझे भारत का राज्य चाहिए।"},
     "heard_but": {"en": "I heard \"{words}\", but I couldn't use it as an answer.", "hi": "मैंने \"{words}\" सुना, पर इससे जवाब नहीं समझ पाया।"},
+    "yes_or_no": {"en": "Say yes or no.", "hi": "'हाँ जी' या 'नहीं' बोलिए।"},
     "not_clear": {"en": "I didn't quite follow that.", "hi": "यह मैं ठीक से समझ नहीं पाया।"},
     "clarify_kind": {"en": "So you buy and sell goods. Do you also earn from paid work, like repairs, tailoring or recharges?",
                      "hi": "यानी आप सामान खरीदकर बेचते हैं। क्या आप साथ में कोई काम करके भी कमाते हैं, जैसे रिपेयर, सिलाई या रिचार्ज?"},

@@ -85,7 +85,7 @@ GIVES = _n(["bechta", "bechte", "बेचता", "बेचते", "bhejta", 
 ABROAD = _n(["pakistan", "पाकिस्तान", "nepal", "नेपाल", "bangladesh", "बांग्लादेश", "china", "चीन", "america", "usa", "अमेरिका", "dubai", "दुबई",
              "uae", "sri lanka", "श्रीलंका", "bhutan", "भूटान", "london", "uk", "canada", "कनाडा", "australia", "singapore", "russia", "japan",
              "england", "germany", "france", "afghanistan", "myanmar", "foreign", "videsh", "विदेश"])
-NOTIFIED = _n(["ice cream", "icecream", "आइसक्रीम", "आइस क्रीम", "pan masala", "पान मसाला", "gutka", "गुटखा",
+NOTIFIED = _n(["ice cream", "icecream", "आइसक्रीम", "आइस क्रीम", "pan masala", "paan masala", "पान मसाला", "gutka", "गुटखा",
                "tobacco", "तंबाकू", "तम्बाकू", "cigarette", "सिगरेट", "beedi", "bidi", "बीड़ी"])
 EXEMPT = _n(["doodh", "दूध", "milk", "sabzi", "sabji", "सब्ज़ी", "सब्जी", "vegetables", "vegetable", "fal", "फल", "fruits",
              "anda", "ande", "अंडे", "eggs", "loose atta", "khula anaaj"])
@@ -251,9 +251,24 @@ class Heard:
         return "unclear"
 
 
+# Speech recognition writes one sentence in two scripts: "agreement registered नहीं है, बिजली bill है". The phrases above are in one
+# script each, so a mixed sentence is also read with its common Hindi words in English letters.
+LATIN = {normalize(a): b for a, b in (x.split("=") for x in """नहीं=nahi नही=nahi है=hai हैं=hain बिना=bina कोई=koi बिजली=bijli बिल=bill पानी=pani मकान=makaan मालिक=maalik किराये=kiraye किराए=kiraye किराया=kiraya
+    एग्रीमेंट=agreement रजिस्टर्ड=registered रजिस्टर=registered रजिस्ट्री=registry फोटो=photo आधार=aadhaar पैन=pan सहमति=consent अपनी=apni पापा=papa पान=pan मसाला=masala का=ka की=ki के=ke को=ko से=se में=mein
+    पर=par पे=pe दूसरे=doosre राज्य=rajya बाहर=bahar ऑनलाइन=online पिछले=pichle इस=is साल=saal नया=naya नई=nayi दुकान=dukaan सिर्फ=sirf दूध=doodh सब्जी=sabzi बंद=band हो=ho गया=gaya कैंसल=cancel
+    पहले=pehle था=tha लिया=liya नंबर=number करो=karo कर=kar दो=do भर=bhar भरो=bharo बेचता=bechta बेचते=bechte भेजते=bhejte माल=maal और=aur भी=bhi नोटिस=notice आया=aaya""".split())}
+
+
+def _latin(norm: str) -> str | None:
+    if not (re.search("[a-z]", norm) and re.search("[\u0900-\u097f]", norm)):
+        return None
+    out = " ".join(LATIN.get(t, t) for t in norm.split())
+    return re.sub(r"\bregister(?= nahi\b)", "registered", out)
+
+
 def _has(norm: str, words: set[str]) -> bool:
-    padded = f" {norm} "
-    return any(f" {w} " in padded for w in words)
+    padded, mixed = f" {norm} ", _latin(norm)
+    return any(f" {w} " in padded for w in words) or bool(mixed) and any(f" {w} " in f" {mixed} " for w in words)
 
 
 HINGLISH = _n(["hai", "hoon", "hu", "mein", "ka", "ki", "ke", "nahi", "haan", "saal", "dukaan", "kar", "karta", "bhi",
@@ -531,7 +546,7 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         h.facts["notified_goods"] = True
     h.unknown = _has(norm, UNKNOWN)
     if _has(norm, EXEMPT):
-        goods_nouns = GOODS - _n(["बेचता", "bechta", "bechti", "sell", "dukaan", "dukan", "दुकान", "shop", "store", "retail"])
+        goods_nouns = GOODS - _n(["बेचता", "बेचता हूँ", "बेचते", "बेचते हैं", "बेचती हूँ", "bechta", "bechti", "sell", "dukaan", "dukan", "दुकान", "shop", "store", "retail"])
         if _has(norm, ONLY) and not _has(norm, goods_nouns):
             h.facts["exempt_only"] = True
         else:
@@ -632,7 +647,7 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         h.facts["turnover_last"] = 0.0
     # zero answers: "kuch nahi", "nil", "none"
     if expecting in ("turnover_last", "service_income", "b2b_monthly_tax") and expecting not in h.facts \
-            and _has(norm, _n(["0", "kuch nahi", "कुछ नहीं", "zero", "nil", "none", "shunya", "शून्य", "nahi tha", "नहीं था", "ज़ीरो", "जीरो", "निल", "শূন্য", "பூஜ்யம்", "শূণ্য", "शून्य है"])):
+            and _has(norm, _n(["0", "kuch nahi", "कुछ नहीं", "zero", "शनि", "shani", "शून्या", "सुनिए", "nil", "none", "shunya", "शून्य", "nahi tha", "नहीं था", "ज़ीरो", "जीरो", "निल", "শূন্য", "பூஜ்யம்", "শূণ্য", "शून्य है"])):
         h.facts[expecting] = 0.0
     if expecting == "b2b_monthly_tax" and h.no and not h.question and len(toks) <= 3 and expecting not in h.facts:
         h.facts[expecting] = 0.0                       # "no": none of the buyers ask for a GST bill

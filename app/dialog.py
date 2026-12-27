@@ -777,7 +777,7 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
                     say.append(R.say("still_missed", lang))
                     say.append(_question(s))
                     return finish()
-                say.append(R.say("not_clear", lang))
+                say.append(f'{R.say("not_clear", lang)} {R.say("yes_or_no", lang)}')
             ask_on()
             return finish()
     elif h.facts:

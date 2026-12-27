@@ -13,7 +13,7 @@ export function yesNo(text) {
   return w.every((x) => YES.has(x)) ? "yes" : null;
 }
 /** A short "हाँ" often comes back as "Ah" or "H". When yes or no was asked, that is a yes. */
-export const plainYes = (text) => (/^(a+h*|h|ha+h*|ha+hn|hahn|haan|hun|आ|आह|अह|ह|हा|हान|हां)$/i.test(tidy(text)) ? (/[\u0900-\u097f]/.test(text) ? "हाँ" : "haan") : text);
+export const plainYes = (text) => (/^(a+h*|h|ha+h*|ha+hn|hahn|haan|hun|har|thar|ghar|hua|हर|घर|थर|हार|हन|आ|आह|अह|ह|हा|हान|हां)$/i.test(tidy(text)) ? (/[\u0900-\u097f]/.test(text) ? "हाँ" : "haan") : text);
 /** "no, Rakesh" gives "Rakesh"; a plain "no" gives "". */
 export const afterNo = (text) => tidy(tidy(text).split(" ").reduce((out, x) => (!out && (NO.has(x.toLowerCase()) || /^(it's|it|is|its|yeh|ye|hai|यह|ये|है)$/i.test(x)) ? "" : `${out} ${x}`), ""));
 
