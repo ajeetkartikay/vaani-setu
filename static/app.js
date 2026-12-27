@@ -235,19 +235,21 @@ function openTab(k) {
 
 const ORDER = ["APPLICABLE", "UNRESOLVED", "CONDITIONAL"];
 function drawRules(s) {
-  const row = (r) => el("article", { class: `rule ${r.label}` }, el("header", {}, el("b", {}, both(r, "title")), el("span", { class: `tag ${r.label}` }, inUi(LABEL[r.label]))),
+  const row = (r) => el("article", { class: `rule ${r.label}` }, el("b", {}, both(r, "title")),
     el("p", {}, both(r, "explanation")), r.needs.length ? el("p", { class: "muted" }, `${t("needs")} ${both(r, "needs").join(", ")}`) : null, clauses(r.sources));
-  const live = s.requirements.filter((r) => r.label !== "NOT_APPLICABLE").sort((a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label)), out = s.requirements.filter((r) => r.label === "NOT_APPLICABLE");
-  $("#p-rules").replaceChildren(el("h3", {}, t("tRules")), el("p", { class: "muted" }, t("rulesSub")), ...live.map(row),
+  const early = !s.decision || s.decision.status === "INCOMPLETE", of = (k) => s.requirements.filter((r) => r.label === k), out = s.requirements.filter((r) => r.label === "NOT_APPLICABLE");
+  $("#p-rules").replaceChildren(el("h3", {}, t("tRules")), el("p", { class: "muted" }, t("rulesSub")), ...ORDER.filter((k) => of(k).length).flatMap((k) => k === "UNRESOLVED" && early   // before the answer these are only questions still to come
+    ? [el("h4", { class: "group" }, el("span", { class: "tag" }, t("waits")), String(of(k).length)), el("ul", { class: "waiting" }, of(k).map((r) => el("li", {}, el("b", {}, both(r, "title")), r.needs.length ? el("span", {}, both(r, "needs").join(", ")) : null)))]
+    : [el("h4", { class: "group" }, el("span", { class: `tag ${k}` }, inUi(LABEL[k])), String(of(k).length)), ...of(k).map(row)]),
     ...(out.length ? [el("details", {}, el("summary", {}, `${out.length} ${t("ruledOut")}`), out.map(row))] : []));
 }
 
 
 function drawPapers(s) {
-  const docs = s.premises ? s.documents : [], have = docs.filter((d) => d.status === "have").length, p = $("#p-papers");
+  const docs = s.premises ? s.documents : [], due = docs.filter((d) => !d.optional_now), have = due.filter((d) => d.status === "have").length, p = $("#p-papers");
   const head = el("div", { class: "panel-head" }, el("div", {}, el("h3", {}, t("tPapers")), el("p", { class: "muted" }, t(docs.length ? "papersSub" : "papersEmpty"))));
   if (!docs.length) { p.replaceChildren(head, art(papersArt())); before = {}; return; }
-  head.append(el("div", { class: "ring", style: `--p:${have / docs.length}` }, el("b", {}, `${have}/${docs.length}`), el("span", {}, t("ready"))));
+  head.append(el("div", { class: "ring", style: `--p:${have / due.length}` }, el("b", {}, `${have}/${due.length}`), el("span", {}, t("ready"))));
   p.replaceChildren(head, ...docs.map((d) => el("article", { class: `paper ${d.status}${before[d.doc] && before[d.doc] !== d.status ? " just" : ""}` },
     el("span", { class: "pic" }, art((DOC[d.doc] || DOC.other)()), el("i", {}, icon(d.status === "missing" ? "close" : "check"))), el("div", {}, el("b", {}, cap(both(d, "label"))),
       d.optional_now ? el("p", {}, t("later")) : null, both(d, "note") ? el("p", {}, both(d, "note")) : null, d.status === "missing" && both(d, "fix") ? el("p", {}, both(d, "fix")) : null),
