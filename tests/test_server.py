@@ -93,3 +93,18 @@ def test_any_language_code_gives_a_working_start(web, lang):
 @pytest.mark.parametrize("header", ["x-content-type-options", "referrer-policy"])
 def test_the_page_carries_the_usual_protections(web, header):
     assert web.get("/").headers.get(header)
+
+
+def test_two_quick_taps_do_not_lose_the_conversation(web, sid, monkeypatch):
+    """A second answer can arrive while the first is still being worked out. The throw-away copies must not share a name."""
+    real, inside = webapi.dialog.turn, []
+
+    def turn(x, text, **k):
+        if x != sid and not inside:                # the first copy is at work: the second tap comes in now
+            inside.append(0)
+            inside[0] = call(web, "turn", sid=sid, text="sweets").status_code
+        return real(x, text, **k)
+
+    monkeypatch.setattr(webapi.dialog, "turn", turn)
+    assert call(web, "turn", sid=sid, text="Bihar").status_code == 200
+    assert inside == [200]

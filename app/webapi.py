@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import uuid
 from functools import lru_cache
 
 from . import dialog, llm, pack, replies as R, replies_screen as S, retrieval
@@ -56,8 +57,8 @@ def _both(sid: str, run) -> dict:
     The screen can then switch the whole conversation between Hindi and English at once. Same rules, same templates."""
     s = dialog.SESSIONS[sid]
     other = "en" if s.lang != "en" else "hi"
-    twin = copy.deepcopy(s)
-    twin.id, twin.lang, twin.lang_locked, twin.consent = f"{sid}-{other}", other, True, {}
+    twin = copy.deepcopy(s)         # a name of its own: a second tap can arrive while this one is being worked out
+    twin.id, twin.lang, twin.lang_locked, twin.consent = f"{sid}-{uuid.uuid4().hex[:8]}", other, True, {}
     r = run(sid)
     if r.get("metrics", {}).get("llm_ms"):          # a model worded this one, so there is no template for the other language
         return _finish(r, {s.lang: r["say"], other: r["say"]})
