@@ -712,6 +712,10 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         cites += c
         return finish(artifact)
 
+    # "no, last year it was 34 lakh": the amount just read back belongs to the other year, so it is not kept for this one as well
+    if h.no and "turnover_last" in h.facts and "turnover_current" not in h.facts and s.pending.get("turnover_current") == h.facts["turnover_last"]:
+        s.pending.pop("turnover_current")
+        s.pending_bounds.pop("turnover_current", None)
     # "only in Bihar", "I don't send goods outside Bihar": the home State named as the only one means no sales to others
     if h.home_only and s.asked == "inter_state" and "inter_state" not in h.facts and s.facts.state and h.facts.get("state") == s.facts.state:
         h.facts.pop("state")

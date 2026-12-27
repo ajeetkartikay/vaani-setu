@@ -353,6 +353,32 @@ def _does(norm: str, words: set[str], asked: bool) -> bool | None:
     return not opens_with_no
 
 
+_NO_MORE = re.compile(rf"(?<!\S)(?:not|no|never) (?:more|above|over)(?!\S)|(?<!\S)(?:zyada|jyada|jyaada|zyaada|upar|ज़्यादा|ज्यादा|ज़्यादा|ऊपर) {_NOT}(?!\S)")
+_NO_LESS = re.compile(rf"(?<!\S)(?:not|no|never) (?:less|below|under)(?!\S)|(?<!\S)(?:kam|neeche|कम|नीचे) {_NOT}(?!\S)")
+
+
+def _drop_refused_amount(toks: list[str]) -> list[str]:
+    """"Not 34 lakh, 43 lakh" and "34 nahi 43 lakh" give one amount, the second. "Not 34 lakh" alone gives none."""
+    number = [bool(parse_numbers([w])) or w in MULTIPLIERS for w in toks]
+
+    def run(i: int, step: int) -> int:                 # how far one amount reaches: it ends with its lakh
+        j = i
+        while 0 <= j < len(toks) and number[j]:
+            j += step
+            if step > 0 and (toks[j - 1] in MULTIPLIERS or toks[j - 1].isdigit() and j < len(toks) and toks[j] not in MULTIPLIERS) or step < 0 and j >= 0 and number[j] and toks[j] in MULTIPLIERS:
+                break
+        return j
+    for k, w in enumerate(toks):
+        if w in _AFTER and k and number[k - 1]:
+            a, b = run(k - 1, -1) + 1, k + 1
+        elif w in ("not", "t", "dont") and k + 1 < len(toks) and number[k + 1]:
+            a, b = k, run(k + 1, 1)
+        else:
+            continue
+        return toks[:a] + toks[b:]
+    return toks
+
+
 ENGLISH = _n(["i", "my", "the", "is", "are", "have", "a", "and", "we", "do", "in", "this", "last", "year", "sell", "shop",
                "about", "of", "from", "what", "how", "will", "it", "to", "not", "yes", "no", "own", "all", "there"])
 
@@ -659,6 +685,7 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         h.facts["wants_scheme"] = "regular"
 
     # numbers, tied to a year cue when one is said next to them
+    toks = _drop_refused_amount(toks)
     raw = [sp for sp in parse_numbers(toks) if sp.value > 0]
     spans = []
     for sp in raw:
@@ -734,6 +761,10 @@ def hear(text: str, expecting: str | None = None) -> Heard:
             h.facts[slot] = v
             if idx in ranged:
                 h.bounds[slot] = [scale(ranged[idx][0]), v]
+            elif _NO_MORE.search(near):
+                h.bounds[slot] = [0.0, v]
+            elif _NO_LESS.search(near):
+                h.bounds[slot] = [v, NO_UPPER]
             elif _has(near, MORE):
                 h.bounds[slot] = [v + 1, NO_UPPER]
             elif _has(near, LESS):
