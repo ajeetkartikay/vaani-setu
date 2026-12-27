@@ -1,5 +1,5 @@
 // Vaani Setu screens. All wording about the law comes from the engine; this file only draws it.
-import { munim, shop, VERDICT, CASE, DOC, KIND, papersArt, bridge } from "./art.js";
+import { munim, shop, VERDICT, CASE, DOC, KIND, papersArt, journey } from "./art.js";
 import { ear } from "./ear.js";
 import { serverEngine } from "./engine-server.js";
 import { draftForm } from "./form.js";
@@ -168,11 +168,11 @@ function shut(d) {
 }
 
 const mood = (m) => { $("#stage").dataset.mood = m; };
-/** Move the shopkeeper along the bridge; the far end is the answer. */
+/** The shopkeeper rides along the road; the gate at the far end is the answer. */
 let stepping = 0;
 function cross(to) {
-  const from = crossed, t0 = performance.now(), me = ++stepping, walker = $("#walker"), done = $("#bridgeDone"); crossed = to;
-  const put = (u) => { const x = 34 + 292 * u, y = 46 - 60 * u * (1 - u); walker.setAttribute("transform", `translate(${x.toFixed(1)} ${(y - 15).toFixed(1)})`); done.setAttribute("stroke-dasharray", `${(u * 100).toFixed(1)} 200`); };
+  const from = crossed, t0 = performance.now(), me = ++stepping, rider = $("#rider"), road = $("#road"), len = road.getTotalLength(); crossed = to;
+  const put = (u) => { const p = road.getPointAtLength(len * (.17 + .75 * u)); rider.setAttribute("transform", `translate(${p.x.toFixed(1)} ${(p.y + 4).toFixed(1)}) scale(${(1.25 - .55 * u).toFixed(3)})`); road.setAttribute("stroke-dasharray", `${(17 + u * 75).toFixed(1)} 200`); };
   if (calm.matches) return put(to);
   const step = (now) => { if (me !== stepping) return; const k = Math.min(1, (now - t0) / 700), e = 1 - (1 - k) ** 3; put(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
@@ -184,6 +184,14 @@ function flipBox(m) {
   return el("div", { class: "flip" }, el("span", { class: "k" }, c.name), pair(c.from, c.to),
     m.status_from !== m.status_to ? pair(inUi(FLIP[m.status_from]), inUi(FLIP[m.status_to])) : m.moved.slice(0, 2).map((x) => [el("span", { class: "k" }, both(x, "title")), pair(inUi(LABEL[x.from]), inUi(LABEL[x.to]))]));
 }
+/** After "required", the way still to go, like tracking an order: answer, papers, form, and the filing that only the person can do. */
+function drawSteps(s) {
+  const box = $("#steps"), on = s.decision && s.decision.status === "REQUIRED"; box.hidden = !on; if (!on) return;
+  const docs = s.premises ? s.documents.filter((d) => !d.optional_now) : [], have = docs.filter((d) => d.status === "have").length, papers = docs.length > 0 && have === docs.length, form = fill.filled(), now = !papers ? 1 : !form ? 2 : 3;
+  const step = (i, name, done, open) => el(open ? "button" : "div", { class: `step${done ? " done" : ""}${i === now ? " now" : ""}`, onclick: open || null }, el("i", {}, done ? icon("check") : String(i + 1)), el("span", {}, name));
+  box.setAttribute("aria-label", t("steps")); box.replaceChildren(step(0, t("sDone"), true, () => openTab("rules")), step(1, docs.length ? `${t("sPapers")} ${have}/${docs.length}` : t("sPapers"), papers, () => openTab("papers")), step(2, t("sForm"), form, () => openTab("form")), step(3, t("sFile"), false));
+}
+let pictured = "";
 function drawVerdict(s) {
   const d = s.decision, st = d ? d.status : "INCOMPLETE", box = $("#verdict"); $("#stage").dataset.s = box.dataset.s = st;
   if (st === "INCOMPLETE") {
@@ -192,7 +200,8 @@ function drawVerdict(s) {
     box.replaceChildren(el("p", { class: "left" }, d ? `${left} ${t(left === 1 ? "left1" : "left")}` : t("hello")));
   } else {
     const m = flipped(s);
-    box.replaceChildren(el("p", { class: "q" }, t("q")), el("div", { class: "word" }, el("h2", {}, inUi(V[st]))), m ? flipBox(m) : el("p", { class: "why" }, why(s)));
+    if (pictured !== st) { pictured = st; $("#answerArt").replaceChildren(art(VERDICT[st]())); signs($("#answerArt")); }
+    box.replaceChildren(el("p", { class: "q" }, t("q")), el("h2", {}, inUi(V[st])), m ? flipBox(m) : el("p", { class: "why" }, why(s)));
   }
 }
 function why(s) {
@@ -328,7 +337,7 @@ async function reask(fact) {
 }
 function draw(r) {
   last = r; const s = r.session;
-  drawVerdict(s); drawTabs(s); drawRules(s); drawPapers(s); drawForm(s); drawQuick(s);
+  drawVerdict(s); drawSteps(s); drawTabs(s); drawRules(s); drawPapers(s); drawForm(s); drawQuick(s);
 }
 
 /** A reply in parts, so it can be read at a glance: the point, the detail, and the question to answer. Every word stays, in the same order. */
@@ -363,12 +372,14 @@ function follow(jump) {
 
 // ------------------------------------------------------------------ the chat window slides up and down
 let sized = false;   // the person set the size, so leave it alone
-const LOW = 124;
+const LOW = 138;
 function chatSize(height, free) {
   const stage = $("#stage"), top = $("#case").clientHeight * .6;
   if (height === null) stage.style.height = ""; else stage.style.height = `${Math.round(Math.max(LOW, Math.min(top, height)))}px`;
   stage.classList.toggle("sizing", !!free); stage.classList.toggle("low", height !== null && height < 200); $("#grab").setAttribute("aria-expanded", String(stage.classList.contains("low")));
 }
+/** The picture stays while the reply is short. A long one, or an answer already given, gets the room instead. */
+const roomy = (s, text) => (s.phase === "done" || !s.decision || s.decision.status === "INCOMPLETE") && text.length < (wide.matches ? 300 : 230);
 function wireGrab() {
   const g = $("#grab"), stage = $("#stage"); let from = null;
   const done = () => { if (!from) return; const moved = from.moved, h = stage.offsetHeight; from = null; if (!moved) toggle(); else { chatSize(h < 160 ? LOW : h); sized = true; } setTimeout(() => follow(true), 320); };
@@ -418,12 +429,12 @@ async function send(text, source = "typed", confidence = null, shown = null, cap
   if (!text.trim() || !last) return;
   if (canFill(last.session) && FILL.test(text) && !/\?|\b(how|kaise|why|kyon)\b|कैसे|क्यों/i.test(text)) { const aloud = source === "voice"; quiet(); cut(); bubble("me", text); return openForm(aloud); }
   const me = run, was = last.session, status = was.decision && was.decision.status, seen = was.impact && was.impact.t;
-  quiet(); cut(); typing = false; if (tab !== "talk" && !wide.matches && !play) openTab("talk"); $("#quick").replaceChildren(); const mine = bubble("me", shown || text, null, caption); mood("thinking"); if (!sized) chatSize(LOW);
+  quiet(); cut(); typing = false; if (tab !== "talk" && !wide.matches && !play) openTab("talk"); $("#quick").replaceChildren(); const mine = bubble("me", shown || text, null, caption); mood("thinking");
   $("#chat").lastElementChild.append(dots());
   try {
     const [r] = await Promise.all([engine.call("turn", { sid: was.id, text, source, confidence, others }), wait(play ? (play.fast ? 0 : 520) : source === "voice" ? 0 : 250)]); if (me !== run) return;
     const s = r.session, now = s.decision && s.decision.status, moved = flipped(s);
-    if (r.text !== text) mine.reword(r.text); draw(r); bubble("bot", r.say_by, r.citations); reply(r.say);
+    if (r.text !== text) mine.reword(r.text); draw(r); if (!sized) chatSize(roomy(s, r.say) ? null : LOW); bubble("bot", r.say_by, r.citations); reply(r.say);
     if (now && now !== "INCOMPLETE" && (now !== status || (moved && moved.t !== seen && moved.status_from !== moved.status_to)) && !(play && play.fast)) { await wait(350); if (me === run) showReveal(s); }
   } catch (e) { if (me !== run) return; undot(); mood("idle"); bubble("bot", { en: T.error[0], hi: T.error[1] }); drawQuick(last.session); console.error(e); again(); }
 }
@@ -599,7 +610,7 @@ async function askCloud() {
 
 // ------------------------------------------------------------------ wiring
 wireGrab(); wireSplit();
-$("#picture").append(art(shop())); $("#guide").append(art(munim())); $("#crossing").append(art(bridge()));
+$("#picture").append(art(shop())); $("#guide").append(art(munim())); $("#crossing").append(art(journey()));
 document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => setLanguage(b.dataset.ui); });
 $("#heroMic").onclick = async () => { play = null; buzz(12); if (!await begin(ui)) return; await askCloud(); if (!canHear()) { live(t("noMic")); showType(); } else if (await micAgreed()) { hands = true; silent = 0; } reply(last.say); };
 
