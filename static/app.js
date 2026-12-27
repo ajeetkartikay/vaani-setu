@@ -1,5 +1,5 @@
 // Vaani Setu screens. All wording about the law comes from the engine; this file only draws it.
-import { munim, shop, VERDICT, CASE, DOC, papersArt, bridge } from "./art.js";
+import { munim, shop, VERDICT, CASE, DOC, KIND, papersArt, bridge } from "./art.js";
 import { ear } from "./ear.js";
 import { serverEngine } from "./engine-server.js";
 import { draftForm } from "./form.js";
@@ -104,7 +104,7 @@ function words() {
   soundIcon(); signs(); handsLine(); $("#split").setAttribute("aria-label", t("split")); $("#sheetClose").setAttribute("aria-label", "Close");
   $("#playPause").setAttribute("aria-label", "Pause or continue"); example();
   $("#grab").setAttribute("aria-label", t("slide")); document.querySelectorAll("#chat .msg").forEach((n) => { if (n.reword) n.reword(); });
-  if (about) drawDemos(); if (last) draw(last); fill.language();
+  drawKinds(); if (about) drawDemos(); if (last) draw(last); fill.language();
 }
 /** The picked language is the language of the whole conversation: what is shown, tapped, spoken and heard. */
 async function setLanguage(lang) {
@@ -122,9 +122,17 @@ function signs(root = document) {
 let sayAt = 0;
 function example() { $("#say").replaceChildren(el("span", {}, SAY[sayAt % SAY.length][ui === "hi" ? 1 : 0])); }
 
+/** One tap says what the shop sells. The words go through the same engine as speech, which still asks to confirm them. */
+const KINDS = [["kirana", "Kirana", "किराना", "I have a kirana shop", "मेरी किराना की दुकान है"], ["clothes", "Clothes", "कपड़े", "I have a clothes shop", "मेरी कपड़े की दुकान है"], ["mobile", "Mobiles", "मोबाइल", "I have a mobile phone shop", "मेरी मोबाइल की दुकान है"], ["medicine", "Medicines", "दवा", "I have a medicine shop", "मेरी दवा की दुकान है"],
+  ["sweets", "Sweets", "मिठाई", "I have a sweet shop", "मेरी मिठाई की दुकान है"], ["vegetables", "Vegetables", "सब्ज़ी", "I sell vegetables", "मेरी सब्ज़ी की दुकान है"], ["salon", "Salon", "सैलून", "I run a salon", "मेरा सैलून है"], ["hardware", "Hardware", "हार्डवेयर", "I have a hardware shop", "मेरी हार्डवेयर की दुकान है"]];
+function drawKinds() {
+  $("#kinds").replaceChildren(...KINDS.map(([k, en, hi, sayEn, sayHi]) => el("button", { onclick: () => startWith(inUi([sayEn, sayHi])) }, el("i", {}, art(KIND[k]())), inUi([en, hi]))));
+}
+async function startWith(words) { play = null; buzz(10); if (!await begin(ui)) return; const me = run; await askCloud(); if (me === run) send(words, "tap"); }
+
 function drawDemos() {
   $("#demoList").replaceChildren(...about.demos.map((d, i) => el("li", { style: `--i:${i}` }, el("button", { class: "demo", onclick: () => playDemo(d) },
-    el("span", { class: "pic" }, art(CASE[d.id]()), el("i", { class: "go" }, icon("play"))), el("b", {}, both(d, "title")), el("span", { class: "about" }, both(d, "about")), el("em", { class: `tag ${d.ends}` }, inUi(V[d.ends]))))));
+    art(CASE[d.id]()), el("i", { class: "go" }, icon("play")), el("span", { class: "on" }, el("em", { class: `tag ${d.ends}` }, inUi(V[d.ends])), el("b", {}, both(d, "title")), el("span", { class: "about" }, both(d, "about")))))));
   signs($("#demoList"));
   $("#engineLine").textContent = ui === "hi" ? `${about.rules} नियम, संस्करण ${about.ruleset}, ${date(about.effective_from)} से लागू। स्रोत ${date(about.sources_as_of)} को जाँचे गए।`
     : `${about.rules} rules, version ${about.ruleset}, in force from ${date(about.effective_from)}. Sources last checked on ${date(about.sources_as_of)}.`;
@@ -594,6 +602,7 @@ wireGrab(); wireSplit();
 $("#picture").append(art(shop())); $("#guide").append(art(munim())); $("#crossing").append(art(bridge()));
 document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => setLanguage(b.dataset.ui); });
 $("#heroMic").onclick = async () => { play = null; buzz(12); if (!await begin(ui)) return; await askCloud(); if (!canHear()) { live(t("noMic")); showType(); } else if (await micAgreed()) { hands = true; silent = 0; } reply(last.say); };
+
 $("#heroType").onclick = async () => { play = null; if (await begin(ui)) { await askCloud(); showType(); reply(last.say); } };
 $("#watch").onclick = async () => { try { await engine.ready; if (!about) about = await engine.call("about"); playDemo(about.demos[0]); } catch { $("#engineLine").textContent = t("failed"); } };
 $("#mic").onclick = listen;
