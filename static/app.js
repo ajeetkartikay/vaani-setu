@@ -1,4 +1,5 @@
 // Vaani Setu screens. All wording about the law comes from the engine; this file only draws it.
+import { munim, shop, VERDICT, CASE, DOC, KIND, papersArt, journey } from "./art.js";
 import { ear } from "./ear.js";
 import { serverEngine } from "./engine-server.js";
 import { draftForm } from "./form.js";
@@ -9,16 +10,16 @@ const browserEngine = $("meta[name=engine]").content === "browser";
 
 // ------------------------------------------------------------------ words on the screen
 const T = {
-  brand: ["Vaani Setu", "वाणी सेतु"],
-  h1: ["Does my shop need GST?", "मेरी दुकान को GST चाहिए क्या?"],
-  speak: ["Speak", "बोलिए"], orType: ["Type", "लिखिए"], kindsHead: ["What do you sell?", "आप क्या बेचते हैं?"],
-  steps: ["What happens next", "आगे क्या करना है"], nWhy: ["Why it is required", "क्यों ज़रूरी है"], nWhySub: ["The rules, in plain words", "नियम, आसान शब्दों में"], nPapers: ["Your papers", "आपके कागज़"], nPapersSub: ["Tell me if the shop is owned or rented", "बताइए दुकान अपनी है या किराये की"],
-  nForm: ["The form", "फ़ॉर्म"], nFormSub: ["A draft we fill together", "एक ड्राफ़्ट, जो साथ में भरेंगे"], nFormDone: ["Filled. Check it once.", "भर गया। एक बार जाँच लीजिए।"], nFile: ["You file it on gst.gov.in", "gst.gov.in पर आप खुद जमा करेंगे"], nFileSub: ["We never file it for you", "हम आपकी तरफ़ से कुछ जमा नहीं करते"],
-  casesHead: ["Shops like yours", "आप जैसी दुकानें"],
+  brandSub: ["GST helper for shops", "वाणी सेतु"],
+  h1: ["Does my shop need GST? Just ask.", "मेरी दुकान को GST चाहिए क्या? बोलकर पूछिए।"],
+  lead: ["Speak in Hindi, Hinglish or English. Get a clear answer, with the official rule behind it.", "हिंदी, हिंग्लिश या अंग्रेज़ी में बोलिए। साफ़ जवाब मिलेगा, सरकारी नियम के साथ।"],
+  speak: ["Tap and speak", "दबाइए और बोलिए"], orType: ["Type", "लिखकर पूछिए"], kindsHead: ["What do you sell?", "आप क्या बेचते हैं?"],
+  sDone: ["Answer", "जवाब"], sPapers: ["Papers", "कागज़"], sForm: ["Form", "फ़ॉर्म"], sFile: ["You file it", "आप भरें"], steps: ["Your steps", "आपके कदम"],
+  casesHead: ["Watch a shopkeeper ask", "देखिए, दुकानदार कैसे पूछते हैं"],
   casesSub: ["Five situations. The shopkeeper's lines are scripted; the answers are worked out live.", "दुकानदार की बातें पहले से लिखी हैं; जवाब उसी समय निकाले जाते हैं।"],
-  promise: ["Written GST rules decide the answer, not a chatbot. We don't file anything for you, and we never ask for an OTP or password.", "जवाब GST के लिखे हुए नियमों से निकलता है, चैटबॉट से नहीं। हम आपकी तरफ़ से कुछ जमा नहीं करते, और OTP या पासवर्ड कभी नहीं माँगते।"],
+  p1: ["Fixed rules decide, never a chatbot", "फ़ैसला तय नियम करते हैं, चैटबॉट नहीं"], p2: ["Nothing is filed for you", "आपकी तरफ़ से कुछ फाइल नहीं होता"], p3: ["Never asks for an OTP or password", "OTP या पासवर्ड कभी नहीं माँगता"],
   tTalk: ["Talk", "बातचीत"], tRules: ["Rules", "नियम"], tPapers: ["Papers", "कागज़"], tForm: ["Mock form", "नमूना फ़ॉर्म"], tNote: ["Note for a CA", "CA के लिए नोट"], tFormS: ["Form", "फ़ॉर्म"], tNoteS: ["CA note", "CA नोट"],
-  seeNote: ["See the CA note", "CA का नोट देखें"], change: ["Change an answer", "जवाब बदलें"], changeSub: ["Tap the answer you want to change. I'll ask that question again.", "जो जवाब बदलना है उस पर दबाइए। मैं वही सवाल फिर पूछूँगा।"], watch: ["Play", "चलाइए"],
+  seeNote: ["See the CA note", "CA का नोट देखें"], change: ["Change an answer", "जवाब बदलें"], changeSub: ["Tap the answer you want to change. I'll ask that question again.", "जो जवाब बदलना है उस पर दबाइए। मैं वही सवाल फिर पूछूँगा।"], watch: ["Watch an example", "उदाहरण देखिए"],
   skip: ["Skip to the end", "आख़िर तक जाएँ"], install: ["Add to home screen", "होम स्क्रीन पर जोड़ें"], ready: ["ready", "तैयार"], of: ["of", "में से"], limit: ["Limit", "सीमा"], seeWhy: ["Continue", "आगे बढ़ें"], hello: ["Let's find out", "चलिए पता करते हैं"],
   q: ["GST registration", "GST रजिस्ट्रेशन"], working: ["Working it out", "जानकारी ले रहा हूँ"], left: ["questions to go", "सवाल बाकी"], left1: ["question to go", "सवाल बाकी"],
   yes: ["Yes", "हाँ"], no: ["No", "नहीं"], dunno: ["I don't know", "पता नहीं"],
@@ -56,18 +57,15 @@ const LABEL = { APPLICABLE: ["APPLICABLE", "लागू"], CONDITIONAL: ["CONDI
 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 let ui = store.get("ui") || (navigator.language.startsWith("hi") ? "hi" : "en");
-let last = null, sound = store.get("sound") !== "off", tab = "talk", play = null, about = null, askTotal = 0, before = {}, typing = false;
+let last = null, sound = store.get("sound") !== "off", tab = "talk", play = null, about = null, askTotal = 0, crossed = 0, before = {}, typing = false;
 const SAY = [["“Sales are ₹34 lakh. Do I need GST?”", "“34 लाख की बिक्री है, GST लगेगा?”"], ["“I sell a little on Meesho too”", "“थोड़ा Meesho पर भी बेचता हूँ”"], ["“The shop is rented. Which papers?”", "“दुकान किराये की है, कौन से कागज़?”"]];
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width: 980px)");
 const inUi = (pair) => pair[ui === "hi" ? 1 : 0], t = (k) => inUi(T[k]);
 /** A field the engine sends in both languages: name and name_hi, or label_en and label_hi. */
 const both = (o, k) => (ui === "hi" && o[`${k}_hi`]) || (`${k}_en` in o ? o[`${k}_en`] : o[k]);
 
-/** Photographs are in static/photos, each in a large size and a small one ("-s"). Who took them and under which licence is in photos/CREDITS.md. */
-const thumb = (name) => el("img", { src: `photos/${name}-s.webp`, alt: "", width: 330, height: 440, loading: "lazy" });
-const CASE = { D1_changed_fact: "garlands", D2_missing_document: "shoes", D3_ambiguous_condition: "market", D4_fails_requirement: "truck", D5_needs_human: "shutter" };
-let scene = null;          // the photo behind this conversation: the example's or the kind of shop, when one was picked
-function backdrop(decided) { $("#case").style.setProperty("--photo", `url(photos/${scene || (decided ? "market" : "shoes")}.webp)`); }
+/** A drawing from art.js. Only those fixed strings may be passed here. */
+function art(markup) { const n = document.createElement("template"); n.innerHTML = markup; return n.content.firstElementChild; }
 const buzz = (p) => { if (navigator.vibrate && !calm.matches) navigator.vibrate(p); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -103,7 +101,7 @@ function words() {
   document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t(n.dataset.t); });
   document.querySelectorAll("[data-ui]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ui === ui)));
   $("#text").placeholder = t("type"); $("#text").setAttribute("aria-label", t("type")); $("#heroMic").setAttribute("aria-label", t("speak")); $("#mic").setAttribute("aria-label", t("speak"));
-  soundIcon(); handsLine(); $("#split").setAttribute("aria-label", t("split")); $("#sheetClose").setAttribute("aria-label", "Close");
+  soundIcon(); signs(); handsLine(); $("#split").setAttribute("aria-label", t("split")); $("#sheetClose").setAttribute("aria-label", "Close");
   $("#playPause").setAttribute("aria-label", "Pause or continue"); example();
   $("#grab").setAttribute("aria-label", t("slide")); document.querySelectorAll("#chat .msg").forEach((n) => { if (n.reword) n.reword(); });
   drawKinds(); if (about) drawDemos(); if (last) draw(last); fill.language();
@@ -113,21 +111,29 @@ async function setLanguage(lang) {
   if (lang === ui) return; ui = lang; store.set("ui", ui); quiet(); cut(); words();
   if (last) { const me = run, r = await engine.call("set_lang", { sid: last.session.id, lang }); if (me === run) { last = { ...last, session: r.session }; draw(last); follow(true); again(); } }
 }
+/** Words painted inside the pictures: shop board, stamp, signpost. */
+const SIGN = { "शर्मा जनरल स्टोर": ["Sharma General Store", 22], "किराना": ["Kirana"], "बिहार": ["Bihar"], "रद्द 2021": ["Cancelled 2021", 9], "ज़रूरी": ["NEEDED", 15] };
+function signs(root = document) {
+  root.querySelectorAll("svg text").forEach((n) => {
+    if (!n.dataset.hi) { const k = Object.keys(SIGN).find((x) => x.normalize("NFC") === n.textContent.trim().normalize("NFC")); if (!k) return; n.dataset.hi = k; n.dataset.size = n.getAttribute("font-size"); }
+    const [en, size] = SIGN[n.dataset.hi]; n.textContent = ui === "hi" ? n.dataset.hi : en; n.setAttribute("font-size", (ui !== "hi" && size) || n.dataset.size);
+  });
+}
 let sayAt = 0;
 function example() { $("#say").replaceChildren(el("span", {}, SAY[sayAt % SAY.length][ui === "hi" ? 1 : 0])); }
 
 /** One tap says what the shop sells. The words go through the same engine as speech, which still asks to confirm them. */
 const KINDS = [["kirana", "Kirana", "किराना", "I have a kirana shop", "मेरी किराना की दुकान है"], ["clothes", "Clothes", "कपड़े", "I have a clothes shop", "मेरी कपड़े की दुकान है"], ["mobile", "Mobiles", "मोबाइल", "I have a mobile phone shop", "मेरी मोबाइल की दुकान है"], ["medicine", "Medicines", "दवा", "I have a medicine shop", "मेरी दवा की दुकान है"],
   ["sweets", "Sweets", "मिठाई", "I have a sweet shop", "मेरी मिठाई की दुकान है"], ["vegetables", "Vegetables", "सब्ज़ी", "I sell vegetables", "मेरी सब्ज़ी की दुकान है"], ["salon", "Salon", "सैलून", "I run a salon", "मेरा सैलून है"], ["hardware", "Hardware", "हार्डवेयर", "I have a hardware shop", "मेरी हार्डवेयर की दुकान है"]];
-const PICTURE = { kirana: "shelf" };
 function drawKinds() {
-  $("#kinds").replaceChildren(...KINDS.map(([k, en, hi, sayEn, sayHi]) => el("button", { onclick: () => startWith(inUi([sayEn, sayHi]), k) }, thumb(PICTURE[k] || k), el("span", {}, inUi([en, hi])))));
+  $("#kinds").replaceChildren(...KINDS.map(([k, en, hi, sayEn, sayHi]) => el("button", { onclick: () => startWith(inUi([sayEn, sayHi])) }, el("i", {}, art(KIND[k]())), inUi([en, hi]))));
 }
-async function startWith(words, kind) { play = null; scene = PICTURE[kind] || kind; buzz(10); if (!await begin(ui)) return; const me = run; await askCloud(); if (me === run) send(words, "tap"); }
+async function startWith(words) { play = null; buzz(10); if (!await begin(ui)) return; const me = run; await askCloud(); if (me === run) send(words, "tap"); }
 
 function drawDemos() {
-  $("#demoList").replaceChildren(...about.demos.map((d) => el("li", {}, el("button", { class: "demo", onclick: () => playDemo(d) },
-    thumb(CASE[d.id]), el("span", { class: "on" }, el("em", { class: `tag ${d.ends}` }, inUi(V[d.ends])), el("b", {}, both(d, "title")), el("span", { class: "about" }, both(d, "about")))))));
+  $("#demoList").replaceChildren(...about.demos.map((d, i) => el("li", { style: `--i:${i}` }, el("button", { class: "demo", onclick: () => playDemo(d) },
+    art(CASE[d.id]()), el("i", { class: "go" }, icon("play")), el("span", { class: "on" }, el("em", { class: `tag ${d.ends}` }, inUi(V[d.ends])), el("b", {}, both(d, "title")), el("span", { class: "about" }, both(d, "about")))))));
+  signs($("#demoList"));
   $("#engineLine").textContent = ui === "hi" ? `${about.rules} नियम, संस्करण ${about.ruleset}, ${date(about.effective_from)} से लागू। स्रोत ${date(about.sources_as_of)} को जाँचे गए।`
     : `${about.rules} rules, version ${about.ruleset}, in force from ${date(about.effective_from)}. Sources last checked on ${date(about.sources_as_of)}.`;
 }
@@ -162,8 +168,15 @@ function shut(d) {
 }
 
 const mood = (m) => { $("#stage").dataset.mood = m; };
-/** One short line for each question: answered, being asked, still to come. */
-function progress(done, total) { $("#segs").replaceChildren(...Array.from({ length: total }, (_, i) => el("i", { class: i < done ? "done" : i === done ? "now" : null }))); }
+/** The shopkeeper rides along the road; the gate at the far end is the answer. */
+let stepping = 0;
+function cross(to) {
+  const from = crossed, t0 = performance.now(), me = ++stepping, rider = $("#rider"), road = $("#road"), len = road.getTotalLength(); crossed = to;
+  const put = (u) => { const p = road.getPointAtLength(len * (.17 + .75 * u)); rider.setAttribute("transform", `translate(${p.x.toFixed(1)} ${(p.y + 4).toFixed(1)}) scale(${(1.25 - .55 * u).toFixed(3)})`); road.setAttribute("stroke-dasharray", `${(17 + u * 75).toFixed(1)} 200`); };
+  if (calm.matches) return put(to);
+  const step = (now) => { if (me !== stepping) return; const k = Math.min(1, (now - t0) / 700), e = 1 - (1 - k) ** 3; put(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 
 const flipped = (s) => { const m = s.impact; return m && (m.status_from !== m.status_to || m.moved.length) && m.status_from !== "INCOMPLETE" ? m : null; };
 function flipBox(m) {
@@ -171,22 +184,23 @@ function flipBox(m) {
   return el("div", { class: "flip" }, el("span", { class: "k" }, c.name), pair(c.from, c.to),
     m.status_from !== m.status_to ? pair(inUi(FLIP[m.status_from]), inUi(FLIP[m.status_to])) : m.moved.slice(0, 2).map((x) => [el("span", { class: "k" }, both(x, "title")), pair(inUi(LABEL[x.from]), inUi(LABEL[x.to]))]));
 }
-/** After "required", what is left to do: the reason, the papers, the form, and the filing that only the person can do. */
+/** After "required", the way still to go, like tracking an order: answer, papers, form, and the filing that only the person can do. */
 function drawSteps(s) {
-  const box = $("#steps"), on = s.phase === "done" && s.decision && s.decision.status === "REQUIRED"; box.hidden = !on; if (!on) return;
-  const docs = s.premises ? s.documents.filter((d) => !d.optional_now) : [], have = docs.filter((d) => d.status === "have").length, n = docs.length, filled = fill.filled();
-  const ready = ui === "hi" ? `${n} में से ${have} तैयार` : `${have} of ${n} ready`;
-  const step = (i, picture, name, sub, ok, open) => el(open ? "button" : "div", { class: "ep", onclick: open || null }, thumb(picture), el("span", {}, el("b", {}, `${i}. ${name}`), el("span", {}, sub)), ok ? el("i", { class: "ok" }, icon("check")) : null);
-  box.replaceChildren(el("h3", {}, t("steps")), step(1, "shelf", t("nWhy"), t("nWhySub"), false, () => openTab("rules")), step(2, "garlands", t("nPapers"), n ? ready : t("nPapersSub"), n > 0 && have === n, () => openTab("papers")),
-    step(3, "clothes", t("nForm"), t(filled ? "nFormDone" : "nFormSub"), filled, () => openTab("form")), step(4, "truck", t("nFile"), t("nFileSub"), false));
+  const box = $("#steps"), on = s.decision && s.decision.status === "REQUIRED"; box.hidden = !on; if (!on) return;
+  const docs = s.premises ? s.documents.filter((d) => !d.optional_now) : [], have = docs.filter((d) => d.status === "have").length, papers = docs.length > 0 && have === docs.length, form = fill.filled(), now = !papers ? 1 : !form ? 2 : 3;
+  const step = (i, name, done, open) => el(open ? "button" : "div", { class: `step${done ? " done" : ""}${i === now ? " now" : ""}`, onclick: open || null }, el("i", {}, done ? icon("check") : String(i + 1)), el("span", {}, name));
+  box.setAttribute("aria-label", t("steps")); box.replaceChildren(step(0, t("sDone"), true, () => openTab("rules")), step(1, docs.length ? `${t("sPapers")} ${have}/${docs.length}` : t("sPapers"), papers, () => openTab("papers")), step(2, t("sForm"), form, () => openTab("form")), step(3, t("sFile"), false));
 }
+let pictured = "";
 function drawVerdict(s) {
-  const d = s.decision, st = d ? d.status : "INCOMPLETE", box = $("#verdict"); $("#stage").dataset.s = box.dataset.s = st; backdrop(st !== "INCOMPLETE");
+  const d = s.decision, st = d ? d.status : "INCOMPLETE", box = $("#verdict"); $("#stage").dataset.s = box.dataset.s = st;
   if (st === "INCOMPLETE") {
-    const left = s.progress.questions_left; askTotal = Math.max(askTotal, left, 1); progress(d ? askTotal - left : 0, askTotal);
+    const left = s.progress.questions_left; askTotal = Math.max(askTotal, left, 1);
+    cross(d ? Math.max(.06, Math.min(.94, 1 - left / (askTotal + 1))) : 0);
     box.replaceChildren(el("p", { class: "left" }, d ? `${left} ${t(left === 1 ? "left1" : "left")}` : t("hello")));
   } else {
     const m = flipped(s);
+    if (pictured !== st) { pictured = st; $("#answerArt").replaceChildren(art(VERDICT[st]())); signs($("#answerArt")); }
     box.replaceChildren(el("p", { class: "q" }, t("q")), el("h2", {}, inUi(V[st])), m ? flipBox(m) : el("p", { class: "why" }, why(s)));
   }
 }
@@ -199,11 +213,12 @@ function why(s) {
 }
 
 
-/** The answer, once, as a full screen: the word, and what moved it. */
+/** The answer, once, as a full screen: the picture, the word, and what moved it. */
 function showReveal(s) {
   const st = s.decision.status, m = flipped(s), box = $("#reveal"); box.dataset.s = st;
-  $("#revealBody").replaceChildren(...[el("p", { class: "q" }, t("q")), el("h2", {}, inUi(V[st])),
+  $("#revealBody").replaceChildren(...[art(VERDICT[st]()), el("p", { class: "q" }, t("q")), el("h2", {}, inUi(V[st])),
     m ? meter(m, s.decision.threshold) || flipBox(m) : el("p", { class: "why" }, why(s)), el("button", { class: "btn", onclick: () => shut(box) }, t("seeWhy"))].filter(Boolean));
+  signs(box);
   if (!box.open) box.showModal(); buzz([18, 60, 30]);
 }
 /** Sales against the limit, drawn to scale. Only when the changed fact is this year's sales and both amounts are exact. */
@@ -226,7 +241,7 @@ function drawTabs(s) {
   const note = s.decision && ["ESCALATE", "AMBIGUOUS"].includes(s.decision.status), gaps = s.documents.filter((x) => x.status === "missing" && !x.optional_now).length;
   const items = [["talk", t("tTalk")], ["rules", t("tRules")], ["papers", t("tPapers"), gaps], ["form", t(note ? "tNoteS" : "tFormS")]];
   if (tab === "talk" && wide.matches) tab = "rules";
-  $("#tabs").replaceChildren(...items.map(([k, name, n]) => el("button", { role: "tab", "data-tab": k, "aria-selected": String(tab === k), onclick: () => openTab(k) }, icon(ICON[k]), name, n ? el("sup", {}, n) : null)));
+  $("#tabs").replaceChildren(...items.map(([k, name, n]) => el("button", { role: "tab", "data-tab": k, "aria-selected": String(tab === k), onclick: () => openTab(k) }, el("span", { class: "ic" }, icon(ICON[k])), name, n ? el("sup", {}, n) : null)));
   for (const [k] of items) $(`#p-${k}`).hidden = tab !== k && !(k === "talk" && wide.matches);
   $("#case").dataset.tab = tab;
 }
@@ -250,10 +265,10 @@ function drawRules(s) {
 function drawPapers(s) {
   const docs = s.premises ? s.documents : [], due = docs.filter((d) => !d.optional_now), have = due.filter((d) => d.status === "have").length, p = $("#p-papers");
   const head = el("div", { class: "panel-head" }, el("div", {}, el("h3", {}, t("tPapers")), el("p", { class: "muted" }, t(docs.length ? "papersSub" : "papersEmpty"))));
-  if (!docs.length) { p.replaceChildren(head); before = {}; return; }
-  head.append(el("div", { class: "count" }, el("b", {}, `${have}/${due.length}`), el("span", {}, t("ready"))));
+  if (!docs.length) { p.replaceChildren(head, art(papersArt())); before = {}; return; }
+  head.append(el("div", { class: "ring", style: `--p:${have / due.length}` }, el("b", {}, `${have}/${due.length}`), el("span", {}, t("ready"))));
   p.replaceChildren(head, ...docs.map((d) => el("article", { class: `paper ${d.status}${before[d.doc] && before[d.doc] !== d.status ? " just" : ""}` },
-    el("span", { class: "state" }, icon(d.status === "missing" ? "close" : "check")), el("div", {}, el("b", {}, cap(both(d, "label"))),
+    el("span", { class: "pic" }, art((DOC[d.doc] || DOC.other)()), el("i", {}, icon(d.status === "missing" ? "close" : "check"))), el("div", {}, el("b", {}, cap(both(d, "label"))),
       d.optional_now ? el("p", {}, t("later")) : null, both(d, "note") ? el("p", {}, both(d, "note")) : null, d.status === "missing" && both(d, "fix") ? el("p", {}, both(d, "fix")) : null),
     el("div", { class: "pick", role: "group", "aria-label": both(d, "label") }, ["have", "missing", "unconfirmed"].map((k) => el("button", { class: k, "aria-pressed": String(d.status === k), onclick: () => { buzz(10); act("set_doc", { doc: d.doc, status: k }); } }, t(k)))))),
     el("p", { class: "muted foot" }, t("roundTwo")));
@@ -275,7 +290,7 @@ async function drawForm(s) {
       el("h4", {}, "Why this needs a person"), el("ul", {}, e.why_escalated.map((x) => el("li", {}, cap(x)))), el("h4", {}, "What the shopkeeper confirmed"), el("ul", {}, Object.values(e.what_we_know).map((x) => el("li", {}, cap(x)))),
       el("p", { class: "muted", style: "margin-top:14px" }, e.do_not)));
   } else if (p.next_steps) box.replaceChildren(el("h3", {}, t("tForm")), el("div", { class: "form note" }, el("p", {}, t("noForm")), ui === "hi" ? null : el("ul", {}, p.next_steps.map((x) => el("li", {}, x)))));
-  else box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formEmpty")));
+  else box.replaceChildren(el("h3", {}, t("tForm")), el("p", { class: "muted" }, t("formEmpty")), art(papersArt()));
 }
 /** The person's own details live in form.js, in this tab only. The engine never sees them. */
 const fill = draftForm({ el, icon, lang: () => ui, say: (x) => { if (voiced()) speak(x); }, canHear: () => canHear(), own: () => ownShop(), agreed: () => micAgreed("form"), stop: () => { cut(); quiet(); }, example: () => !!last && last.session.id === exampleSid,
@@ -294,7 +309,7 @@ const canFill = (s) => !play && !Object.keys(s.pending).length && !s.choices.len
 const FILL = /\b(fill|bhar\w*|start)\b.*\bform\b|\bform\b.*\b(fill|bhar\w*|start)\b|फ़?़?ॉ?र्म.*भर/i;
 async function openForm(aloud) { await drawForm(last.session); openTab("form"); if (!fill.filled()) fill.open(aloud); }
 /** Leaves the example and starts a conversation about the person's own shop. */
-async function ownShop() { fill.close(); scene = null; const aloud = hands; if (!await begin(ui)) return; hands = aloud; await askCloud(); reply(last.say); }
+async function ownShop() { fill.close(); const aloud = hands; if (!await begin(ui)) return; hands = aloud; await askCloud(); reply(last.say); }
 /** Buttons for the answers that fit the question. The engine says which ones: Yes and No only come with a yes/no question. */
 function drawQuick(s) {
   const pending = Object.keys(s.pending).length, settled = !play && !pending && !s.rechecking && s.phase === "done" && s.decision && s.decision.status === "AMBIGUOUS";
@@ -328,7 +343,6 @@ function draw(r) {
 /** A reply in parts, so it can be read at a glance: the point, the detail, and the question to answer. Every word stays, in the same order. */
 function parts(text) {
   const all = text.split(/(?<=[।?])\s+|(?<=\.)\s+(?=[A-Z₹])/), q = all.length > 1 ? all.findLastIndex((x) => x.endsWith("?")) : -1;
-  if (all.length === 1 && text.endsWith("?")) return [["asks", text]];
   if (q < 0) return [["lead", all[0]], ["more", all.slice(1).join(" ")]].filter(([, x]) => x);
   const first = all[0].length < 26 && q > 0 ? "more" : "lead";         // "Thanks." is only a nod, the question matters
   return [[first, q > 0 ? all[0] : ""], ["more", all.slice(1, q).join(" ")], ["asks", all[q]], ["more", all.slice(q + 1).join(" ")]].filter(([, x]) => x);
@@ -336,7 +350,7 @@ function parts(text) {
 /** Words arrive one after another, like speech. */
 function spoken(text, still) {
   let n = 0; const word = (w) => (/\S/.test(w) ? el("span", { class: "w", style: `--i:${Math.min(n++, 44)}` }, w) : w);
-  return parts(text).map(([kind, x]) => el("p", { class: kind === "asks" && x.length < 75 ? "asks short" : kind }, still || calm.matches || (play && play.fast) ? `${x} ` : [...x.split(/(\s+)/).map(word), " "]));
+  return parts(text).map(([kind, x]) => el("p", { class: kind }, still || calm.matches || (play && play.fast) ? `${x} ` : [...x.split(/(\s+)/).map(word), " "]));
 }
 function dots(label) { return el("div", { class: "msg bot dots", role: "status", "aria-label": label || "Working it out" }, label ? el("p", {}, label) : null, el("i"), el("i"), el("i")); }
 const undot = () => document.querySelectorAll(".dots").forEach((n) => n.remove());
@@ -352,7 +366,7 @@ function bubble(who, says, cites, caption) {
 /** Show the newest message, but never scroll the start of a long reply out of sight. */
 function follow(jump) {
   requestAnimationFrame(() => { const p = $("#p-talk"), n = $("#chat").lastElementChild; if (!n || p.hidden) return;
-    const fits = n.offsetHeight < p.clientHeight, reply = (!fits && n.querySelector(".bot:not(.dots)")) || n, top = reply.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - 6;
+    const reply = n.querySelector(".bot:not(.dots)") || n, top = reply.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - 14;
     p.scrollTo({ top: Math.max(0, Math.min(p.scrollHeight - p.clientHeight, top)), behavior: jump || calm.matches ? "auto" : "smooth" }); });
 }
 
@@ -392,15 +406,16 @@ function wireSplit() {
 /** Change screens with a cross-fade where the browser has one. */
 async function go(view, change) {
   const swap = () => { document.body.dataset.view = view; $("#case").hidden = view !== "case"; if (change) change(); scrollTo({ top: 0 }); };
+  $("meta[name=theme-color]").content = view === "case" ? "#0b6e64" : "#a9dfe0";
   if (!document.startViewTransition || calm.matches) return swap();
   const v = document.startViewTransition(swap); v.finished.catch(() => {}); v.ready.catch(() => {}); await v.updateCallbackDone;
 }
 let run = 0;
 async function begin(lang) {
-  stopAll(); const me = ++run; last = null; tab = "talk"; askTotal = 0; before = {}; typing = false; sized = false; chatSize(null);
+  stopAll(); const me = ++run; last = null; tab = "talk"; askTotal = 0; before = {}; typing = false; crossed = 0; sized = false; chatSize(null);
   await go("case", () => {
     $("#stage").dataset.s = $("#verdict").dataset.s = "INCOMPLETE"; $("#case").dataset.tab = "talk"; $("#verdict").replaceChildren(el("p", { class: "left" }, t("hello"))); $("#tabs").replaceChildren(); $("#quick").replaceChildren(); $("#typebar").hidden = true;
-    for (const k of ["rules", "papers", "form"]) $(`#p-${k}`).hidden = true; $("#p-talk").hidden = false; progress(0, 6); backdrop(); $("#steps").hidden = true; mood("thinking"); $("#chat").replaceChildren(el("div", { class: "turn" }, dots(about ? null : t("loading"))));
+    for (const k of ["rules", "papers", "form"]) $(`#p-${k}`).hidden = true; $("#p-talk").hidden = false; cross(0); mood("thinking"); $("#chat").replaceChildren(el("div", { class: "turn" }, dots(about ? null : t("loading"))));
   });
   history.replaceState(null, "", play ? `#${play.id}` : location.pathname);
   try { await engine.ready; } catch { undot(); bubble("bot", { en: T.failed[0], hi: T.failed[1] }); mood("idle"); return false; }
@@ -565,7 +580,7 @@ function showType() { typing = true; hands = false; cut(); handsLine(); if (last
 // ------------------------------------------------------------------ the five situations
 let exampleSid = null;          // the conversation that came from an example, whose answers are not the person's own
 async function playDemo(d) {
-  const me = play = { id: d.id, paused: false, fast: false, sound: false }; scene = CASE[d.id]; stopSpeechOnly(); soundIcon();
+  const me = play = { id: d.id, paused: false, fast: false, sound: false }; stopSpeechOnly(); soundIcon();
   $("#talkControls").hidden = true; $("#playControls").hidden = false; $("#playPause use").setAttribute("href", "#i-pause"); $("#playTitle").textContent = both(d, "title"); $("#playBar").style.width = "0";
   if (!await begin(ui)) { if (play === me) endDemo(); return; } if (play !== me) return; exampleSid = last.session.id;
   const pace = async (ms) => { let n = 0; while (play === me && (me.paused || (!me.fast && (n < ms || talking)))) { await wait(60); if (!me.paused) n += 60; } };
@@ -595,10 +610,11 @@ async function askCloud() {
 
 // ------------------------------------------------------------------ wiring
 wireGrab(); wireSplit();
+$("#picture").append(art(shop())); $("#guide").append(art(munim())); $("#crossing").append(art(journey()));
 document.querySelectorAll("[data-ui]").forEach((b) => { b.onclick = () => setLanguage(b.dataset.ui); });
-$("#heroMic").onclick = async () => { play = scene = null; buzz(12); if (!await begin(ui)) return; await askCloud(); if (!canHear()) { live(t("noMic")); showType(); } else if (await micAgreed()) { hands = true; silent = 0; } reply(last.say); };
+$("#heroMic").onclick = async () => { play = null; buzz(12); if (!await begin(ui)) return; await askCloud(); if (!canHear()) { live(t("noMic")); showType(); } else if (await micAgreed()) { hands = true; silent = 0; } reply(last.say); };
 
-$("#heroType").onclick = async () => { play = scene = null; if (await begin(ui)) { await askCloud(); showType(); reply(last.say); } };
+$("#heroType").onclick = async () => { play = null; if (await begin(ui)) { await askCloud(); showType(); reply(last.say); } };
 $("#watch").onclick = async () => { try { await engine.ready; if (!about) about = await engine.call("about"); playDemo(about.demos[0]); } catch { $("#engineLine").textContent = t("failed"); } };
 $("#mic").onclick = listen;
 $("#sound").onclick = () => {

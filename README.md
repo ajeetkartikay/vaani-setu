@@ -127,7 +127,7 @@ The key is `SARVAM_API_KEY`, or `LLM_API_KEY` when `LLM_BASE_URL` is Sarvam's. `
 
 `scripts/build_demo.py` packs the screens and the same Python engine into static files. The engine runs inside the visitor's browser (Pyodide), so there is no server, no key and no login, and nothing typed there leaves the device. Speaking uses the browser's own speech recognition, which in Chrome sends the sound to Google; the page says so before the first use. `.github/workflows/demo.yml` runs the tests and publishes to GitHub Pages from `main`.
 
-The server app and the public demo use the same screens (`static/`). The pictures are real shop photographs under the Unsplash License, listed with their photographers in `static/photos/CREDITS.md`. They show the kind of shop; none of those shops took part. The typeface is Anek Devanagari (SIL Open Font License). Everything is served by the app itself; nothing is loaded from another site. The demo can be added to a phone's home screen and opens without a connection after the first visit (`static/sw.js` keeps only the app's own files). Speaking still needs a connection in most browsers.
+The server app and the public demo use the same screens (`static/`). All pictures are original vector drawings in `static/art.js`; nothing is loaded from another site. The demo can be added to a phone's home screen and opens without a connection after the first visit (`static/sw.js` keeps only the app's own files). Speaking still needs a connection in most browsers.
 
 One tap on the microphone starts a hands-free conversation: the reply is spoken, then the microphone opens again. It is closed while the app speaks, and it pauses after a few silent tries.
 

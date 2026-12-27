@@ -81,27 +81,13 @@ def test_browser_bundle_runs_without_server_packages(tmp_path):
     assert out.stdout.strip() == "5", out.stderr
 
 
-def test_every_situation_and_shop_type_has_a_credited_photo():
-    photos = os.path.join(ROOT, "static", "photos")
-    js = open(os.path.join(ROOT, "static", "app.js"), encoding="utf-8").read()
-    case = re.search(r"const CASE = \{(.*?)\};", js, re.S).group(1)
+def test_every_situation_and_paper_has_a_picture_and_the_offline_list_is_complete(tmp_path):
+    art = open(os.path.join(ROOT, "static", "art.js"), encoding="utf-8").read()
     for d in webapi.demos():
-        assert re.search(rf"\b{d['id']}:", case), d["id"]
-    credits = set(re.findall(r"^\| ([a-z]+) \|", open(os.path.join(photos, "CREDITS.md"), encoding="utf-8").read(), re.M))
-    named = set(re.findall(r':\s*"([a-z]+)"', case))
-    kinds = re.search(r"const KINDS = \[(.*?)\];\n", js, re.S).group(1)
-    renamed = dict(re.findall(r'(\w+): "(\w+)"', re.search(r"const PICTURE = \{(.*?)\}", js).group(1)))
-    named |= {renamed.get(k, k) for k in re.findall(r'\["([a-z]+)", "[A-Z]', kinds)}
-    for f in ("app.js", "app.css", "index.html"):
-        named |= set(re.findall(r"photos/([a-z]+)(?:-s|-wide)?\.webp", open(os.path.join(ROOT, "static", f), encoding="utf-8").read()))
-    assert len(named) >= 13 and named <= credits
-    files = {f for f in os.listdir(photos) if f.endswith(".webp")}
-    assert {re.sub(r"(-s|-wide)?\.webp$", "", f) for f in files} == credits
-    for name in credits:
-        assert {f"{name}.webp", f"{name}-s.webp"} <= files
-
-
-def test_the_offline_list_is_complete(tmp_path):
+        assert f"{d['id']}: () =>" in art
+    from app.replies import DOC_LABEL
+    for doc in DOC_LABEL:
+        assert re.search(rf"\b{doc}: (\(\) =>|bill)", art), doc
     fake = tmp_path / "py"
     fake.mkdir()
     sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -169,7 +155,7 @@ def test_a_new_build_never_pairs_with_files_saved_from_an_old_one(tmp_path, monk
         build_demo.build(str(fake), str(out))
         pages = {f: (out / f).read_text(encoding="utf-8") for f in ("index.html", "app.js", "engine-worker.js")}
         found = {k: re.search(rf"{re.escape(k)}\?v=(\w+)", pages[f]).group(1) for f, k in
-                 (("index.html", "app.css"), ("index.html", "app.js"), ("app.js", "engine-worker.js"), ("engine-worker.js", "engine.zip"))}
+                 (("index.html", "app.css"), ("index.html", "app.js"), ("app.js", "art.js"), ("app.js", "engine-worker.js"), ("engine-worker.js", "engine.zip"))}
         assert len(set(found.values())) == 1
         return found["app.js"]
 
