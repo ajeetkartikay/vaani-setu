@@ -36,7 +36,7 @@ export function ear() {
   function close() { stop(); if (stream) stream.getTracks().forEach((t) => t.stop()); if (ctx && ctx.state !== "closed") ctx.close(); stream = ctx = node = null; }
 
   /** One answer. `patience(words)` is how much quiet ends it. Resolves with { text }, {} for silence, or { failed } or { blocked }. */
-  async function hear({ kind, terms, patience, ready, level, thinking }) {
+  async function hear({ kind, terms, lang, patience, ready, level, thinking }) {
     stop(); let gone = false; const early = () => { gone = true; }; cancel = early;
     try { await open(); } catch (e) { return e.name === "NotAllowedError" ? { blocked: true } : { failed: true }; }
     if (gone) return new Promise(() => {}); ready();
@@ -46,7 +46,7 @@ export function ear() {
       const end = (v) => { if (over) return; over = true; sink = null; cancel = null; abort.abort(); done(v); };
       cancel = () => { if (over) return; over = true; sink = null; cancel = null; abort.abort(); };          // cut off: the caller has moved on
       async function ask() {
-        const mine = asked += 1, form = new FormData(); form.append("audio", wav(kept, rate), "a.wav"); form.append("kind", kind); form.append("terms", JSON.stringify(terms || [])); thinking();
+        const mine = asked += 1, form = new FormData(); form.append("audio", wav(kept, rate), "a.wav"); form.append("kind", kind); form.append("lang", lang || ""); form.append("terms", JSON.stringify(terms || [])); thinking();
         const slow = setTimeout(() => { if (mine === asked) end({ failed: true }); }, 8000);
         try {
           const r = await fetch("/api/stt", { method: "POST", body: form, signal: abort.signal }); clearTimeout(slow); if (!r.ok) throw new Error(r.status);

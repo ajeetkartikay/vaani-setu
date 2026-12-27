@@ -14,11 +14,11 @@ const Q = {
   trade: one("trade", ["What is your shop called? If it has no name, say skip.", "आपकी दुकान का नाम क्या है? नाम न हो तो छोड़ो बोलिए।"], /shop('s)? name|trade|दुकान का नाम/i, { free: true }),
   father: one("father", ["What is your father's full name?", "आपके पिता का पूरा नाम क्या है?"], /father|papa|pita|पिता/i, { as: V.name, person: true }), born: when("born", ["What is your date of birth?", "आपकी जन्म तारीख़ क्या है?"], /birth|janm|जन्म/i),
   gender: one("gender", ["What is your gender: male, female or other?", "आपका लिंग क्या है: पुरुष, महिला या अन्य?"], /gender|लिंग/i, { as: V.gender, english: false }),
-  building: one("building", ["What is the shop or building number?", "दुकान या मकान नंबर क्या है?"], /building|shop number|दुकान नंबर|मकान/i), road: one("road", ["Which road or street is it on?", "किस सड़क या गली में है?"], /road|street|सड़क|गली/i),
+  building: one("building", ["What is the shop or building number?", "दुकान या मकान नंबर क्या है?"], /building|shop number|दुकान नंबर|मकान/i, { as: V.house }), road: one("road", ["Which road or street is it on?", "किस सड़क या गली में है?"], /road|street|सड़क|गली/i),
   town: one("town", ["Which town, village or area?", "कौन सा शहर, गाँव या मोहल्ला?"], /town|village|area|city|शहर|गाँव|मोहल्ला/i), district: one("district", ["Which district?", "कौन सा ज़िला?"], /district|zila|ज़िला|जिला/i),
   state: one("state", ["Which State is your shop in?", "आपकी दुकान किस राज्य में है?"], /state|राज्य/i, { as: V.state, english: false }), pin: num("pin", ["What is the shop's PIN code?", "दुकान का PIN कोड क्या है?"], /pin|पिन/i, 6),
   homeSame: { ks: ["homeSame"], yn: true, ask: ["Is your home at the same address as the shop? Say yes or no.", "क्या आपका घर भी दुकान के पते पर है? हाँ या नहीं बोलिए।"], what: /home|house|घर/i, take: (x) => { const a = V.yesNo(x) || (/\bsame\b|वही|इसी/.test(x) ? "yes" : /different|other|अलग|दूसर/.test(x) ? "no" : null); return a ? { homeSame: a === "yes" ? "Yes" : "No" } : null; } },
-  h_building: one("h_building", ["What is the house number?", "मकान नंबर क्या है?"]), h_road: one("h_road", ["Which road or street is your home on?", "घर किस सड़क या गली में है?"]), h_town: one("h_town", ["Which town, village or area is your home in?", "घर किस शहर, गाँव या मोहल्ले में है?"]),
+  h_building: one("h_building", ["What is the house number?", "मकान नंबर क्या है?"], null, { as: V.house }), h_road: one("h_road", ["Which road or street is your home on?", "घर किस सड़क या गली में है?"]), h_town: one("h_town", ["Which town, village or area is your home in?", "घर किस शहर, गाँव या मोहल्ले में है?"]),
   h_district: one("h_district", ["Which district is your home in?", "घर किस ज़िले में है?"]), hState: one("hState", ["Which State is your home in?", "घर किस राज्य में है?"], null, { as: V.state, english: false }), h_pin: num("h_pin", ["What is your home's PIN code?", "घर का PIN कोड क्या है?"], null, 6),
   began: when("began", ["On which date did the business start?", "कारोबार किस तारीख़ को शुरू हुआ?"], /start|began|शुरू/i), liable: when("liable", ["On which date did you cross the sales limit, or begin the sale that needs registration?", "किस तारीख़ को बिक्री सीमा से ऊपर गई, या वह बिक्री शुरू हुई जिसके लिए रजिस्ट्रेशन चाहिए?"], /necessary|limit|registration|सीमा|रजिस्ट्रेशन/i),
   goods: { ks: ["goods1", "goods2", "goods3", "goods4", "goods5"], english: true, ask: ["What do you sell the most? Say up to five items, like biscuits, soap and tea.", "सबसे ज़्यादा क्या बिकता है? पाँच तक सामान बोलिए, जैसे बिस्कुट, साबुन और चाय।"], what: /goods|item|sell|सामान|बिक/i, take: (x) => { const v = V.items(x); return v.length ? Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`goods${n}`, v[n - 1] || ""])) : null; }, read: (v) => Object.values(v).filter(Boolean).join(", ") },
@@ -36,7 +36,7 @@ const W = {
 
 /** `f` is the form: at(), ids, d(), put(values), problem(k), label(k), mark(k), jump(step), finish(), today(). `see` speaks and listens. */
 export function interview(f, see) {
-  let on = false, turn = 0, greeted = false, fixing = false, trail = [], skipped = new Set();
+  let on = false, turn = 0, greeted = false, fixing = false, trail = [], skipped = new Set(), refused = new Set();
   const lang = () => see.lang(), w = (p) => p[lang() === "hi" ? 1 : 0], t = (k) => w(W[k]);
   const list = (i = f.at()) => { const id = f.ids[i]; return id ? [...STEP[id], ...(id === "home" && f.d().homeSame === "No" ? HOME : [])] : []; };
   const open = (n) => (Q[n].ks.every((k) => !f.d()[k]) && !skipped.has(n)) || f.problem(Q[n].ks[0], true), stepOf = (n) => f.ids.findIndex((id, i) => STEP[id].includes(n) || (id === "home" && HOME.includes(n)));
@@ -70,8 +70,11 @@ export function interview(f, see) {
     if (/district$/.test(k)) {          // one of the real districts of that State, or nothing
       const names = f.districts(k); if (names.length) { const hit = V.district(said, names); if (!hit) return null; return { v: { ...extra, [k]: hit }, p: null }; }
     }
-    const v = q.take(said, f.today()); if (!v) return null; if (q.len === 10) v[k] = v[k].replace(/^(?:91|0)(?=\d{10}$)/, "");
-    return { v: { ...extra, ...v }, p: q.ks.map((key) => (v[key] ? f.trial(key, { ...extra, ...v }) : null)).find(Boolean) || null };
+    const v = q.take(said, f.today()); if (!v) return null; let unsure = false;
+    // A better spelling of what was heard: an area on the list of this PIN code, or the person's own name inside the email. Refused once, it is not offered again.
+    const { own, around } = /town$/.test(k) ? f.areas(k) : {}, likely = own ? V.area(v[k], own, around) : k === "email" ? V.likeName(v[k], ["first", "middle", "last"].map((n) => f.d()[n] || "")) : null;
+    if (likely && likely !== v[k] && !refused.has(likely)) { unsure = likely.toLowerCase().replace(/[^a-z]/g, "") !== v[k].toLowerCase().replace(/[^a-z]/g, ""); v[k] = likely; } if (q.len === 10) v[k] = v[k].replace(/^(?:91|0)(?=\d{10}$)/, "");
+    return { unsure, v: { ...extra, ...v }, p: q.ks.map((key) => (v[key] ? f.trial(key, { ...extra, ...v }) : null)).find(Boolean) || null };
   }
   /** The microphone sometimes hears the app's own question. */
   const echo = (x, line) => { const w = (y) => ` ${y.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()} `, h = w(x); return h.trim().split(" ").length > 3 && w(line).includes(h) && !/biscuit|\d/.test(h); };
@@ -85,7 +88,7 @@ export function interview(f, see) {
       const q = Q[name]; f.mark(q ? q.ks[0] : null); f.status("speaking");
       if (!redo) {
         if ((lead || line) && !await see.tell(join(lead, line))) return; if (!alive()) return; lead = "";
-        f.status("listening"); const got = await see.listen(q && q.english ? "en" : q && q.ks[0].toLowerCase().endsWith("state") && misses % 2 ? (lang() === "hi" ? "en" : "hi") : lang(), (x) => { if (alive()) f.status("listening", x); }, patience(q, part), { kind: !q ? "chat" : q.len || q.date ? "number" : name === "email" ? "email" : q.person ? "name" : q.english ? "text" : "chat", terms: q && /district$/.test(q.ks[0]) ? f.districts(q.ks[0]) : q && /tate$/.test(q.ks[0]) ? f.states : [] }); if (!alive()) return;
+        f.status("listening"); const got = await see.listen(q && q.english ? "en" : q && q.ks[0].toLowerCase().endsWith("state") && misses % 2 ? (lang() === "hi" ? "en" : "hi") : lang(), (x) => { if (alive()) f.status("listening", x); }, patience(q, part), { kind: !q || q.yn || keep ? "yesno" : q.len ? "number" : q.date ? "date" : /road$/.test(q.ks[0]) ? "road" : name === "email" ? "email" : q.person ? "name" : q.english ? "text" : "chat", terms: q && /district$/.test(q.ks[0]) ? f.districts(q.ks[0]) : q && /tate$/.test(q.ks[0]) ? f.states : /town$/.test((q || { ks: [""] }).ks[0]) ? f.areas(q.ks[0]).own.slice(0, 45) : [] }); if (!alive()) return;
         if (got.problem) { pause(); f.status("off", got.problem); return; }
         if (!got.text || V.noise(got.text) && !V.yesNo(got.text) || echo(got.text, line)) { silent += 1; if (silent >= 5) return pause(); line = silent % 2 ? "" : name === "review" ? t("sure") : question(name); continue; }      // wait once in silence, then ask again
         silent = 0; redo = [got.text, ...(got.others || [])]; doubt = got.sure != null && got.sure < 0.6;
@@ -111,7 +114,7 @@ export function interview(f, see) {
         const at = Object.keys(Q).filter((n) => Q[n].what && n !== "name").find((n) => Q[n].what.test(text)) || (Q.name.what.test(text) ? "name" : null);
         if (at) { fixing = true; f.jump(stepOf(at)); trail = []; move(at); } else line = t("which"); continue;
       }
-      if (keep && yn) { if (yn === "yes") { trail.push(name); move(after(name)); } else { keep = false; const fix = V.afterNo(text); if (fix) redo = [fix]; else line = question(name); } continue; }
+      if (keep && yn) { if (yn === "yes") { trail.push(name); move(after(name)); } else { keep = false; q.ks.forEach((k) => refused.add(f.d()[k])); const fix = V.afterNo(text); if (fix) redo = [fix]; else line = question(name); } continue; }
       if (cmd === "skip") { if (q.free) { skipped.add(name); f.put({ [q.ks[0]]: "" }); trail.push(name); move(after(name)); } else { lead = t("need"); line = question(name); } continue; }
       if (yn === "yes" && !q.yn) { line = ""; continue; }  // a "yes" to what was read back: go on listening
 
@@ -130,9 +133,9 @@ export function interview(f, see) {
       if (best.p && best.p.bad) { misses += 1; lead = join(t("heard")(q.len ? spaced(best.v[q.ks[0]]) : text), w(best.p.bad)); line = join(q.hint ? w(q.hint) : question(name), misses > 1 ? t("typeIt") : ""); keep = false; continue; }
       if (best.p) { lead = join(read(name), w(best.p.warn)); line = t("keep"); keep = true; continue; }
       if (q.person && !read(name).includes(" ") && !keep) { lead = read(name); line = t("whole"); keep = true; continue; }          // one word is rarely a whole name, so it is not taken on trust
-      if (doubt || name === "email" || (/tate$/.test(q.ks[0]) && V.shaky(text))) { lead = read(name); line = t("right"); keep = true; doubt = false; continue; }
+      if (doubt || best.unsure || name === "email" || (/tate$/.test(q.ks[0]) && V.shaky(text))) { lead = read(name); line = t("right"); keep = true; doubt = false; continue; }
       const done = name; trail.push(done); lead = back(done); move(after(done));
     }
   }
-  return { go, pause, on: () => on, fresh() { greeted = false; fixing = false; trail = []; skipped = new Set(); }, leave() { on = false; turn += 1; see.stop(); }, hold() { turn += 1; see.stop(); f.status("held"); } };
+  return { go, pause, on: () => on, fresh() { greeted = false; fixing = false; trail = []; skipped = new Set(); refused = new Set(); }, leave() { on = false; turn += 1; see.stop(); }, hold() { turn += 1; see.stop(); f.status("held"); } };
 }

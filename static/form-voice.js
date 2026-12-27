@@ -12,6 +12,8 @@ export function yesNo(text) {
   if (NO.has(w[0]) || (w.length <= 4 && w.some((x) => NO.has(x)))) return "no";
   return w.every((x) => YES.has(x)) ? "yes" : null;
 }
+/** A short "हाँ" often comes back as "Ah" or "H". When yes or no was asked, that is a yes. */
+export const plainYes = (text) => (/^(a+h*|h|ha+h*|ha+hn|hahn|haan|hun|आ|आह|अह|ह|हा|हान|हां)$/i.test(tidy(text)) ? (/[\u0900-\u097f]/.test(text) ? "हाँ" : "haan") : text);
 /** "no, Rakesh" gives "Rakesh"; a plain "no" gives "". */
 export const afterNo = (text) => tidy(tidy(text).split(" ").reduce((out, x) => (!out && (NO.has(x.toLowerCase()) || /^(it's|it|is|its|yeh|ye|hai|यह|ये|है)$/i.test(x)) ? "" : `${out} ${x}`), ""));
 
@@ -57,14 +59,15 @@ const HI = Object.fromEntries(("शून्य एक दो तीन चा�
   + "इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे").split(" ").map((x, i) => [x.normalize("NFC"), i]));
 Object.assign(HI, { "पांच": 5, "छः": 6, "छे": 6, "पहली": 1, "ज़ीरो": 0, "जीरो": 0 });
 const RO = {}; "shunya ek do teen char paanch chhe saat aath nau das gyarah barah terah chaudah pandrah solah satrah atharah unnis bees ikkis bais teis chaubis pachchis chhabbis sattais atthais untis tees ikattis".split(" ").forEach((x, i) => { RO[x] = i; }); Object.assign(RO, { chaar: 4, panch: 5, che: 6, chah: 6, chhah: 6, sat: 7, aat: 8, no: null, zeero: 0, jero: 0 });
-const unit = (w) => (/^\d+(st|nd|rd|th)?$/.test(w) ? parseInt(w, 10) : w in EN ? EN[w] : w in HI ? HI[w] : w in RO ? RO[w] : null);
+const roman = (w) => { const k = w in RO ? w : w.replace(/aa/g, "a"); return k in RO ? RO[k] : null; };
+const unit = (w) => (/^\d+(st|nd|rd|th)?$/.test(w) ? parseInt(w, 10) : w in EN ? EN[w] : w in HI ? HI[w] : roman(w));
 const western = (x) => x.replace(/[०-९]/g, (c) => "०१२३४५६७८९".indexOf(c));
 
 /** "98765 43210", "nine eight double seven": digits said one by one or in groups. */
 const MISHEARD = { to: 2, too: 2, for: 4, ate: 8, won: 1, tree: 3, o: 0, nil: 0, sex: 6 };          // digits that sound like other words
 export function digits(text) {
   let out = "", times = 1;
-  for (const w of words(western(text).replace(/[-–/]/g, " "))) {
+  for (const w of words(western(text).replace(/[-–/]/g, " ").replace(/\bh(?=[\d ]{4,}\d\b)/gi, "8"))) {          // "eight" said fast is heard as "H"
     if (/^(double|डबल)$/.test(w)) { times = 2; continue; } if (/^(triple|ट्रिपल)$/.test(w)) { times = 3; continue; }
     const n = /^\+?\d+$/.test(w) ? w.replace("+", "") : unit(w) ?? (out || times > 1 ? MISHEARD[w] : null); if (n !== null && n !== undefined) out += String(n).repeat(times); times = 1;
   }
@@ -157,6 +160,24 @@ export function district(x, names) {
   const said = sound(plain(x).replace(/\b(district|zila|jila)\b|ज़िला|जिला/gi, "")); if (said.length < 3 || !names.length) return null;
   const rank = names.map((n) => [Math.min(...[n, n.replace(/\s*\(.*/, ""), ...(n.match(/\((.*)\)/) || []).slice(1)].map((y) => { const k = sound(y); return apart(said, k) / Math.max(2, k.replace(/[aiu]/g, "").length); })), n]).sort((a, b) => a[0] - b[0]);
   return rank[0][0] === 0 || (rank[0][0] <= 0.3 && (rank.length < 2 || rank[1][0] - rank[0][0] >= 0.1)) ? rank[0][1] : null;
+}
+const near = (said, names) => names.map((n) => { const k = sound(n); return [apart(said, k) / Math.max(2, k.replace(/[aiu]/g, "").length), n]; }).sort((a, b) => a[0] - b[0]);
+/** The town, village or area that was said, if it sounds like one on the list. `own` are the post offices of the PIN code, `around` well-known areas nearby. */
+export function area(x, own, around = []) {
+  const said = sound(plain(x)); if (said.length < 3) return null;
+  for (const names of [own, around]) { const rank = near(said, names).filter((r, i, all) => !i || sound(r[1]) !== sound(all[0][1])); if (rank.length && (rank[0][0] === 0 || (rank[0][0] <= 0.4 && (rank.length < 2 || rank[1][0] - rank[0][0] >= (rank[0][0] <= 0.3 ? 0.08 : 0.15))))) return rank[0][1]; }
+  return null;
+}
+/** "Dukan number baarah" and "Shop number twelve" end in a number, so it is written as one. */
+export const house = (x) => { const v = text(x), w = v.split(" "), last = unit(w.at(-1).toLowerCase()); return v && !/\d/.test(v) && last !== null && last !== undefined ? [...w.slice(0, -1), last].join(" ") : v; };
+/** Names that sound the same and are written in more than one way on PAN cards. */
+const SPELLINGS = "Ajeet Ajit|Navin Naveen|Sanjeev Sanjiv|Rajeev Rajiv|Praveen Pravin|Amit Ameet|Vineet Vinit|Lakshmi Laxmi|Mohammad Mohammed Muhammad Mohd|Singh Sinh|Sharma Sarma|Verma Varma|Mishra Misra|Chaudhary Choudhary Chowdhury Chaudhari|Pandey Pande|Tiwari Tewari|Shrivastava Srivastava|Vijay Bijay|Vikas Bikas|Vinod Binod|Pooja Puja|Neeraj Niraj|Deepak Dipak|Sandeep Sandip|Pradeep Pradip|Dileep Dilip|Manish Maneesh|Prasad Prashad|Sah Shah Saha|Agarwal Aggarwal Agrawal|Geeta Gita|Seema Sima|Meena Mina|Reena Rina|Kishor Kishore|Jitendra Jeetendra|Ravindra Rabindra|Narayan Narain|Krishna Krishan|Sangeeta Sangita|Anu Annu|Ansari Ansary|Kaur Kour|Suneel Sunil|Ashish Asheesh|Rasheed Rashid|Jeet Jit|Sita Seeta|Jyoti Jyothi|Shiv Siva|Preeti Priti|Sumit Sumeet|Ranjeet Ranjit|Manjeet Manjit|Surjeet Surjit|Subodh Suboth".split("|").map((x) => x.split(" "));
+/** The other ways to write one word of a name: Ajit gives Ajeet. */
+export const spellings = (word) => (SPELLINGS.find((g) => g.some((x) => x.toLowerCase() === word.toLowerCase())) || []).filter((x) => x.toLowerCase() !== word.toLowerCase());
+/** An email address often holds the person's own name, which was already written and checked: "ramish.verma" becomes "ramesh.verma" for Ramesh Verma. */
+export function likeName(mail, names) {
+  const [local, host] = mail.split("@"), n = names.map((x) => x.toLowerCase().replace(/[^a-z]/g, "")).filter((x) => x.length > 2), pairs = [...n, n.join(""), n[0] + n.at(-1)];
+  return host ? `${local.replace(/[a-z]{3,}/g, (w) => (n.length && pairs.find((p) => p[0] === w[0] && far(sound(p), sound(w)) === 0)) || w)}@${host}` : mail;
 }
 /** The State that sounds closest, or null: "Behar", "bihaar" and "बिहार" are all Bihar. */
 export function state(x) {

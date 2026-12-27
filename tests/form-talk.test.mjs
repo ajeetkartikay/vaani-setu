@@ -3,7 +3,7 @@ const IDS = ["name", "contact", "trade", "person", "shop", "home", "dates", "goo
 /** Runs the interview against a list of [question, spoken answer]. Nothing is touched, so every step has to come from the voice. */
 async function talk(answers, d = {}) {
   let at = 0, asked = "", filled = false, problem = null; const today = "2026-12-26", said = [];
-  const f = { ids: IDS, at: () => at, d: () => d, today: () => today, label: (k) => k, shown: (k) => d[k], problem: (k) => !!(d[k] && CHECK[k] && (CHECK[k](d[k], d, { today }) || {}).bad), trial: (k, v) => (CHECK[k] ? CHECK[k](v[k], { ...d, ...v }, { today }) : null), put(v, part) { if (part) return; Object.assign(d, v); for (const [p, a, b] of [["pin", "state", "district"], ["h_pin", "hState", "h_district"]]) if (v[p] && lookup(v[p])[0]) { d[a] = d[a] || lookup(v[p])[0].state; d[b] = d[b] || lookup(v[p])[0].district; } }, mark() {}, states: Object.keys(C.PIN), districts: (k) => districts(d[k === "district" ? "state" : "hState"] || ""), jump(i) { at = i; }, finish() { filled = true; }, status(s, x) { if (s === "off" && x) problem = x; } };
+  const f = { ids: IDS, at: () => at, d: () => d, today: () => today, label: (k) => k, shown: (k) => d[k], problem: (k) => !!(d[k] && CHECK[k] && (CHECK[k](d[k], d, { today }) || {}).bad), trial: (k, v) => (CHECK[k] ? CHECK[k](v[k], { ...d, ...v }, { today }) : null), put(v, part) { if (part) return; Object.assign(d, v); for (const [p, a, b] of [["pin", "state", "district"], ["h_pin", "hState", "h_district"]]) if (v[p] && lookup(v[p])[0]) { d[a] = d[a] || lookup(v[p])[0].state; d[b] = d[b] || lookup(v[p])[0].district; } }, mark() {}, areas: () => ({ own: ["Ashok Nagar", "Lohia Nagar"], around: ["Kankarbagh", "Danapur"] }), states: Object.keys(C.PIN), districts: (k) => districts(d[k === "district" ? "state" : "hState"] || ""), jump(i) { at = i; }, finish() { filled = true; }, status(s, x) { if (s === "off" && x) problem = x; } };
   const see = { lang: () => "en", stop() {}, tell: async (x) => { said.push(x); asked = x; return true; }, listen: async () => { const i = answers.findIndex(([q]) => asked.includes(q)); return i < 0 ? {} : typeof answers[i][1] === "string" ? { text: answers.splice(i, 1)[0][1], others: [] } : answers.splice(i, 1)[0][1]; } };
   await interview(f, see).go(); return { d, filled, said: said.join(" | "), left: answers.length, problem };
 }
@@ -34,4 +34,12 @@ test("the PIN code gives the State and the district, and they are not asked", as
 test("everyday talk and numbers do not become a town, a road or a shop name", async () => {
   const r = await talk([...START.slice(0, 4), ["shop called", "2023 they start"], ["shop called", "skip"], ...REST.slice(1, 5), ["town, village", "Now"], ["town, village", "Kankarbagh"], ["road or street", "23"], ["road or street", "Station Road"]]);
   assert.deepEqual([r.d.trade || "", r.d.town, r.d.road], ["", "Kankarbagh", "Station Road"], r.said);
+});
+test("an area and an email that came back a little wrong are put right, and asked about", async () => {
+  const r = await talk([["full name", "Ramesh Verma"], ["mobile", "9876543210"], ["email", "ramish.verma@gmail.com"], ["ramesh dot verma", "yes"], ["shop called", "skip"], ...REST.slice(1, 5), ["town, village", "Kakarba."], ["Kankarbagh. Is that right", "haan"], ["road or street", "Station Road"], ["building number", "Dukan number baarah."]]);
+  assert.deepEqual([r.d.email, r.d.town, r.d.building], ["ramesh.verma@gmail.com", "Kankarbagh", "Dukan Number 12"], r.said);
+});
+test("a suggestion that was refused is not made again", async () => {
+  const r = await talk([["full name", "Ramesh Verma"], ["mobile", "9876543210"], ["email", "ramish@gmail.com"], ["ramesh at gmail", "no"], ["email", "ramish@gmail.com"], ["ramish at gmail", "yes"], ["shop called", "skip"]]);
+  assert.equal(r.d.email, "ramish@gmail.com", r.said);
 });

@@ -3,8 +3,9 @@
 // When the person answers by voice, the browser's own speech service hears it first. They are told so before the first use.
 import * as C from "./form-checks.js";
 import { lookup, districts } from "./pins-find.js";
-import { MONTHS, dateWords } from "./form-voice.js";
+import * as V from "./form-voice.js";
 import { interview } from "./form-talk.js";
+const { MONTHS, dateWords } = V;
 
 const PINS = Object.keys(C.PIN).sort();
 /** The PIN code is on the postal list; the list can be out of date, so this only asks for a second look. */
@@ -44,7 +45,7 @@ const W = {
   stays: ["I never ask for your PAN, Aadhaar, OTP or bank account. You type those only on gst.gov.in. What you type stays only in this tab. It is not sent to our server or to an AI model, and closing the page erases it. If you answer by voice, a speech service hears what you say; I'll tell you which one before you start.", "मैं PAN, आधार, OTP या बैंक खाता कभी नहीं पूछता। वे सिर्फ़ gst.gov.in पर डालिए। जो आप लिखते हैं वह सिर्फ़ इसी टैब में रहता है। वह हमारे सर्वर या किसी AI मॉडल को नहीं जाता, और पेज बंद करते ही मिट जाता है। बोलकर जवाब देंगे तो एक आवाज़ सेवा उसे सुनती है। कौन सी, यह शुरू करने से पहले बताऊँगा।"],
   talk: ["Fill it by voice", "बोलकर भरें"], start: ["Type it in", "लिखकर भरें"], resume: ["Continue my form", "फ़ॉर्म आगे भरें"], byVoice: ["Answer by voice", "बोलकर जवाब दें"], goOn: ["Continue by voice", "बोलकर आगे बढ़ें"], stop: ["Pause", "रोकें"],
   listening: ["Listening. Speak now.", "सुन रहा हूँ। बोलिए।"], speaking: ["Asking…", "पूछ रहा हूँ…"], thinking: ["Writing it in…", "लिख रहा हूँ…"], day: ["Day", "दिन"], month: ["Month", "महीना"], year: ["Year", "साल"], full: ["Name", "नाम"], items: ["Items you sell", "सामान"],
-  example: ["These answers belong to an example shop. Check your own shop first, or the form will be wrong for you.", "ये जवाब एक उदाहरण दुकान के हैं। पहले अपनी दुकान की जाँच कीजिए, नहीं तो फ़ॉर्म आपके लिए ग़लत होगा।"], own: ["Check my own shop", "मेरी दुकान की जाँच करें"], sample: ["Try with made-up details", "बनावटी जानकारी से देखें"], next: ["Next", "आगे"], keep: ["It's right, continue", "सही है, आगे बढ़ें"], back: ["Back", "पीछे"], close: ["Close", "बंद करें"],
+  example: ["These answers belong to an example shop. Check your own shop first, or the form will be wrong for you.", "ये जवाब एक उदाहरण दुकान के हैं। पहले अपनी दुकान की जाँच कीजिए, नहीं तो फ़ॉर्म आपके लिए ग़लत होगा।"], otherWay: ["Other spellings", "दूसरी स्पेलिंग"], own: ["Check my own shop", "मेरी दुकान की जाँच करें"], sample: ["Try with made-up details", "बनावटी जानकारी से देखें"], next: ["Next", "आगे"], keep: ["It's right, continue", "सही है, आगे बढ़ें"], back: ["Back", "पीछे"], close: ["Close", "बंद करें"],
   need: ["Please fill this in.", "यह भरना ज़रूरी है।"], choose: ["Please choose one.", "एक चुनिए।"], opt: ["optional", "ज़रूरी नहीं"], step: ["Question", "सवाल"], of: ["of", "/"],
   review: ["Check everything once", "एक बार सब जाँच लीजिए"], reviewH: ["I checked how each detail is written and whether they agree. I can't check them against government records. Compare them with your papers.", "मैंने देखा कि हर जानकारी सही ढंग से लिखी है और आपस में मेल खाती है। सरकारी रिकॉर्ड से मैं नहीं मिला सकता। अपने कागज़ों से मिलाइए।"],
   sure: ["I compared these with my papers and they are right.", "मैंने इन्हें अपने कागज़ों से मिलाया है और ये सही हैं।"], make: ["Fill the form", "फ़ॉर्म भरें"], edit: ["Change", "बदलें"], empty: ["left empty", "खाली छोड़ा"], look: ["Look at this again", "इसे फिर देखिए"],
@@ -85,20 +86,32 @@ export function draftForm(see) {
     else if (f.date) input = dateBox(id, k);
     else if (f.list) { input = el("select", { id }, el("option", { value: "" }, "…"), f.list.map((x) => el("option", { value: x, selected: d[k] === x }, x))); input.onchange = () => { d[k] = input.value; if (d[k]) check(k); if (k === "state" && d.pin) check("pin"); }; }
     else {
-      input = el("input", { id, type: "text", value: d[k] || "", inputmode: f.mode || null, autocomplete: f.auto || "off", autocapitalize: f.mode ? "none" : "words", spellcheck: "false", maxlength: f.max || 100, "aria-describedby": `${id}-n`});
-      input.onchange = () => { const v = f.clean ? C.clean[f.clean](input.value) : input.value; input.value = v; d[k] = v; if (v) check(k); else tell(k, null); if (/^(h_)?pin$/.test(k)) place(k); };
+      input = el("input", { id, type: "text", value: d[k] || "", inputmode: f.mode || null, autocomplete: f.auto || "off", autocapitalize: f.mode ? "none" : "words", spellcheck: "false", maxlength: f.max || 100, "aria-describedby": `${id}-n`, list: /town$/.test(k) ? `${id}-list` : null });
+      input.onchange = () => { const v = f.clean ? C.clean[f.clean](input.value) : input.value; input.value = v; d[k] = v; if (v) check(k); else tell(k, null); if (/^(h_)?pin$/.test(k)) place(k); spell(k); };
       input.oninput = () => { if (!note.hidden) tell(k, null); };
     }
     if (f.pick) input.put = () => input.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-checked", String(f.pick[i][0] === d[k])));
     else if (!f.date) { input.read = () => (f.clean ? C.clean[f.clean](input.value) : input.value); input.put = (v) => { input.value = v; }; }
-    return el("div", { class: `field${k.startsWith("hsn") || k === "pin" || k === "h_pin" ? " small" : ""}`, id: `${id}-box` }, label, input, note);
+    return el("div", { class: `field${k.startsWith("hsn") || k === "pin" || k === "h_pin" ? " small" : ""}`, id: `${id}-box` }, label, input, /town$/.test(k) ? el("datalist", { id: `${id}-list` }, ((near[k] || {}).own || []).map((x) => el("option", { value: x }))) : null, /^(first|middle|last|father)$/.test(k) ? el("div", { class: "alts", id: `${id}-alt`, hidden: true, "aria-label": t("otherWay") }) : null, note);
   };
   function tell(k, p) { const n = document.querySelector(`#f-${k}-n`), b = document.querySelector(`#f-${k}-box`); if (!n) return; n.hidden = !p; n.textContent = p ? w(p.bad || p.warn) : ""; b.dataset.p = p ? (p.bad ? "bad" : "warn") : ""; document.querySelector(`#f-${k}`).setAttribute("aria-invalid", String(!!(p && p.bad))); }
   /** The PIN code knows its State and district, so nobody has to say them. What the person chose is not overwritten without need. */
   function place(k) {
-    const all = lookup(d[k] || ""), hit = all[0]; if (!hit) return; const [sk, dk] = k === "pin" ? ["state", "district"] : ["hState", "h_district"];
+    const all = lookup(d[k] || ""), hit = all[0]; if (!hit) return; places(k, d[k]); const [sk, dk] = k === "pin" ? ["state", "district"] : ["hState", "h_district"];
     if (!d[sk]) d[sk] = hit.state; if (d[sk] === hit.state && (!d[dk] || inState(d[dk], d[sk]))) d[dk] = all.length > 1 ? "" : hit.district;          // a PIN code shared by two districts is asked about
     for (const x of [sk, dk]) { const n = document.querySelector(`#f-${x}`); if (n && n.put && d[x]) { n.put(d[x]); check(x); } } check(k);
+  }
+  /** The names of the places that share this PIN code, for the town question. Only the first two digits choose the file. */
+  const near = {};
+  async function places(k, pin) {
+    const key = k === "pin" ? "town" : "h_town"; near[key] = { own: [], around: [] };
+    try { const m = await import(`./areas/${pin.slice(0, 2)}.js`); if (d[k] === pin) near[key] = { own: (m.default[pin] || "").split("|").filter(Boolean), around: m.NEARBY.split("|").filter(Boolean) }; } catch { /* without the list the person's own words are kept */ }
+    const list = document.querySelector(`#f-${key}-list`); if (list) list.replaceChildren(...near[key].own.map((x) => el("option", { value: x })));
+  }
+  /** Other spellings of a name, one tap each, because Ajit and Ajeet sound the same. */
+  function spell(k) {
+    const row = document.querySelector(`#f-${k}-alt`); if (!row) return; const w = (d[k] || "").split(" ");
+    row.replaceChildren(...w.flatMap((x, i) => V.spellings(x).map((y) => el("button", { type: "button", class: "small-btn", onclick: () => { w[i] = y; d[k] = w.join(" "); document.querySelector(`#f-${k}`).put(d[k]); check(k); spell(k); } }, y)))); row.hidden = !row.children.length;
   }
   /** An HSN code that is well formed can still be for something else, so its chapter is named. */
   const meant = (k) => (k.startsWith("hsn") && d[k] && C.chapter(d[k]) ? { warn: [`Codes starting ${d[k].slice(0, 2)} are for: ${C.chapter(d[k])}. If that is not your item, change it or leave it empty.`, `${d[k].slice(0, 2)} से शुरू होने वाले कोड इनके हैं: ${C.chapter(d[k])}। यह आपका सामान न हो तो बदलिए या खाली छोड़िए।`] } : null);
@@ -106,9 +119,9 @@ export function draftForm(see) {
   const see_ = { lang: see.lang, tell: see.tell, listen: see.listen, stop: see.stop };
   /** What the spoken interview may do with the form. */
   const talk = interview({
-    states: PINS, ids: STEPS.map((s) => s.id), at: () => at, d: () => d, today: () => now().today, label: (k) => (k === "name" ? t("full") : k === "goods" ? t("items") : w(F[k].l)), shown: (k) => shown(k),
+    areas: (k) => near[k] || { own: [], around: [] }, states: PINS, ids: STEPS.map((s) => s.id), at: () => at, d: () => d, today: () => now().today, label: (k) => (k === "name" ? t("full") : k === "goods" ? t("items") : w(F[k].l)), shown: (k) => shown(k),
     problem: (k) => { const v = d[k]; return !!v && !!F[k].check && !!(F[k].check(v, d, now()) || {}).bad; }, trial: (k, v) => (F[k].check ? F[k].check(v[k], { ...d, ...v }, now()) : null),
-    put(v, part) { Object.assign(d, v); if (part) { for (const k of Object.keys(v)) d[k] = ""; } if ("homeSame" in v) draw(false); for (const [k, x] of Object.entries(v)) { const n = document.querySelector(`#f-${k}`); if (n && n.put) n.put(x); if (part && n && n.put) n.put(x); if (x && !part) check(k); else tell(k, null); if (x && !part && /^(h_)?pin$/.test(k)) place(k); } }, districts: (k) => districts(d[k === "district" ? "state" : "hState"] || ""),
+    put(v, part) { Object.assign(d, v); if (part) { for (const k of Object.keys(v)) d[k] = ""; } if ("homeSame" in v) draw(false); for (const [k, x] of Object.entries(v)) { const n = document.querySelector(`#f-${k}`); if (n && n.put) n.put(x); if (part && n && n.put) n.put(x); if (x && !part) check(k); else tell(k, null); if (x && !part && /^(h_)?pin$/.test(k)) place(k); spell(k); } }, districts: (k) => districts(d[k === "district" ? "state" : "hState"] || ""),
     mark(k) { if (document.activeElement && document.activeElement.matches("#fill input")) document.activeElement.blur(); body.querySelectorAll(".field[data-now]").forEach((n) => { delete n.dataset.now; }); const n = k && document.querySelector(`#f-${k}-box`); if (n) { n.dataset.now = "1"; n.scrollIntoView({ block: "center", behavior: "smooth" }); } },
     jump(i) { at = i; back = false; draw(false); }, finish: () => finish(), status,
   }, see_);
@@ -136,7 +149,7 @@ export function draftForm(see) {
     body.replaceChildren(el("form", { novalidate: true, onsubmit: next }, head(`${t("step")} ${at + 1} ${t("of")} ${STEPS.length}`), el("div", { class: "qbox" }, d.sample ? el("p", { class: "made-up" }, t("madeUp")) : null, el("h3", {}, w(s.q)), see.example() && !d.sample && !started() ? el("p", { class: "made-up" }, t("example")) : null, hint ? el("p", { class: "muted" }, hint) : null,
       el("div", { class: `fields${s.pairs ? " pairs" : ""}` }, ks.map(field))),
     el("footer", {}, voiceBar(), el("button", { class: "btn" }, t("next")))));
-    body.querySelector(".qbox").scrollTop = 0; if (aloud && talk.on()) talk.go({ fixing: back }); else if (aloud) { see.say(w(s.q)); if (matchMedia("(pointer: fine)").matches) { const n = body.querySelector(".fields input"); if (n) n.focus(); } }
+    ks.forEach(spell); body.querySelector(".qbox").scrollTop = 0; if (aloud && talk.on()) talk.go({ fixing: back }); else if (aloud) { see.say(w(s.q)); if (matchMedia("(pointer: fine)").matches) { const n = body.querySelector(".fields input"); if (n) n.focus(); } }
   }
   const shown = (k) => { const v = d[k]; if (!v) return null; if (F[k].date) return /^\d{4}-\d\d-\d\d$/.test(v) ? dateWords(v, see.lang()) : v; const p = F[k].pick && F[k].pick.find((x) => x[0] === v); return p ? w(p) : v; };
   function review(aloud) {

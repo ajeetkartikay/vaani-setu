@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import time
 from functools import lru_cache
 from urllib.parse import urlparse
@@ -64,8 +65,14 @@ def _spend() -> None:
 
 
 # Names and addresses come back in English letters, as the form needs them; everything else with its digits as digits.
-MODES = {"name": "translit", "text": "translit"}
-TERMS = {"email": ["gmail.com", "yahoo.com", "outlook.com", "at the rate", "at", "dot com", "dot in", "underscore"],
+MODES = {"name": "translit", "text": "translit", "road": "translit"}
+# Told that the language is Hindi, Sarvam still writes English sentences well; left to guess, it hears a plain "हाँ" as "Ah" and may
+# answer in another script. So the guess is kept only for names, addresses and email, and for talking with the English screens.
+HINDI = {"yesno", "number", "date"}
+OTHER_SCRIPT = re.compile(r"[\u0600-\u06ff\u0980-\u0dff]")
+TERMS = {"date": ["आज", "कल", "परसों", "today", "yesterday", "days ago", "दिन पहले"],
+         "road": ["Station Road", "Main Road", "Boring Road", "Gandhi Road", "Gali", "Marg", "Chowk", "Bazar", "Nagar", "Colony"],
+         "email": ["gmail.com", "yahoo.com", "outlook.com", "at the rate", "at", "dot com", "dot in", "underscore"],
          "chat": ["Bihar", "Uttar Pradesh", "Delhi", "Maharashtra", "Jharkhand", "Madhya Pradesh", "West Bengal", "GST", "turnover", "lakh", "crore", "composition", "regular", "kirana",
                   "goods", "services", "Amazon", "Flipkart", "Meesho", "rent agreement", "bijli bill", "Aadhaar", "PAN card"]}
 
@@ -84,16 +91,23 @@ def transcribe(audio: bytes, kind: str = "chat", terms: str = "[]", lang: str = 
         raise ValueError("no sound, or more than 30 seconds of it")
     _spend()
     model = os.environ.get("SARVAM_STT_MODEL", "saaras:v4").strip()
-    data = {"model": model, "mode": MODES.get(kind, "codemix"), "language_code": LANG_CODES.get(lang, "unknown")}
+    data = {"model": model, "mode": MODES.get(kind, "codemix"), "language_code": "hi-IN" if kind in HINDI or (kind == "chat" and lang == "hi") else "unknown"}
     words = clean_terms(kind, terms)
     if words and model == "saaras:v4":
         data["keyterms"] = json.dumps(words, ensure_ascii=False)
+    j = _ask(audio, data)
+    if data["language_code"] == "unknown" and OTHER_SCRIPT.search(j.get("transcript") or ""):
+        _spend()
+        j = _ask(audio, {**data, "language_code": "hi-IN"})
+    code = (j.get("language_code") or "").split("-")[0] or None
+    return {"transcript": j.get("transcript") or "", "language": code if code in LANG_CODES else None}
+
+
+def _ask(audio: bytes, data: dict) -> dict:
     r = _client().post(f"{SARVAM_BASE}/speech-to-text", headers={"api-subscription-key": _key()}, data=data, files={"file": ("a.wav", audio, "audio/wav")})
     if r.status_code >= 400:
         raise RuntimeError(f"Sarvam STT error {r.status_code}")
-    j = r.json()
-    code = (j.get("language_code") or "").split("-")[0] or None
-    return {"transcript": j.get("transcript") or "", "language": code if code in LANG_CODES else None}
+    return r.json()
 
 
 @lru_cache(maxsize=1)

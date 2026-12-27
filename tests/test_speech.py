@@ -52,6 +52,18 @@ def test_a_failure_is_reported_so_that_the_browser_can_take_over(sarvam, status)
     assert r.status_code >= 500 and "test-key" not in r.text
 
 
+def test_yes_and_no_are_listened_to_in_hindi_and_names_are_not(sarvam):
+    for kind, lang, want in [("yesno", "en", "hi-IN"), ("number", "", "hi-IN"), ("chat", "hi", "hi-IN"), ("chat", "en", "unknown"), ("name", "hi", "unknown")]:
+        TestClient(main.app).post("/api/stt", files={"audio": WAV}, data={"kind": kind, "lang": lang})
+        assert want in sarvam[0][-1][1], (kind, lang)
+
+
+def test_an_answer_in_another_script_is_listened_to_again_in_hindi(sarvam):
+    sarvam[1]["json"] = {"transcript": "ਸਮਾਂ", "language_code": "pa-IN"}
+    post("chat")
+    assert len(sarvam[0]) == 2 and "hi-IN" in sarvam[0][1][1]
+
+
 def test_the_daily_limit_holds(sarvam, monkeypatch):
     monkeypatch.setattr(speech, "DAILY", 2)
     assert [post().status_code < 400 for _ in range(3)] == [True, True, False]

@@ -2,7 +2,7 @@
 import { munim, shop, VERDICT, CASE, DOC, papersArt, bridge } from "./art.js";
 import { ear } from "./ear.js";
 import { draftForm } from "./form.js";
-import { noise, unfinished, yesNo } from "./form-voice.js";
+import { noise, unfinished, yesNo, plainYes } from "./form-voice.js";
 
 const $ = (s) => document.querySelector(s);
 const browserEngine = $("meta[name=engine]").content === "browser";
@@ -483,13 +483,15 @@ const better = () => !!(about && about.ear) && !browserEngine && Date.now() > ba
 const canHear = () => better() || !!SR;
 /** One answer in words, from whichever ear works. `what` says what kind of answer it is, and words to expect. */
 async function listenFull(lang, words, patience, what = {}) {
-  if (!better()) { if (SR) return listenBrowser(lang, words, patience); return { problem: t("noMic"), code: "noMic" }; }
+  const asked = what.kind === "yesno", quietFor = patience; if (asked) patience = (x) => quietFor(plainYes(x));
+  const fix = (g) => (asked && g.text ? { ...g, text: plainYes(g.text) } : g);
+  if (!better()) { if (SR) return fix(await listenBrowser(lang, words, patience)); return { problem: t("noMic"), code: "noMic" }; }
   cut(); const mine = rec = { abort: () => sarvam.stop(), stop: () => {} }; mood("thinking");
-  const got = await sarvam.hear({ kind: what.kind || "chat", terms: what.terms, patience, ready: () => { hear.worked = true; mood("listening"); chime(); words(""); }, level: (x) => document.documentElement.style.setProperty("--voice", x.toFixed(2)), thinking: () => words("…") });
-  if (rec === mine) micOff(); if (got.text) words(got.text);
+  const got = await sarvam.hear({ kind: what.kind || "chat", terms: what.terms, lang, patience, ready: () => { hear.worked = true; mood("listening"); chime(); words(""); }, level: (x) => document.documentElement.style.setProperty("--voice", x.toFixed(2)), thinking: () => words("…") });
+  if (rec === mine) micOff(); if (got.text) words(asked ? plainYes(got.text) : got.text);
   if (got.blocked) return { problem: t("micBlocked"), code: "micBlocked" };
-  if (got.failed) { backupUntil = Date.now() + 6e5; live(t("backupEar")); if (!SR) return { problem: t("netMic"), code: "netMic" }; return listenBrowser(lang, words, patience); }
-  return { text: got.text || "", others: [], sure: null };
+  if (got.failed) { backupUntil = Date.now() + 6e5; live(t("backupEar")); if (!SR) return { problem: t("netMic"), code: "netMic" }; return fix(await listenBrowser(lang, words, patience)); }
+  return fix({ text: got.text || "", others: [], sure: null });
 }
 /** The same with the browser's own recognition. Listens until the person has finished, not until the first pause. Every piece the browser recognises is kept and joined.
     `patience(words)` says how many milliseconds of quiet end the answer. Resolves with { text, others, sure } or { problem }. */
@@ -528,7 +530,7 @@ function listenBrowser(lang, words, patience) {
 const chatPatience = (x) => (yesNo(x) ? 450 : noise(x) || unfinished(x) ? 2800 : x.split(" ").length < 3 ? 600 : 1000);
 async function hear() {
   if (rec || !last) return; const me = hear.turn = (hear.turn || 0) + 1; if (!silent) buzz(15);
-  const wait = listenFull(last.session.ear || last.session.lang, (x) => handsLine(x), chatPatience, { kind: "chat" });
+  const wait = listenFull(last.session.ear || last.session.lang, (x) => handsLine(x), chatPatience, { kind: last.session.choices.some((c) => c.kind === "yes") ? "yesno" : "chat" });
   if (rec) { $("#mic").classList.add("on"); $("#mic use").setAttribute("href", "#i-stop"); $("#mic").setAttribute("aria-label", t("pause")); } handsLine();
   const got = await wait; if (me !== hear.turn) return; const heard = plain(got.text || "");
   if (heard && !(noise(got.text) && !yesNo(got.text)) && !(heard.length > 14 && plain(last.say || "").includes(heard))) { silent = 0; send(got.text, "voice", got.sure, null, null, got.others); return; }      // our own voice or a stray "and" is not an answer
