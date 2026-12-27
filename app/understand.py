@@ -112,7 +112,7 @@ ABROAD = _n(["pakistan", "पाकिस्तान", "nepal", "नेपा�
              "uae", "sri lanka", "श्रीलंका", "bhutan", "भूटान", "london", "uk", "canada", "कनाडा", "australia", "singapore", "russia", "japan",
              "england", "germany", "france", "afghanistan", "myanmar", "foreign", "videsh", "विदेश"])
 NOTIFIED = _n(["ice cream", "icecream", "आइसक्रीम", "आइस क्रीम", "pan masala", "paan masala", "पान मसाला", "gutka", "गुटखा",
-               "tobacco", "तंबाकू", "तम्बाकू", "cigarette", "सिगरेट", "beedi", "bidi", "बीड़ी"])
+               "tobacco", "तंबाकू", "तम्बाकू", "cigarette", "cigarettes", "सिगरेट", "beedi", "bidi", "बीड़ी"])
 EXEMPT = _n(["doodh", "दूध", "milk", "sabzi", "sabji", "सब्ज़ी", "सब्जी", "vegetables", "vegetable", "fal", "फल", "fruits",
              "anda", "ande", "अंडे", "eggs", "loose atta", "khula anaaj"])
 ONLY = _n(["sirf", "सिर्फ़", "सिर्फ", "only", "keval", "केवल", "bas"])
@@ -224,6 +224,7 @@ class Heard:
     facts: dict = field(default_factory=dict)
     yes: bool = False
     no: bool = False
+    home_only: bool = False                     # "only in Bihar", "not outside Bihar", said about sales to other States
     change: bool = False
     question: bool = False
     otp: bool = False
@@ -314,6 +315,42 @@ def _find(toks: list[str], phrases: set[str]) -> list[tuple[int, int]]:
             if toks[i:i + len(pt)] == pt:
                 out.append((i, i + len(pt)))
     return out
+
+
+# How a thing named in the sentence is turned down: English says it before ("don't sell tobacco"), Hindi after ("tobacco nahi")
+_BEFORE = _n(["not", "don", "dont", "doesn", "never", "without", "stopped", "neither"])
+_AFTER = _n(["nahi", "nahin", "nahee", "नहीं", "नही", "नहि"])
+_TURN = _n(["but", "only", "instead", "lekin", "magar", "sirf", "लेकिन", "मगर", "सिर्फ"])
+_SPEAKER = _n(["i", "we", "main", "hum", "मैं", "हम"])
+MY_STATE = _n(["my state", "same state", "own state", "apne rajya", "apne state", "अपने राज्य", "अपने स्टेट", "local", "लोकल"])
+NONE_OF_THEM = _n(["never", "neither", "none", "none of these", "none of them", "nothing", "koi nahi", "कोई नहीं", "kabhi nahi", "कभी नहीं"])
+
+
+def _does(norm: str, words: set[str], asked: bool) -> bool | None:
+    """Is a thing from `words` done (True) or turned down (False)? None when it is not named. One that is done is enough:
+    "not tobacco, only ice cream" is a yes."""
+    if not _has(norm, words):
+        return None
+    for x in UNKNOWN:                                  # the "nahi" of "pata nahi" turns nothing down
+        norm = f" {norm} ".replace(f" {x} ", " ").strip()
+    toks = norm.split()
+    hits = _find(toks, words)
+    if not hits:                                       # only the other script's spelling matched
+        toks = _latin(norm).split()
+        hits = _find(toks, words)
+
+    def refused(a: int, b: int) -> bool:
+        for j in range(max(0, a - 7), a):
+            if (toks[j] in _BEFORE or toks[j] == "no" and (j or a == 1)) and not set(toks[j + 1:a]) & _TURN:
+                return True
+        if any(toks[j] in _AFTER for j in range(max(1, a - 2), a)) and not any(e <= a - 1 for _, e in hits):
+            return True
+        later = min([s for s, _ in hits if s >= b], default=len(toks))
+        return any(toks[j] in _AFTER for j in range(b, min(b + 4, later)) if not set(toks[b:j]) & _TURN)
+    if all(refused(a, b) for a, b in hits):
+        return False
+    opens_with_no = asked and toks[0] in NO and len(toks) > 1 and toks[1] not in _SPEAKER and not set(toks) & _TURN
+    return not opens_with_no
 
 
 ENGLISH = _n(["i", "my", "the", "is", "are", "have", "a", "and", "we", "do", "in", "this", "last", "year", "sell", "shop",
@@ -585,8 +622,9 @@ def hear(text: str, expecting: str | None = None) -> Heard:
     elif g:
         h.facts["supply_kind"] = "goods"
 
-    if _has(norm, NOTIFIED):
-        h.facts["notified_goods"] = True
+    notified = _does(norm, NOTIFIED, expecting == "notified_goods")
+    if notified is not None:
+        h.facts["notified_goods"] = notified
     h.unknown = _has(norm, UNKNOWN)
     if _has(norm, EXEMPT):
         goods_nouns = GOODS - _n(["बेचता", "बेचता हूँ", "बेचते", "बेचते हैं", "बेचती हूँ", "bechta", "bechti", "sell", "dukaan", "dukan", "दुकान", "shop", "store", "retail"])
@@ -598,12 +636,23 @@ def hear(text: str, expecting: str | None = None) -> Heard:
         h.facts["previous_gstin"] = True
     if expecting in ("ecom_intra_only", "previous_gstin") and h.unknown and expecting not in h.facts:
         h.facts[expecting] = "unknown"
-    if _has(norm, ECOM):
-        h.facts["ecommerce"] = not (h.no and expecting == "ecommerce")
+    online = _does(norm, ECOM, expecting == "ecommerce")
+    if online is not None:
+        h.facts["ecommerce"] = online
     if h.warehouse:
         h.facts["other_state_warehouse"] = not h.no
-    if _has(norm, INTER):
-        h.facts["inter_state"] = not (h.no and expecting == "inter_state" and not h.yes)
+    away = _does(norm, INTER, expecting == "inter_state")
+    if away is not None:
+        h.facts["inter_state"] = away
+    elif expecting == "inter_state" and not h.question and _NOT_ONLY.search(norm):
+        h.facts["inter_state"] = True                   # "not only Bihar, Jharkhand also"
+    elif expecting == "inter_state" and not h.question:
+        if _has(norm, ONLY) and _has(norm, MY_STATE):
+            h.facts["inter_state"] = False
+        h.home_only = _has(norm, ONLY) or bool(set(toks) & (_BEFORE | _AFTER))      # "only in Bihar": the dialog knows if that is home
+    if expecting in ("inter_state", "ecommerce", "notified_goods", "previous_gstin") and expecting not in h.facts and not h.question and not h.unknown \
+            and (_has(norm, NONE_OF_THEM) or expecting == "previous_gstin" and re.search(r"(?:don t|dont|do not|not|never) (?:have|had|got)|(?:have|had) (?:no|never|not)", norm)):
+        h.facts[expecting] = False
     if _has(norm, SCHEME_COMP):
         h.facts["wants_scheme"] = "composition"
     elif _has(norm, SCHEME_REG):

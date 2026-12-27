@@ -712,6 +712,10 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         cites += c
         return finish(artifact)
 
+    # "only in Bihar", "I don't send goods outside Bihar": the home State named as the only one means no sales to others
+    if h.home_only and s.asked == "inter_state" and "inter_state" not in h.facts and s.facts.state and h.facts.get("state") == s.facts.state:
+        h.facts.pop("state")
+        h.facts["inter_state"] = False
     # a city named later ("Patna bhi maal bhejte hain") is a delivery place, not a change of the shop's State
     if "state" in h.facts and s.facts.state and s.asked != "state" and not h.change and h.facts["state"] != s.facts.state:
         other = h.facts.pop("state")

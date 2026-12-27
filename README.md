@@ -136,7 +136,7 @@ The demo understands Hindi, Hinglish and English. Checking photos of papers, an 
 ## Evaluation
 
 ```bash
-python -m pytest -q              # about 2,000 tests of the engine and server; also runs the 900 of the form and the microphone
+python -m pytest -q              # about 2,400 tests of the engine and server; also runs the 900 of the form and the microphone
 node --test tests/*.test.mjs       # only the form and the microphone
 python -m eval.run_eval          # writes eval/report.md and eval/report.json (latency + cost)
 python scripts/check_sources.py  # every official URL still answers; lists passages to re-verify
