@@ -106,7 +106,13 @@ No keys needed: browser speech both ways, rules and retrieval on the server. Opt
 
 ### Hosting the server build
 
-Any Docker host works. On Render, create a Web Service from this repository (`render.yaml` has the settings) and enter `LLM_API_KEY` as a secret environment variable there; never put a key in this repository. `LLM_DAILY_CALLS` limits what a public page can spend. Conversations live in memory, so run one instance. On Render's free plan a service is stopped after 15 quiet minutes, and the next visitor can meet a 502 page while it starts; the server therefore visits its own `/api/health` every ten minutes (`KEEP_AWAKE=off` turns this off). That uses about 744 of the 750 free hours a month, so it suits a workspace with one free service.
+Any Docker host works. On Render, create a Web Service from this repository (`render.yaml` has the settings) and enter `LLM_API_KEY` as a secret environment variable there; never put a key in this repository. `LLM_DAILY_CALLS` limits what a public page can spend. Conversations live in memory, so run one instance. On Render's free plan a service is stopped after 15 quiet minutes and can also be restarted at any time, and the next visitor can meet a 502 page while it starts. Three things help:
+
+- the server visits its own `/api/health` every five minutes (`KEEP_AWAKE=off` turns this off). This only works while it runs, so it cannot bring a stopped server back;
+- an outside uptime monitor on `/api/health` every five minutes brings it back after a restart. One service awake all month uses about 744 of the 750 free hours, so keep one free service in the workspace;
+- a returning visitor's browser keeps the screens (`static/sw-live.js`), so the page opens and waits for the server, and a conversation cut by a restart is rebuilt (`static/engine-server.js`).
+
+A paid compute plan removes the stops.
 
 ### Speech to text
 

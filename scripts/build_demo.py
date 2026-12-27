@@ -19,7 +19,7 @@ SERVER_ONLY = {"main.py", "speech.py"}
 
 def build(pyodide: str, out: str) -> None:
     shutil.rmtree(out, ignore_errors=True)
-    shutil.copytree(os.path.join(ROOT, "static"), out, ignore=shutil.ignore_patterns("Poppins-*"))
+    shutil.copytree(os.path.join(ROOT, "static"), out, ignore=shutil.ignore_patterns("Poppins-*", "sw-live.js"))
     os.makedirs(os.path.join(out, "pyodide"))
     for f in RUNTIME:
         shutil.copy(os.path.join(pyodide, f), os.path.join(out, "pyodide", f))
@@ -42,7 +42,7 @@ def build(pyodide: str, out: str) -> None:
 
 # Where one of our files names another. Each name gets the build's stamp, so a browser can never pair a new page with an old
 # script or stylesheet it still has saved (GitHub Pages lets browsers keep files for ten minutes).
-LINKS = {"index.html": ['href="app.css"', 'src="app.js"', 'href="manifest.webmanifest"'], "app.js": ['"./art.js"', '"./ear.js"', '"./form.js"', '"./form-voice.js"', '"engine-worker.js"'],
+LINKS = {"index.html": ['href="app.css"', 'src="app.js"', 'href="manifest.webmanifest"'], "app.js": ['"./art.js"', '"./ear.js"', '"./engine-server.js"', '"./form.js"', '"./form-voice.js"', '"engine-worker.js"'],
          "form.js": ['"./pins-find.js"', '"./form-checks.js"', '"./form-voice.js"', '"./form-talk.js"'], "form-talk.js": ['"./form-voice.js"'], "pins-find.js": ['"./pins.js"'], "form-voice.js": ['"./form-checks.js"'], "engine-worker.js": ['"engine.zip"']}
 
 

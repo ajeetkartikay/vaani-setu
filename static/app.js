@@ -1,6 +1,7 @@
 // Vaani Setu screens. All wording about the law comes from the engine; this file only draws it.
 import { munim, shop, VERDICT, CASE, DOC, papersArt, bridge } from "./art.js";
 import { ear } from "./ear.js";
+import { serverEngine } from "./engine-server.js";
 import { draftForm } from "./form.js";
 import { noise, unfinished, yesNo, plainYes } from "./form-voice.js";
 
@@ -41,6 +42,7 @@ const T = {
   summary: ["This is a short summary, not the full legal text.", "यह छोटा सार है, पूरा कानूनी पाठ नहीं।"], checkedOn: ["Checked on", "जाँच की तारीख़:"], unchecked: ["Not yet compared line by line with the official text.", "सरकारी पाठ से पंक्ति-दर-पंक्ति मिलान बाकी है।"], copy: ["Open the copy we read", "जो कॉपी हमने पढ़ी, वह खोलिए"],
   slide: ["Slide up for a bigger chat, down for a smaller one", "बातचीत बड़ी करने के लिए ऊपर, छोटी करने के लिए नीचे खिसकाइए"], error: ["Something went wrong. Please try again.", "कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।"],
   cloudHead: ["Use a language model for answers?", "जवाब के लिए भाषा मॉडल इस्तेमाल करें?"], cloudNote: ["This server can send what you say, with the shop details you have given (such as State and sales), to an outside language model that words the answer. Aadhaar numbers and OTPs are removed first. Whether you need GST is still decided by fixed rules.", "यह सर्वर आपकी बात और दुकान की बताई जानकारी (जैसे राज्य और बिक्री) बाहर के भाषा मॉडल को भेज सकता है ताकि जवाब आसान शब्दों में बने। आधार नंबर और OTP पहले हटा दिए जाते हैं। GST चाहिए या नहीं, यह तय नियम ही बताते हैं।"], cloudYes: ["Allow", "हाँ, भेजिए"], cloudNo: ["Keep it on this server", "नहीं, यहीं रखिए"],
+  waking: ["The server is starting. This can take up to a minute…", "सर्वर चालू हो रहा है। एक मिनट तक लग सकता है…"],
   loading: ["Getting the rules ready on your device…", "नियम आपके फ़ोन पर तैयार हो रहे हैं…"], failed: ["The rules engine could not start in this browser. Please update it, or try Chrome.", "इस ब्राउज़र में नियम नहीं चल पाए। Chrome में खोलिए।"],
 };
 const V = {   // the large word, in both languages
@@ -88,11 +90,7 @@ const engine = browserEngine ? (() => {
   };
   w.onerror = (e) => down(new Error(e.message || "worker"));
   return { ready, call: (name, args = {}) => new Promise((yes, no) => { waiting.set(++n, { yes, no }); w.postMessage({ id: n, name, args }); }) };
-})() : { ready: Promise.resolve(), call: async (name, args = {}) => {
-  const r = await fetch(`api/call/${name}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(args) });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
-  return r.json();
-} };
+})() : serverEngine((on) => { if (on) live(t("waking")); $("#engineLine").textContent = on ? t("waking") : ""; if (!on && about) words(); });
 
 // ------------------------------------------------------------------ drawing
 function words() {
@@ -596,7 +594,9 @@ setInterval(() => { if (document.body.dataset.view === "home" && !document.hidde
 
 let offer = null; addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); offer = e; $("#install").hidden = false; });
 $("#install").onclick = async () => { if (!offer) return; offer.prompt(); await offer.userChoice; offer = null; $("#install").hidden = true; };
-if (browserEngine && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { /* the app still works online */ });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register(browserEngine ? "sw.js" : "sw-live.js").catch(() => { /* the app still works online */ });
+
+if (!browserEngine && "serviceWorker" in navigator) navigator.serviceWorker.ready.then((r) => setTimeout(() => r.active.postMessage({ keep: ["./", ...new Set(performance.getEntriesByType("resource").map((x) => x.name.split("#")[0]).filter((x) => x.startsWith(location.origin) && !x.includes("/api/")))] }), 1500));
 
 words(); $("#engineLine").textContent = t("loading");
 engine.ready.then(() => engine.call("about")).then((a) => {

@@ -17,11 +17,12 @@ from .voice import speech
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STARTED = time.time()
-KEEP_AWAKE_EVERY = 10 * 60
+KEEP_AWAKE_EVERY = 5 * 60
 
 
 def awake_url() -> str | None:
     """Render's free plan stops a service after 15 minutes without a visit, and the next visitor meets an error page.
+    This only helps while the app runs: after a restart by Render an outside monitor has to visit (see README).
     Render sets RENDER_EXTERNAL_URL itself; KEEP_AWAKE=off turns this off. One service awake all month uses 744 of the 750 free hours."""
     url = os.environ.get("RENDER_EXTERNAL_URL", "").strip()
     return f"{url.rstrip('/')}/api/health" if url and os.environ.get("KEEP_AWAKE", "on").lower() != "off" else None
@@ -33,8 +34,8 @@ async def stay_awake(url: str):
             await asyncio.sleep(KEEP_AWAKE_EVERY)
             try:
                 await client.get(url)
-            except httpx.HTTPError:
-                pass          # the next visit is ten minutes away
+            except Exception:  # noqa: BLE001
+                pass          # whatever went wrong, the next visit must still happen
 
 
 @asynccontextmanager
@@ -101,7 +102,7 @@ def call(name: str, args: dict):
         raise HTTPException(422, "wrong input") from e
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])          # uptime monitors ask with HEAD
 def health():
     return {"ok": True, "up_minutes": int((time.time() - STARTED) // 60), "llm": llm.enabled(), "sarvam_stt": speech.stt_enabled(), "sarvam_tts": speech.tts_enabled(),
             "sources_as_of": retrieval.corpus().get("_as_of")}
@@ -190,6 +191,7 @@ class Screens(StaticFiles):
     def file_response(self, *args, **kwargs):
         r = super().file_response(*args, **kwargs)
         r.headers["Cache-Control"] = "no-cache"
+        r.headers["X-Vaani-Setu"] = "1"          # tells sw-live.js that the app itself answered, not the host's error page
         return r
 
 
