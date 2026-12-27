@@ -82,6 +82,29 @@ SERVICES = _n(["service", "services", "sewa", "सेवा", "repair", "रि�
                "electrician", "barber", "coaching", "कोचिंग", "photocopy", "फोटोकॉपी", "xerox", "printing", "laundry", "ड्राई क्लीन",
                "सर्विस", "सर्विसेज", "सेवाएं", "tailor", "दर्जी", "darzi", "mechanic", "मैकेनिक", "सैलून", "ट्यूशन", "रिचार्ज"])
 BOTH = _n(["dono", "दोनों", "both", "donon", "दोनो", "goods and services", "saaman aur service"])
+# Goods and services named together. Chrome writes "goods" as "good", so that counts when something joins it to the service.
+_G, _S = r"(?:goods?|gud|saa?maa?n|saaman|maal|products?|सामान|माल)", r"(?:services?|sewa|seva|repair(?:ing)?|सेवाएं|सेवाएँ|सेवा|सर्विसेज|सर्विस|रिपेयरिंग|रिपेयर)"
+_NOT = r"(?:nahi|nahin|nahee|नहीं|नही|नहि)"
+_GOOD_HEARD = re.compile(rf"(?<!\S)(?:good|gud)(?: \S+){{0,2}} (?:as well as|and|also|plus|with|aur|और|ke saath|के साथ)(?: \S+){{0,4}} {_S}(?!\S)|(?<!\S){_S}(?: \S+){{0,2}} (?:as well as|and|also|plus|with|aur|और)(?: (?:i|sell|also|we)){{0,3}} (?:good|gud)(?!\S)")
+_SERVICE_TOO = re.compile(rf"(?<!\S){_S} (?:bhi|भी|also|too|as well)(?!\S)|(?<!\S)(?:also|bhi|भी) (?:\S+ ){{0,3}}{_S}(?!\S)|(?<!\S){_S}(?: \S+)? (?:too|as well)$")
+_NOT_ONLY = re.compile(rf"(?<!\S)not (?:only|just)(?!\S)|(?<!\S)(?:sirf|only|keval|bas|सिर्फ|सिर्फ़|केवल) \S+ {_NOT}(?!\S)")
+
+
+def _one_kind(norm: str, asked: bool) -> str | None:
+    """"Goods, not services": the one that was refused is left out. With only a refusal, the other one is meant if that was the question."""
+    if _NOT_ONLY.search(norm):
+        return None
+    verb, before = r"(?: (?:sell|provide|give|do|offer|any|have)){0,2}", r"(?:not|don t|dont|do not|never|without)"
+
+    def refused(kind: str) -> bool:                    # a "no" that opens the sentence answers the question before it
+        return bool(re.search(rf"(?:\S+ no|(?<!\S){before}){verb} {kind}(?!\S)|(?<!\S){kind}(?: (?:ka|ki|का|की|kaam|काम|bechta|बेचता|deta|देता)){{0,2}} {_NOT}(?!\S)", norm))
+    no_g, no_s = refused(_G), refused(_S)
+    if no_g == no_s:
+        return None
+    other = re.search(rf"(?<!\S){_S if no_g else _G}(?!\S)", norm)
+    return ("services" if no_g else "goods") if other or asked else None
+
+
 # "leta bhi hoon, bechta bhi hoon": trades, but may or may not also do paid work. Speech engines also write "लेट भी हूं", "भेजता"
 TAKES = _n(["leta", "lete", "लेता", "लेते", "लेट", "kharidta", "kharidte", "खरीदता", "खरीदते", "buy", "deta", "dete", "देता", "देते"])
 GIVES = _n(["bechta", "bechte", "बेचता", "बेचते", "bhejta", "bhejte", "भेजता", "भेजते", "sell", "send", "becha", "बेच"])
@@ -549,7 +572,13 @@ def hear(text: str, expecting: str | None = None) -> Heard:
 
     # supply kind
     g, s = _has(norm, GOODS), _has(norm, SERVICES)
-    if _has(norm, BOTH) or (g and s):
+    if s and _GOOD_HEARD.search(norm):                  # "I sell good as well as provide service"
+        g = True
+    only = _one_kind(norm, expecting == "supply_kind")
+    too = s and bool(_SERVICE_TOO.search(norm))
+    if only:
+        h.facts["supply_kind"] = only
+    elif _has(norm, BOTH) or (g and s) or too:
         h.facts["supply_kind"] = "both"
     elif s and not g:
         h.facts["supply_kind"] = "services"

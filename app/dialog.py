@@ -132,8 +132,8 @@ def _redact(text: str) -> str:
 def _merge_kind(s: Session, h: Heard) -> None:
     """'mobile repair bhi karta hoon' after 'kirana' means both goods and services."""
     k = h.facts.get("supply_kind")
-    cur = s.facts.supply_kind
-    if k and cur and k != cur and k != "both" and _has(normalize(h.text), {"bhi", "भी", "also", "too"}):
+    cur = s.pending.get("supply_kind") or s.facts.supply_kind
+    if k and cur and k != cur and k != "both" and _has(normalize(h.text), {"bhi", "भी", "also", "too", "as well"}):
         h.facts["supply_kind"] = "both"
 
 
@@ -549,6 +549,7 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
     h = hear(text, s.asked)
     missed, s.misses, s.near = s.misses, 0, []
     clarify, s.clarify = s.clarify, None
+    _merge_kind(s, h)
     s.turns += 1
     if clarify and (h.yes or h.no) and "supply_kind" not in h.facts:
         h.facts["supply_kind"] = "both" if h.yes else "goods"
@@ -711,7 +712,6 @@ def turn(sid: str, text: str, source: str = "typed", words: list[dict] | None = 
         cites += c
         return finish(artifact)
 
-    _merge_kind(s, h)
     # a city named later ("Patna bhi maal bhejte hain") is a delivery place, not a change of the shop's State
     if "state" in h.facts and s.facts.state and s.asked != "state" and not h.change and h.facts["state"] != s.facts.state:
         other = h.facts.pop("state")
