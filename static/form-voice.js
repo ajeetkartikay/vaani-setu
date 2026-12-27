@@ -141,7 +141,7 @@ export function email(x) {
 }
 /** "biscuits, soap and tea": up to five items. */
 export const items = (x) => x.normalize("NFC").trim().replace(/^(i|we|main|hum|मैं|हम) (sell |mostly sell |bechta hoon |बेचता हूँ )?/i, "").split(/\s*[,।]\s*|\s+(?:and|aur|और|or|then|phir)\s+/i).map((v) => text(v)).filter((v) => v.length > 1).slice(0, 5);
-export function gender(x) { const w = words(x); if (w.some((v) => /^(female|woman|lady|girl|mahila|aurat|stri|महिला|औरत|स्त्री|फीमेल|फ़ीमेल)$/.test(v))) return "Female"; if (w.some((v) => /^(male|mail|man|boy|purush|mard|aadmi|पुरुष|मर्द|आदमी|मेल)$/.test(v))) return "Male"; return w.some((v) => /^(other|others|third|transgender|anya|अन्य|दूसरा)$/.test(v)) ? "Others" : null; }
+export function gender(x) { const w = words(x); if (w.some((v) => /^(female|woman|lady|girl|mahila|aurat|stri|महिला|औरत|स्त्री|फीमेल|फ़ीमेल)$/.test(v))) return "Female"; if (w.some((v) => /^(male|mail|man|boy|purush|purus|puru|पुरूष|पुरुस|पुरु|पुर|पर|mard|aadmi|पुरुष|मर्द|आदमी|मेल)$/.test(v))) return "Male"; return w.some((v) => /^(other|others|third|transgender|anya|अन्य|दूसरा)$/.test(v)) ? "Others" : null; }
 
 const sound = (x) => latin(x).toLowerCase().replace(/[^a-z]/g, "").replace(/ph/g, "f").replace(/w/g, "v").replace(/([bcdgjkpts])h/g, "$1").replace(/ee|[ey]/g, "i").replace(/oo|o/g, "u").replace(/(.)\1+/g, "$1");
 function far(a, b) { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; }

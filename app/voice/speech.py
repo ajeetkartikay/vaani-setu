@@ -68,7 +68,7 @@ def _spend() -> None:
 MODES = {"name": "translit", "text": "translit", "road": "translit"}
 # Told that the language is Hindi, Sarvam still writes English sentences well; left to guess, it hears a plain "हाँ" as "Ah" and may
 # answer in another script. So the guess is kept only for names, addresses and email, and for talking with the English screens.
-HINDI = {"yesno", "number", "date"}
+HINDI = {"yesno", "choice", "number", "date"}
 OTHER_SCRIPT = re.compile(r"[\u0600-\u06ff\u0980-\u0dff]")
 TERMS = {"date": ["आज", "कल", "परसों", "today", "yesterday", "days ago", "दिन पहले"],
          "road": ["Station Road", "Main Road", "Boring Road", "Gandhi Road", "Gali", "Marg", "Chowk", "Bazar", "Nagar", "Colony"],
