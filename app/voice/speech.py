@@ -104,7 +104,11 @@ def transcribe(audio: bytes, kind: str = "chat", terms: str = "[]", lang: str = 
 
 
 def _ask(audio: bytes, data: dict) -> dict:
-    r = _client().post(f"{SARVAM_BASE}/speech-to-text", headers={"api-subscription-key": _key()}, data=data, files={"file": ("a.wav", audio, "audio/wav")})
+    for wait in (0.6, 0):          # too many requests in one moment, or a short hiccup: one more try
+        r = _client().post(f"{SARVAM_BASE}/speech-to-text", headers={"api-subscription-key": _key()}, data=data, files={"file": ("a.wav", audio, "audio/wav")})
+        if r.status_code not in (429, 503) or not wait:
+            break
+        time.sleep(wait)
     if r.status_code >= 400:
         raise RuntimeError(f"Sarvam STT error {r.status_code}")
     return r.json()

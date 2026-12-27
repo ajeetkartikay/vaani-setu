@@ -92,9 +92,9 @@ function year(ws) {   // "1999", "nineteen ninety nine", "two thousand five", "�
 }
 /** A spoken date as YYYY-MM-DD, or null. Day comes first, as people say it in India. */
 export function date(text, today) {
-  const x = western(text).toLowerCase().normalize("NFC");
-  if (/^(today|aaj|आज)( |$)/.test(x)) return today; if (/^(yesterday|कल)( |$)/.test(x)) return shift(today, -1);
+  const x = tidy(western(text)).toLowerCase();
   const ago = x.match(/(\d+|[^\s\d]+) (days?|दिन) (ago|पहले)/); if (ago) { const n = unit(ago[1]); if (n) return shift(today, -n); }
+  if (/^(today|aaj|आज)( |$)/.test(x)) return today; if (/^(yesterday|kal|कल)( |$)/.test(x)) return shift(today, -1);
   const flat = x.match(/(?:^|\s)(\d{1,2})\s*[-/. ]\s*(\d{1,2})\s*[-/. ]\s*((?:19|20)\d\d|\d\d)(?!\d)/); if (flat) return iso(flat[3].length === 2 ? century(Number(flat[3])) : Number(flat[3]), Number(flat[2]), Number(flat[1]));
   const run = x.replace(/\s/g, "").match(/^(\d{2})(\d{2})((?:19|20)\d\d)$/); if (run) return iso(Number(run[3]), Number(run[2]), Number(run[1]));
   const ws = words(x.replace(/[-/]/g, " ")).filter((w) => !/^(of|the|on|and|ko|को|सन|san|साल|तारीख|तारीख़|में|की|का)$/.test(w)), at = ws.findIndex((w) => MONTH.some((m) => m.test(w))); if (at < 0) return null;

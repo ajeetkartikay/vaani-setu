@@ -112,7 +112,7 @@ Any Docker host works. On Render, create a Web Service from this repository (`re
 
 | Where | First choice | If it fails | Always possible |
 |---|---|---|---|
-| Server build with a Sarvam key | Sarvam `saaras:v4`, through `POST /api/stt` | the browser's own recognition (Google, in Chrome) for ten minutes | tap or type |
+| Server build with a Sarvam key | Sarvam `saaras:v4`, through `POST /api/stt` | the browser's own recognition (Google, in Chrome) for a minute, then ten | tap or type |
 | Public demo, or no key | the browser's own recognition | the other language, then the question in other words | tap or type |
 
 The key is `SARVAM_API_KEY`, or `LLM_API_KEY` when `LLM_BASE_URL` is Sarvam's. `SARVAM_STT=off` turns it off and `STT_DAILY_CALLS` (1500) limits what a public page can spend. The page says where the sound goes before the first use. The server passes a recording on and does not store or log it. `static/ear.js` records one answer, `static/form-checks.js` refuses values that cannot be right, and the PIN code fills in the State and district (`static/pins.js`, made by `scripts/build_pins.py` from an MIT-licensed list of India Post codes).

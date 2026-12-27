@@ -477,8 +477,8 @@ const plain = (x) => x.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim(
 function chime() {
   if (!voiced()) return; try { const a = chime.ctx = chime.ctx || new AudioContext(), o = a.createOscillator(), g = a.createGain(), at = a.currentTime; if (a.state === "suspended") a.resume(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.08, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.12); o.connect(g).connect(a.destination); o.start(at); o.stop(at + 0.13); } catch { /* no sound output */ }
 }
-/** Which ear is in use: Sarvam through our own server where it is set up, otherwise the browser's recognition. If Sarvam fails, the browser takes over for ten minutes. */
-const sarvam = ear(); let backupUntil = 0;
+/** Which ear is in use: Sarvam through our own server where it is set up, otherwise the browser's recognition. If Sarvam fails, the browser takes over for a minute, and for ten if it fails again. */
+const sarvam = ear(); let backupUntil = 0, misfires = 0;
 const better = () => !!(about && about.ear) && !browserEngine && Date.now() > backupUntil && !!navigator.mediaDevices && !!window.AudioWorkletNode;
 const canHear = () => better() || !!SR;
 /** One answer in words, from whichever ear works. `what` says what kind of answer it is, and words to expect. */
@@ -490,8 +490,8 @@ async function listenFull(lang, words, patience, what = {}) {
   const got = await sarvam.hear({ kind: what.kind || "chat", terms: what.terms, lang, patience, ready: () => { hear.worked = true; mood("listening"); chime(); words(""); }, level: (x) => document.documentElement.style.setProperty("--voice", x.toFixed(2)), thinking: () => words("…") });
   if (rec === mine) micOff(); if (got.text) words(asked ? plainYes(got.text) : got.text);
   if (got.blocked) return { problem: t("micBlocked"), code: "micBlocked" };
-  if (got.failed) { backupUntil = Date.now() + 6e5; live(t("backupEar")); if (!SR) return { problem: t("netMic"), code: "netMic" }; return fix(await listenBrowser(lang, words, patience)); }
-  return fix({ text: got.text || "", others: [], sure: null });
+  if (got.failed) { misfires += 1; backupUntil = Date.now() + (misfires > 1 ? 6e5 : 6e4); live(t("backupEar")); if (!SR) return { problem: t("netMic"), code: "netMic" }; return fix(await listenBrowser(lang, words, patience)); }
+  misfires = 0; return fix({ text: got.text || "", others: [], sure: null });
 }
 /** The same with the browser's own recognition. Listens until the person has finished, not until the first pause. Every piece the browser recognises is kept and joined.
     `patience(words)` says how many milliseconds of quiet end the answer. Resolves with { text, others, sure } or { problem }. */

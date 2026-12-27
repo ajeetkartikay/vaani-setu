@@ -93,3 +93,9 @@ def test_the_page_is_told_which_ear_to_use(sarvam, monkeypatch):
     assert ear() is True
     monkeypatch.delenv("SARVAM_API_KEY")
     assert ear() is False
+
+
+def test_a_short_refusal_is_tried_once_more(sarvam, monkeypatch):
+    monkeypatch.setattr(speech.time, "sleep", lambda s: sarvam[1].update(status=200))
+    sarvam[1]["status"] = 429
+    assert post().json()["transcript"] == "Navin Kumar Singh" and len(sarvam[0]) == 2
