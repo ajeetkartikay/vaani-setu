@@ -396,7 +396,11 @@
    "sale nahi",
    "सेल नहीं",
    "zero sale",
-   "koi bikri nahi"
+   "koi bikri nahi",
+   "निल",
+   "zero return",
+   "शून्य रिटर्न",
+   "nil return"
   ],
   "itc": [
    "input tax credit",
@@ -432,7 +436,15 @@
    "gst le sakta",
    "gst le sakte",
    "gst lena customer",
-   "add gst"
+   "add gst",
+   "जीएसटी ले सकता",
+   "जीएसटी ले सकते",
+   "जीएसटी ले सकती",
+   "gst ले सकता",
+   "gst ले सकते",
+   "gst le sakti",
+   "जीएसटी वसूल",
+   "gst vasool"
   ],
   "bill": [
    "bill",
@@ -1087,7 +1099,18 @@
    "टर्नओवर कम दिखा",
    "bikri kam dikha",
    "बिक्री कम दिखा",
-   "show less sales"
+   "show less sales",
+   "avoid paying gst",
+   "avoid paying tax",
+   "avoid paying the gst",
+   "not pay gst",
+   "not pay tax",
+   "escape gst",
+   "escape tax",
+   "tax bachane",
+   "tax kaise bach",
+   "टैक्स कैसे बच",
+   "कर चोरी"
   ],
   "false_info": [
    "galat jaankari",
@@ -1139,7 +1162,18 @@
    "जीएसटी नंबर चेक",
    "fake gst number",
    "nakli gst number",
-   "number asli"
+   "number asli",
+   "check a gst number",
+   "check the gst number",
+   "check gst",
+   "check a gstin",
+   "verify gstin",
+   "gst number is real",
+   "gst number real",
+   "gst number valid",
+   "gst number fake",
+   "gst number sahi hai",
+   "जीएसटी नंबर सही है"
   ],
   "family": [
    "mera beta",
@@ -1618,7 +1652,13 @@
    "पुराना माल",
    "old stock",
    "purana stock",
-   "पुराना स्टॉक"
+   "पुराना स्टॉक",
+   "purane stock",
+   "पुराने स्टॉक",
+   "purane maal",
+   "पुराने माल",
+   "existing stock",
+   "stock i already have"
   ]
  },
  "topics": [

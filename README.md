@@ -22,7 +22,7 @@ The voice layer (Indian number parsing, Hindi/Hinglish normalisation, Sarvam spe
 > "Ruko, Diwali mein sale badhi thi, ab taintaalis lakh ho gaya" → read back → "haan" → *"बदल दिया। इस बदलाव से मेरा जवाब बदल गया: अब रजिस्ट्रेशन ज़रूरी है।"*
 
 ### Filling the draft form
-When registration is required, **Fill my form** asks for the remaining REG-01 details in eight short steps, checks each one (mobile, email, dates and the 30-day limit, PIN code against State, HSN), shows a review, and fills the draft with a copy button on every line. It never asks for the PAN, Aadhaar number, an OTP or the bank account: those lines say "Enter this yourself on the GST portal". The other details stay in the browser tab: `static/form.js` sends nothing to the engine, a server or a language model, and saves nothing. The checks cannot tell whether a phone number or address really exists. The owner still enters the PAN and OTPs, does Aadhaar authentication and submits on gst.gov.in.
+When registration is required, **Fill my form** asks for the remaining REG-01 details in eight short steps, checks each one (mobile, email, dates and the 30-day limit, PIN code against State, HSN), shows a review, and fills the draft with a copy button on every line. It never asks for the PAN, Aadhaar number, an OTP or the bank account: those lines say "Enter this yourself on the GST portal". The form can be typed or filled by voice without touching the screen: `static/form-talk.js` asks each question, `static/form-voice.js` turns the spoken answer (English, Hindi or Hinglish) into the field's value, and it is read back so a spoken "no" can correct it. The other details are kept only in the browser tab: these files send nothing to the engine, a server or a language model, and save nothing. When someone answers by voice, the browser's speech service hears it (in Chrome, Google); the page says so before the first use. `listenFull` in `static/app.js` waits for the end of the whole answer and joins its pieces, so a pause or a stray sound does not cut it short. The timed cases were run with a simulated microphone; recognition quality on real voices has not been measured. The checks cannot tell whether a phone number or address really exists. The owner still enters the PAN and OTPs, does Aadhaar authentication and submits on gst.gov.in.
 
 ## Architecture
 
@@ -101,12 +101,27 @@ No keys needed: browser speech both ways, rules and retrieval on the server. Opt
 | `POST /api/session` `{lang}` | start; returns the greeting |
 | `POST /api/turn` `{session, text}` | one utterance → reply, citations, session state, timings |
 | `GET /api/pack/{id}` · `.md` · `.pdf` | decision pack or escalation note |
-| `POST /api/stt`, `POST /api/tts` | Sarvam speech when `SARVAM_API_KEY` is set |
+| `POST /api/stt`, `POST /api/tts` | Sarvam speech when a Sarvam key is set (see below) |
 | `GET /api/sources`, `GET /api/search?q=` | the official-source knowledge base |
 
 ### Hosting the server build
 
-Any Docker host works. On Render, create a Web Service from this repository (`render.yaml` has the settings) and enter `LLM_API_KEY` as a secret environment variable there; never put a key in this repository. `LLM_DAILY_CALLS` limits what a public page can spend. Conversations live in memory, so run one instance.
+Any Docker host works. On Render, create a Web Service from this repository (`render.yaml` has the settings) and enter `LLM_API_KEY` as a secret environment variable there; never put a key in this repository. `LLM_DAILY_CALLS` limits what a public page can spend. Conversations live in memory, so run one instance. On Render's free plan a service is stopped after 15 quiet minutes and can also be restarted at any time, and the next visitor can meet a 502 page while it starts. Three things help:
+
+- the server visits its own `/api/health` every five minutes (`KEEP_AWAKE=off` turns this off). This only works while it runs, so it cannot bring a stopped server back;
+- an outside uptime monitor on `/api/health` every five minutes brings it back after a restart. One service awake all month uses about 744 of the 750 free hours, so keep one free service in the workspace;
+- a returning visitor's browser keeps the screens (`static/sw-live.js`), so the page opens and waits for the server, and a conversation cut by a restart is rebuilt (`static/engine-server.js`).
+
+A paid compute plan removes the stops.
+
+### Speech to text
+
+| Where | First choice | If it fails | Always possible |
+|---|---|---|---|
+| Server build with a Sarvam key | Sarvam `saaras:v4`, through `POST /api/stt` | the browser's own recognition (Google, in Chrome) for a minute, then ten | tap or type |
+| Public demo, or no key | the browser's own recognition | the other language, then the question in other words | tap or type |
+
+The key is `SARVAM_API_KEY`, or `LLM_API_KEY` when `LLM_BASE_URL` is Sarvam's. `SARVAM_STT=off` turns it off and `STT_DAILY_CALLS` (1500) limits what a public page can spend. The page says where the sound goes before the first use. The server passes a recording on and does not store or log it. `static/ear.js` records one answer, `static/form-checks.js` refuses values that cannot be right, and the PIN code fills in the State and district (`static/pins.js`, made by `scripts/build_pins.py` from an MIT-licensed list of India Post codes).
 
 ## The public demo
 
@@ -121,7 +136,8 @@ The demo understands Hindi, Hinglish and English. Checking photos of papers, an 
 ## Evaluation
 
 ```bash
-python -m pytest -q              # rules, Hindi numbers, documents, safety, and every scenario
+python -m pytest -q              # about 2,000 tests of the engine and server; also runs the 900 of the form and the microphone
+node --test tests/*.test.mjs       # only the form and the microphone
 python -m eval.run_eval          # writes eval/report.md and eval/report.json (latency + cost)
 python scripts/check_sources.py  # every official URL still answers; lists passages to re-verify
 ```

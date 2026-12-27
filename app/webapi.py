@@ -46,7 +46,7 @@ def choices(s: dict) -> list[dict]:
     if s["asked"] in ASKS_YES_NO:
         return [yes, no, chip("dunno", "I don't know", "पता नहीं", "I don't know")]
     if s["asked"] == "state":
-        return [chip("", R.state_name(x, "en"), R.state_name(x, "hi"), x) for x in BUSY_STATES + [x for x in STATES if x not in BUSY_STATES]]
+        return [chip("", R.state_name(x, "en"), R.state_name(x, "hi"), x) for x in dict.fromkeys([*s.get("near", []), *BUSY_STATES, *STATES])]
     return [chip(*c) for c in CHIPS.get(s["asked"] or "", [])]
 
 
@@ -77,19 +77,32 @@ def start(lang: str = "hi") -> dict:
 
 
 def _best(sid: str, text: str, others: list[str]) -> str:
-    """Speech engines offer several guesses. Take the first one that answers the question, else the first one."""
-    asked = dialog.SESSIONS[sid].asked
+    """Speech engines offer several guesses. Take the first one that answers the question. A later guess wins only when it
+    says everything the first one says and also gives what was asked: "Behar" lost the State, "Bihar" has it."""
+    asked, first = dialog.SESSIONS[sid].asked, None
     for guess in [text, *others[:4]]:
         h = hear(str(guess)[:1000], asked)
-        if h.facts or h.yes or h.no or h.docs_have or h.docs_missing or h.premises or h.unknown or h.question or h.otp:
+        if not (h.facts or h.yes or h.no or h.docs_have or h.docs_missing or h.premises or h.unknown or h.question or h.otp):
+            continue
+        if first is None:
+            first = (str(guess), h)
+            if asked in h.facts and not h.place_guess or h.yes or h.no or h.question or h.otp:
+                break
+        elif asked in h.facts and not h.place_guess and first[1].place_guess:
+            return str(guess)                       # "be hard" only sounds like a State; this guess names one
+        elif asked in h.facts and first[1].facts.items() <= h.facts.items():
             return str(guess)
-    return text
+    return first[0] if first else text
 
 
 def turn(sid: str, text: str, source: str = "typed", confidence: float | None = None, others: list | None = None) -> dict:
     """One line from the person."""
     heard = _best(sid, text, others or [])
     r = _both(sid, lambda x: dialog.turn(x, heard[:1000], source=source, confidence=confidence))
+    s = dialog.SESSIONS[sid]
+    guess = hear(heard, "state")
+    if source == "voice" and s.pending.get("state") and set(s.pending) == {"state"} and (guess.place_guess or s.lang == "en" and dialog.has_devanagari(heard)):
+        heard = R.state_name(s.pending["state"], s.lang)          # show what was understood, not the odd words the microphone wrote
     r["text"] = heard
     return r
 
@@ -143,10 +156,13 @@ def demos() -> list[dict]:
         return json.load(fh)["demos"]
 
 
+EAR = lambda: False          # noqa: E731  app.main says whether this server can pass speech on to Sarvam
+
+
 def about() -> dict:
     book = rulebook()
     return {"rules": len(book["rules"]), "ruleset": book["version"], "effective_from": book["effective_from"],
-            "sources_as_of": retrieval.corpus()["_as_of"], "languages": list(dialog.LANGS), "demos": demos(), "llm": llm.enabled()}
+            "sources_as_of": retrieval.corpus()["_as_of"], "languages": list(dialog.LANGS), "demos": demos(), "llm": llm.enabled(), "ear": EAR()}
 
 
 def _finish(r: dict, says: dict) -> dict:
@@ -154,6 +170,9 @@ def _finish(r: dict, says: dict) -> dict:
     s = r["session"]
     r["say_by"] = says
     s["choices"] = choices(s)
+    # An English recogniser hardly knows the names of Indian States; after a miss the next try listens in the other language.
+    other = {"en": "hi", "hi": "en"}.get(s["lang"], s["lang"])
+    s["ear"] = other if s["misses"] % 2 and (s["asked"] == "state" or s["pending"]) else s["lang"]
     names = R.SLOT_NAME
     s["fact_rows"] = [{"fact": k, "name": names[k], "name_hi": S.NAME_HI[k], "value": R.slot_value(k, v, "en"), "value_hi": R.slot_value(k, v, "hi"),
                        "can_change": dialog.can_ask(k)}
