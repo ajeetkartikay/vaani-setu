@@ -12,20 +12,23 @@ const browserEngine = $("meta[name=engine]").content === "browser";
 const T = {
   brandSub: ["GST helper for shops", "वाणी सेतु"],
   h1: ["Does my shop need GST? Just ask.", "मेरी दुकान को GST चाहिए क्या? बोलकर पूछिए।"],
-  lead: ["A few short questions in Hindi, Hinglish or English. You get a clear answer and the official clause behind it.", "हिंदी, हिंग्लिश या अंग्रेज़ी में कुछ छोटे सवाल। फिर साफ़ जवाब, और उसके पीछे का सरकारी नियम।"],
-  speak: ["Tap and speak", "दबाइए और बोलिए"], orType: ["or type instead", "या लिखकर पूछिए"],
+  lead: ["Speak in Hindi, Hinglish or English. Get a clear answer, with the official rule behind it.", "हिंदी, हिंग्लिश या अंग्रेज़ी में बोलिए। साफ़ जवाब मिलेगा, सरकारी नियम के साथ।"],
+  speak: ["Tap and speak", "दबाइए और बोलिए"], orType: ["Type", "लिखकर पूछिए"], kindsHead: ["What do you sell?", "आप क्या बेचते हैं?"],
+  sDone: ["Answer", "जवाब"], sPapers: ["Papers", "कागज़"], sForm: ["Form", "फ़ॉर्म"], sFile: ["You file it", "आप भरें"], steps: ["Your steps", "आपके कदम"],
   casesHead: ["Watch a shopkeeper ask", "देखिए, दुकानदार कैसे पूछते हैं"],
   casesSub: ["Five situations. The shopkeeper's lines are scripted; the answers are worked out live.", "दुकानदार की बातें पहले से लिखी हैं; जवाब उसी समय निकाले जाते हैं।"],
   p1: ["Fixed rules decide, never a chatbot", "फ़ैसला तय नियम करते हैं, चैटबॉट नहीं"], p2: ["Nothing is filed for you", "आपकी तरफ़ से कुछ फाइल नहीं होता"], p3: ["Never asks for an OTP or password", "OTP या पासवर्ड कभी नहीं माँगता"],
   tTalk: ["Talk", "बातचीत"], tRules: ["Rules", "नियम"], tPapers: ["Papers", "कागज़"], tForm: ["Mock form", "नमूना फ़ॉर्म"], tNote: ["Note for a CA", "CA के लिए नोट"], tFormS: ["Form", "फ़ॉर्म"], tNoteS: ["CA note", "CA नोट"],
-  seeNote: ["See the CA note", "CA का नोट देखें"], change: ["Change an answer", "जवाब बदलें"], changeSub: ["Tap the answer you want to change. I'll ask that question again.", "जो जवाब बदलना है उस पर दबाइए। मैं वही सवाल फिर पूछूँगा।"], watch: ["Watch a 1-minute example", "1 मिनट का उदाहरण देखिए"],
+  seeNote: ["See the CA note", "CA का नोट देखें"], change: ["Change an answer", "जवाब बदलें"], changeSub: ["Tap the answer you want to change. I'll ask that question again.", "जो जवाब बदलना है उस पर दबाइए। मैं वही सवाल फिर पूछूँगा।"], watch: ["Watch an example", "उदाहरण देखिए"],
   skip: ["Skip to the end", "आख़िर तक जाएँ"], install: ["Add to home screen", "होम स्क्रीन पर जोड़ें"], ready: ["ready", "तैयार"], of: ["of", "में से"], limit: ["Limit", "सीमा"], seeWhy: ["Continue", "आगे बढ़ें"], hello: ["Let's find out", "चलिए पता करते हैं"],
-  q: ["GST registration", "GST रजिस्ट्रेशन"], working: ["Working it out", "जानकारी ले रहा हूँ"], left: ["more questions", "सवाल और"], left1: ["more question", "सवाल और"],
+  q: ["GST registration", "GST रजिस्ट्रेशन"], working: ["Working it out", "जानकारी ले रहा हूँ"], left: ["questions to go", "सवाल बाकी"], left1: ["question to go", "सवाल बाकी"],
   yes: ["Yes", "हाँ"], no: ["No", "नहीं"], dunno: ["I don't know", "पता नहीं"],
   type: ["Type in Hindi, Hinglish or English", "यहाँ लिखिए"], listening: ["Listening. Speak now.", "सुन रहा हूँ। बोलिए।"], speaking: ["Tap the mic to speak now", "बीच में बोलना हो तो माइक दबाइए"], thinking: ["One moment", "एक पल"], pause: ["Tap the mic to pause", "रोकने के लिए माइक दबाइए"], paused: ["Paused. Tap the mic when you want to talk.", "रुका हुआ हूँ। बोलना हो तो माइक दबाइए।"],
   noVoice: ["This device has no English voice, so replies are only shown.", "इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए जवाब सिर्फ़ लिखे दिखेंगे।"], soundOn: ["Turn spoken replies on", "जवाब बोलकर सुनाना चालू करें"], soundOff: ["Turn spoken replies off", "जवाब बोलकर सुनाना बंद करें"], split: ["Drag to make the chat wider or narrower", "बातचीत चौड़ी या पतली करने के लिए खिसकाइए"],
   noMic: ["This browser can't turn speech into text. Please type, or open the page in Chrome.", "यह ब्राउज़र आवाज़ नहीं समझ सकता। लिखकर पूछिए, या Chrome में खोलिए।"],
   micBlocked: ["The microphone is blocked. Allow it in the browser's settings, or type.", "माइक बंद है। ब्राउज़र की सेटिंग में अनुमति दीजिए, या लिखिए।"], heardNothing: ["I didn't hear anything. Tap and try again.", "कुछ सुनाई नहीं दिया। फिर से दबाकर बोलिए।"], netMic: ["Speech needs an internet connection. Please type.", "आवाज़ के लिए इंटरनेट चाहिए। लिखकर पूछिए।"],
+  sources: ["official sources", "सरकारी स्रोत"], source1: ["official source", "सरकारी स्रोत"], sourcesHead: ["Where this comes from", "यह जानकारी कहाँ से है"], sourcesSub: ["Tap one to read what it says.", "किसी एक पर दबाइए और पढ़िए वह क्या कहता है।"], allSources: ["All sources", "सभी स्रोत"],
+  waits: ["Waiting for your answers", "आपके जवाब का इंतज़ार"],
   again: ["Listen", "सुनिए"], rulesSub: ["Every rule was checked against what you confirmed.", "आपकी बताई बातों पर हर नियम जाँचा गया।"], needs: ["Still needed:", "अभी चाहिए:"], ruledOut: ["checked and ruled out", "जाँचे गए, लागू नहीं"],
   papersEmpty: ["The list appears once registration is needed and you've said whether the shop is owned or rented.", "रजिस्ट्रेशन ज़रूरी निकलने और दुकान अपनी है या किराये की, यह बताने पर सूची यहाँ दिखेगी।"],
   papersSub: ["Tap to mark what you have. The mock form follows.", "जो कागज़ है उस पर निशान लगाइए। नमूना फ़ॉर्म उसी से बदलता है।"], have: ["Have it", "है"], missing: ["Missing", "नहीं है"], unconfirmed: ["Not sure", "पता नहीं"], later: ["Can be added after registration.", "रजिस्ट्रेशन के बाद भी जोड़ सकते हैं।"], roundTwo: ["Checking a photo of each paper is planned for Round 2.", "कागज़ की फ़ोटो जाँचना Round 2 में आएगा।"],
@@ -129,16 +132,23 @@ function drawDemos() {
 const date = (iso) => new Date(`${iso}T00:00`).toLocaleDateString(ui === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric" });
 
 function clauses(list) {
-  return list.length ? el("div", { class: "clauses" }, list.map((c) => el("button", { class: "clause", onclick: () => openClause(c.id) }, short(c.cite)))) : null;
+  if (!list.length) return null; const one = list.length === 1;
+  return el("button", { class: "clause", onclick: () => (one ? openClause(list[0].id) : openSources(list)) }, icon("book"), el("span", {}, one ? short(list[0].cite) : `${list.length} ${t("sources")}`));
+}
+/** Every source behind one answer, in plain words first and the clause number under it. */
+async function openSources(list) {
+  const all = await Promise.all(list.map((c) => engine.call("source", { pid: c.id })));
+  openSheet(el("h3", {}, t("sourcesHead")), el("p", { class: "muted" }, t("sourcesSub")), el("div", { class: "answers sources" }, all.map((p, i) => el("button", { onclick: () => openClause(list[i].id, list) },
+    el("b", {}, ui === "hi" && p.text_hi ? p.text_hi : p.title), el("span", {}, short(p.cite)), icon("arrow")))));
 }
 const short = (c) => c.replace("CGST Act 2017, ", "").replace("CGST Rules 2017, ", "").replace(/^FORM GST REG-01 as substituted.*/, "New REG-01, list of documents").replace(/^Notification No\. ([\d/]+)-Central Tax.*/, "Notification $1")
   .replace(/^Circular No\. ([\d/]+)-GST, 26 October 2026, /, "Circular $1, ").replace(/;.*$/, "").replace(/, inserted by.*/, "");
 
-async function openClause(id) {
+async function openClause(id, from) {
   const p = await engine.call("source", { pid: id });
   const copy = /uncomplycate|knowyourgst/.test(p.url);
   const hi = ui === "hi" && p.text_hi;
-  openSheet(el("h3", {}, hi ? p.cite : p.title), hi ? null : el("p", { class: "cite" }, p.cite), el("blockquote", {}, el("p", { lang: hi ? "hi" : "en" }, hi || p.text)),
+  openSheet(from ? el("button", { class: "small-btn", onclick: () => openSources(from) }, t("allSources")) : null, el("h3", {}, hi ? p.cite : p.title), hi ? null : el("p", { class: "cite" }, p.cite), el("blockquote", {}, el("p", { lang: hi ? "hi" : "en" }, hi || p.text)),
     el("p", { class: "muted" }, `${t("summary")} `, p.verification.state === "confirmed" ? `${t("checkedOn")} ${date(p.verification.on)}. ` : `${t("unchecked")} `, hi ? null : p.verification.note),
     el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, t(copy ? "copy" : "open")));
 }
@@ -286,13 +296,13 @@ function drawQuick(s) {
   const pending = Object.keys(s.pending).length, settled = !play && !pending && !s.rechecking && s.phase === "done" && s.decision && s.decision.status === "AMBIGUOUS";
   if (settled && !typing) {   // nothing was asked, so there is nothing to say yes or no to
     $("#typebar").hidden = true;
-    $("#quick").replaceChildren(el("button", { class: "note", onclick: () => openTab("form") }, t("seeNote")), el("button", { class: "change", onclick: pickAnswer }, t("change")));
+    $("#quick").replaceChildren(el("button", { class: "main", onclick: () => openTab("form") }, t("seeNote")), el("button", { class: "change", onclick: pickAnswer }, t("change")));
     return;
   }
   if (!play && s.misses > 1) typing = true;          // two misses in a row: the text box is there without asking for it
   const list = play || settled ? [] : s.choices, yn = list.some((c) => c.kind === "yes");
   $("#quick").classList.toggle("many", list.length > 4); $("#quick").classList.toggle("chips", list.length > 0 && !yn); $("#quick").scrollLeft = 0;
-  $("#quick").replaceChildren(...(!play && last && last.session.id === exampleSid ? [el("button", { class: "note", id: "ownNow", onclick: ownShop }, t("own"))] : []), ...(canFill(s) ? [el("button", { class: "note", id: "fillNow", onclick: () => openForm(hands) }, t(fill.filled() ? "seeForm" : "fillNow"))] : []), ...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
+  $("#quick").replaceChildren(...(!play && last && last.session.id === exampleSid ? [el("button", { class: "main", id: "ownNow", onclick: ownShop }, t("own"))] : []), ...(canFill(s) ? [el("button", { class: !play && last && last.session.id === exampleSid ? "change" : "main", id: "fillNow", onclick: () => openForm(hands) }, t(fill.filled() ? "seeForm" : "fillNow"))] : []), ...list.map((c) => el("button", { class: c.kind || "chip", onclick: () => send(c.say, "tap", null, c) }, inUi([c.en, c.hi]))),
     ...(yn ? [el("button", { class: "keys", id: "keys", "aria-label": t("useType"), "aria-expanded": String(typing), onclick: () => { if (typing) { typing = false; drawQuick(last.session); } else showType(); } }, icon("keys"))] : []));
   $("#typebar").hidden = !!play || !(typing || !yn);
 }
@@ -311,20 +321,27 @@ function draw(r) {
   drawVerdict(s); drawTabs(s); drawRules(s); drawPapers(s); drawForm(s); drawQuick(s);
 }
 
-/** Words arrive one after another, like speech. The sentence itself is one text for screen readers and copying. */
-function spoken(text, attrs) {
-  if (calm.matches || (play && play.fast)) return el("p", attrs, text);
-  return el("p", attrs, text.split(/(\s+)/).map((w, i) => (/\S/.test(w) ? el("span", { class: "w", style: `--i:${Math.min(i / 2, 44)}` }, w) : w)));
+/** A reply in parts, so it can be read at a glance: the point, the detail, and the question to answer. Every word stays, in the same order. */
+function parts(text) {
+  const all = text.split(/(?<=[।?])\s+|(?<=\.)\s+(?=[A-Z₹])/), q = all.length > 1 ? all.findLastIndex((x) => x.endsWith("?")) : -1;
+  if (q < 0) return [["lead", all[0]], ["more", all.slice(1).join(" ")]].filter(([, x]) => x);
+  const first = all[0].length < 26 && q > 0 ? "more" : "lead";         // "Thanks." is only a nod, the question matters
+  return [[first, q > 0 ? all[0] : ""], ["more", all.slice(1, q).join(" ")], ["asks", all[q]], ["more", all.slice(q + 1).join(" ")]].filter(([, x]) => x);
+}
+/** Words arrive one after another, like speech. */
+function spoken(text, still) {
+  let n = 0; const word = (w) => (/\S/.test(w) ? el("span", { class: "w", style: `--i:${Math.min(n++, 44)}` }, w) : w);
+  return parts(text).map(([kind, x]) => el("p", { class: kind }, still || calm.matches || (play && play.fast) ? `${x} ` : [...x.split(/(\s+)/).map(word), " "]));
 }
 function dots(label) { return el("div", { class: "msg bot dots", role: "status", "aria-label": label || "Working it out" }, label ? el("p", {}, label) : null, el("i"), el("i"), el("i")); }
 const undot = () => document.querySelectorAll(".dots").forEach((n) => n.remove());
 /** One message. `says` is what was typed or heard, or {en, hi} when we have it in both languages; only the picked language is shown. */
 function bubble(who, says, cites, caption) {
   const chat = $("#chat"), now = () => (typeof says === "string" ? says : inUi([says.en, says.hi])), langOf = (x) => (/[\u0900-\u097f]/.test(x) ? "hi" : "en"); if (who === "me" || !chat.lastElementChild) chat.append(el("div", { class: "turn" }));
-  undot(); const text = now(), line = who === "bot" ? spoken(text, { lang: langOf(text), class: "orig" }) : el("p", { lang: langOf(text) }, text);
+  undot(); const text = now(), line = who === "bot" ? el("div", { lang: langOf(text), class: "orig" }, spoken(text)) : el("p", { lang: langOf(text) }, text);
   const n = el("div", { class: `msg ${who}${text.length > 220 ? " long" : ""}` }, line, caption && caption !== text ? el("p", { class: "en", lang: "en" }, caption) : null,
     who === "bot" ? el("div", { class: "after" }, cites ? clauses(cites) : null, "speechSynthesis" in window ? el("button", { class: "say-again", onclick: () => speak(now()) }, icon("sound"), el("span", { "data-t": "again" }, t("again"))) : null) : null);
-  n.reword = (other) => { if (other) says = other; line.textContent = now(); line.lang = langOf(now()); };
+  n.reword = (other) => { if (other) says = other; line.replaceChildren(...(who === "bot" ? spoken(now(), true) : [now()])); line.lang = langOf(now()); };
   chat.lastElementChild.append(n); follow(); return n;
 }
 /** Show the newest message, but never scroll the start of a long reply out of sight. */
