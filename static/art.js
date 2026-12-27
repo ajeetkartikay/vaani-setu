@@ -113,8 +113,8 @@ const card = (sky, ground, body) => wrap(200, 130, "c-art", `<rect width="200" h
 const paper = (x, y, r, body = "", w = 54, h = 70) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="2" y="3" width="${w}" height="${h}" rx="4" fill="#000" opacity=".15"/><rect width="${w}" height="${h}" rx="4" fill="#fffaf0"/>${body}</g>`;
 const lines = (n, w = 38, c = "#cbd8d4") => rep(n, (i) => `<rect x="8" y="${24 + i * 9}" width="${w - (i % 3) * 7}" height="4" rx="2" fill="${c}"/>`);
 export const CASE = {
-  D1_changed_fact: () => card("#3a2368", "#2a184e", `${rep(9, (i) => `<circle class="twinkle" style="--i:${i}" cx="${12 + i * 23}" cy="${14 + (i * 17) % 30}" r="2.2" fill="#ffe08a"/>`)}
-    <g>${[34, 48, 62, 86].map((h, i) => `<rect x="${92 + i * 24}" y="${108 - h}" width="17" height="${h}" rx="4" fill="${i === 3 ? "#ffb21e" : "#8d6bd0"}"/>`).join("")}<path d="M86 34h108" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5"/></g>
+  D1_changed_fact: () => card("#7c2230", "#5c1622", `${rep(9, (i) => `<circle class="twinkle" style="--i:${i}" cx="${12 + i * 23}" cy="${14 + (i * 17) % 30}" r="2.2" fill="#ffe08a"/>`)}
+    <g>${[34, 48, 62, 86].map((h, i) => `<rect x="${92 + i * 24}" y="${108 - h}" width="17" height="${h}" rx="4" fill="${i === 3 ? "#ffb21e" : "#e08a5a"}"/>`).join("")}<path d="M86 34h108" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5"/></g>
     <g transform="translate(18 70)"><path class="flame" d="M30 24c-12-10-2-20 0-30 8 10 12 20 0 30z" fill="#ffd36b"/><path d="M0 22h60c-2 18-14 24-30 24S2 40 0 22z" fill="#d8632f"/><path d="M36 22h24c-2 18-12 23-26 24 8-6 8-16 2-24z" fill="#b14a1e"/></g>`),
   D2_missing_document: () => card("#ffd98f", "#e9b04f", `${paper(26, 34, -8, `<rect x="8" y="10" width="24" height="6" rx="3" fill="#0b6e64"/>${lines(5)}`)}${paper(66, 26, -1, `<rect x="8" y="10" width="28" height="6" rx="3" fill="#2f7fb5"/>${lines(5)}`)}
     <g class="gap-doc" transform="translate(122 30) rotate(6)"><rect width="56" height="72" rx="5" fill="#fff" fill-opacity=".35" stroke="#c62828" stroke-width="3" stroke-dasharray="7 6"/><path d="M28 14a13 13 0 0 0-7 24v6h14v-6a13 13 0 0 0-7-24zM22 50h12" fill="none" stroke="#c62828" stroke-width="3.5" stroke-linecap="round"/></g>`),
@@ -170,7 +170,7 @@ export const journey = () => wrap(390, 340, "journey", `<defs><linearGradient id
   <rect x="-200" y="214" width="790" height="126" fill="url(#jfade)"/>`, 'preserveAspectRatio="xMidYMid slice"');
 
 // ------------------------------------------------------------------ kinds of shop, 84 x 84, each filling its round frame
-const kind = (c, body) => wrap(84, 84, "k-art", `<rect width="84" height="84" fill="${c}"/><path d="M0 62h84v22H0z" fill="#000" opacity=".09"/>${body}`);
+const kind = (c, body) => wrap(84, 84, "k-art", body);
 export const KIND = {
   kirana: () => kind("#ffd98f", `<path d="M14 34C10 52 12 66 18 72h26c7-8 6-24 2-38z" fill="#d9b98a"/><path d="M36 34c5 16 3 32-3 38h11c7-8 6-24 2-38z" fill="#bd9763"/><ellipse cx="30" cy="34" rx="16" ry="6" fill="#fffaf0"/><path d="M17 33q13-16 26 0z" fill="#fff"/>${jar(50, 45, "#e8890c", "#c62828")}<rect x="50" y="24" width="20" height="20" rx="3" fill="#d8432f"/><rect x="50" y="31" width="20" height="7" fill="#fff6e3"/>`),
   clothes: () => kind("#f7b8c6", `<path d="M10 20h64" stroke="#6d4427" stroke-width="3.5" stroke-linecap="round"/><path d="M42 20q0-7 5-7" stroke="#54606a" stroke-width="2.5" fill="none"/><path d="M28 26l9-5q5 6 10 0l9 5 12 12-8 8-6-4v30H30V42l-6 4-8-8z" fill="#2f7fb5"/><path d="M47 21l9 5 12 12-8 8-6-4v30H45c4-18 5-34 2-51z" fill="#236695"/><path d="M37 21q5 6 10 0" fill="none" stroke="#fff" stroke-width="2.5"/>`),
